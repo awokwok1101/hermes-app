@@ -8,10 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -139,7 +140,7 @@ class MarkdownVisualVerificationTest {
         composeTestRule.onNodeWithTag("code_block").assertIsDisplayed()
         // Table rows sit below the fold in this fixed-height host; existence
         // (not mere inflation elsewhere) still proves the block rendered.
-        composeTestRule.onNodeWithTag("markdown_table_header_0").assertExists()
-        composeTestRule.onNodeWithTag("markdown_table_cell_2_1").assertExists()
+        composeTestRule.onAllNodesWithTag("markdown_table_header_0").assertCountEquals(1)
+        composeTestRule.onAllNodesWithTag("markdown_table_cell_2_1").assertCountEquals(1)
     }
 }
