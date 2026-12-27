@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
 import android.content.ClipData
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -20,9 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
+import androidx.compose.material.icons.filled.CallSplit
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -86,6 +84,7 @@ internal fun FullBleedAgentMessage(
     isPreparingSpeech: Boolean = false,
     onToggleSpeak: (() -> Unit)? = null,
     onReply: (() -> Unit)? = null,
+    onBranch: (() -> Unit)? = null,
     showActionRow: Boolean = true,
     messageStatsEnabled: Boolean = false,
     showAssistantMessageTokens: Boolean = true,
@@ -94,7 +93,6 @@ internal fun FullBleedAgentMessage(
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface
     val clipboard = LocalClipboard.current
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Copy feedback: briefly show ✓ then revert
     var copied by rememberCopyFeedback()
@@ -164,9 +162,9 @@ internal fun FullBleedAgentMessage(
             MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
         }
 
-        // Copy/Reply/Speaker and token/tps stats belong to the newest assistant
-        // output only (showActionRow); earlier outputs keep just their content.
-        // The newest row stays visible while its response is still streaming.
+        // Copy/Branch/Reply/Speaker and token/tps stats belong to the newest
+        // assistant output only (showActionRow); earlier outputs keep just
+        // their content. The newest row stays visible while still streaming.
         val showTokenStat =
             messageStatsEnabled && showAssistantMessageTokens &&
                 message.tokenCount != null && message.tokenCount > 0
@@ -205,23 +203,18 @@ internal fun FullBleedAgentMessage(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(
-                        onClick = {
-                            val sendIntent =
-                                Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, message.content)
-                                }
-                            context.startActivity(Intent.createChooser(sendIntent, null))
-                        },
-                        modifier = Modifier.size(48.dp).testTag("fullbleed_share"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Share,
-                            contentDescription = stringResource(R.string.content_desc_share),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (onBranch != null) {
+                        IconButton(
+                            onClick = onBranch,
+                            modifier = Modifier.size(48.dp).testTag("fullbleed_branch"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.CallSplit,
+                                contentDescription = stringResource(R.string.content_desc_branch),
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     if (onReply != null && message.content.isNotBlank()) {
                         IconButton(

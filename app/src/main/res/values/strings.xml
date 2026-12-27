@@ -420,7 +420,7 @@
     <string name="content_desc_new_chat">New Chat</string>
     <string name="content_desc_scroll_to_bottom">Scroll to bottom</string>
     <string name="content_desc_copy">Copy</string>
-    <string name="content_desc_share">Share</string>
+    <string name="content_desc_branch">Branch</string>
     <string name="content_desc_reply">Reply</string>
     <string name="chat_reply_to_assistant">Replying to assistant</string>
     <string name="chat_reply_to_you">Replying to you</string>

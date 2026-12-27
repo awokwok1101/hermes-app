@@ -360,12 +360,14 @@ class FullBleedChatListTest {
                 FullBleedAgentMessage(
                     message = msg("a2", MessageRole.ASSISTANT, tokenCount = 20),
                     messageStatsEnabled = true,
+                    onBranch = {},
                     showActionRow = true,
                 )
             }
         }
         composeTestRule.waitForIdle()
         composeTestRule.onAllNodesWithTag("fullbleed_copy").assertCountEquals(1)
+        composeTestRule.onAllNodesWithTag("fullbleed_branch").assertCountEquals(1)
         composeTestRule.onAllNodesWithTag("fullbleed_token_count").assertCountEquals(1)
         composeTestRule.onNodeWithTag("fullbleed_copy").assertIsDisplayed()
     }

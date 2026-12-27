@@ -1242,6 +1242,7 @@ fun ChatScreen(
                             onReplyToMessage = { message ->
                                 viewModel.setReplyToMessage(message)
                             },
+                            onBranchMessage = { _ -> viewModel.sendMessage("/branch") },
                         ),
                     searchState = searchState,
                     listState = listState,

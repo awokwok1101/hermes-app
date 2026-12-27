@@ -76,6 +76,7 @@ private fun AssistantMarkdownPreview() {
                         ),
                     onToggleSpeak = {},
                     onReply = {},
+                    onBranch = {},
                 )
             }
         }

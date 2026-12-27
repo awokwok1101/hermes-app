@@ -538,6 +538,10 @@ fun FullBleedChatList(
                                                                 streaming = proseMessage,
                                                                 typingDelayMs = typingEffectDelayMs,
                                                                 showReasoning = !hoistedReasoning,
+                                                                onBranch =
+                                                                    actions.onBranchMessage?.let { cb ->
+                                                                        { cb(proseMessage) }
+                                                                    },
                                                             )
                                                         } else {
                                                             val isSpeakingThis =
@@ -594,6 +598,10 @@ fun FullBleedChatList(
                                                                     transcript.preparingSpeechId == proseMessage.id,
                                                                 onToggleSpeak = toggleSpeakAction,
                                                                 showActionRow = proseMessage.id == latestAssistantId,
+                                                                onBranch =
+                                                                    actions.onBranchMessage?.let { cb ->
+                                                                        { cb(proseMessage) }
+                                                                    },
                                                                 onReply =
                                                                     actions.onReplyToMessage?.let { cb ->
                                                                         { cb(proseMessage) }
