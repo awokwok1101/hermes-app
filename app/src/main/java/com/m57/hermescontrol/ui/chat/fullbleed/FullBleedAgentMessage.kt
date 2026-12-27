@@ -160,9 +160,9 @@ internal fun FullBleedAgentMessage(
             MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
         }
 
-        // Copy/Reply/Speaker belong to the newest assistant output only
-        // (showActionRow); earlier outputs keep just their content. Token/tps
-        // stats are metadata, not actions, so they stay visible either way.
+        // Copy/Reply/Speaker and token/tps stats belong to the newest assistant
+        // output only (showActionRow); earlier outputs keep just their content.
+        // The newest row stays visible while its response is still streaming.
         val showTokenStat =
             messageStatsEnabled && showAssistantMessageTokens &&
                 message.tokenCount != null && message.tokenCount > 0
@@ -170,9 +170,7 @@ internal fun FullBleedAgentMessage(
             messageStatsEnabled && showTokensPerSecond &&
                 TokenEstimator.isDisplayableTps(message.tps)
         AnimatedVisibility(
-            visible =
-                !message.isStreaming && message.content.isNotBlank() &&
-                    (showActionRow || showTokenStat || showTpsStat),
+            visible = showActionRow && message.content.isNotBlank(),
             enter =
                 fadeIn(animationSpec = tween(durationMillis = 180)) +
                     expandVertically(
@@ -224,7 +222,7 @@ internal fun FullBleedAgentMessage(
                         )
                     }
                 }
-                if (showTokenStat) {
+                if (showActionRow && showTokenStat) {
                     AssistantStatItem(
                         value =
                             stringResource(
@@ -234,7 +232,7 @@ internal fun FullBleedAgentMessage(
                         testTag = "fullbleed_token_count",
                     )
                 }
-                if (showTpsStat) {
+                if (showActionRow && showTpsStat) {
                     AssistantStatItem(
                         value =
                             stringResource(

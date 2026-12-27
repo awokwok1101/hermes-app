@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.SideEffect
@@ -345,6 +346,41 @@ class FullBleedChatListTest {
         assert(token.right <= host.right)
         assert(tps.left >= host.left)
         assert(tps.right <= host.right)
+    }
+
+    @Test
+    fun actionRow_rendersOnlyOnNewestAssistantOutput() {
+        composeTestRule.setContent {
+            Column {
+                FullBleedAgentMessage(
+                    message = msg("a1", MessageRole.ASSISTANT, tokenCount = 10),
+                    messageStatsEnabled = true,
+                    showActionRow = false,
+                )
+                FullBleedAgentMessage(
+                    message = msg("a2", MessageRole.ASSISTANT, tokenCount = 20),
+                    messageStatsEnabled = true,
+                    showActionRow = true,
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithTag("fullbleed_copy").assertCountEquals(1)
+        composeTestRule.onAllNodesWithTag("fullbleed_token_count").assertCountEquals(1)
+        composeTestRule.onNodeWithTag("fullbleed_copy").assertIsDisplayed()
+    }
+
+    @Test
+    fun actionRow_staysVisibleWhileNewestOutputStreams() {
+        composeTestRule.setContent {
+            FullBleedAgentMessage(
+                message =
+                    msg("s1", MessageRole.ASSISTANT, content = "streaming text", isStreaming = true),
+                showActionRow = true,
+            )
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("fullbleed_copy").assertIsDisplayed()
     }
 
     @Test
