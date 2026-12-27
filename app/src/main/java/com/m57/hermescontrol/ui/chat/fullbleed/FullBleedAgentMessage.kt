@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat.fullbleed
 
 import android.content.ClipData
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -91,6 +94,7 @@ internal fun FullBleedAgentMessage(
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface
     val clipboard = LocalClipboard.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Copy feedback: briefly show ✓ then revert
     var copied by rememberCopyFeedback()
@@ -180,7 +184,7 @@ internal fun FullBleedAgentMessage(
             exit = fadeOut(animationSpec = tween(durationMillis = 120)),
         ) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
@@ -192,24 +196,42 @@ internal fun FullBleedAgentMessage(
                             }
                             copied = true
                         },
-                        modifier = Modifier.size(28.dp).testTag("fullbleed_copy"),
+                        modifier = Modifier.size(48.dp).testTag("fullbleed_copy"),
                     ) {
                         Icon(
                             imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
                             contentDescription = stringResource(R.string.content_desc_copy),
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            val sendIntent =
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, message.content)
+                                }
+                            context.startActivity(Intent.createChooser(sendIntent, null))
+                        },
+                        modifier = Modifier.size(48.dp).testTag("fullbleed_share"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Share,
+                            contentDescription = stringResource(android.R.string.share),
+                            modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (onReply != null && message.content.isNotBlank()) {
                         IconButton(
                             onClick = onReply,
-                            modifier = Modifier.size(28.dp).testTag("fullbleed_reply"),
+                            modifier = Modifier.size(48.dp).testTag("fullbleed_reply"),
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.Reply,
                                 contentDescription = stringResource(R.string.content_desc_reply),
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
