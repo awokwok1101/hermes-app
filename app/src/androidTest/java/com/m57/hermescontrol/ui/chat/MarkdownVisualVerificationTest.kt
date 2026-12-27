@@ -99,8 +99,8 @@ class MarkdownVisualVerificationTest {
                 ).getUnclippedBoundsInRoot()
                 .left
         assertTrue(
-            "item text must start after the marker column (left=$itemLeft of ${pixels.width}px)",
-            itemLeft >= pixels.width * 0.04f,
+            "item text must start after the marker column (left=${itemLeft.value}dp of 360dp)",
+            itemLeft.value >= 360f * 0.04f,
         )
     }
 
