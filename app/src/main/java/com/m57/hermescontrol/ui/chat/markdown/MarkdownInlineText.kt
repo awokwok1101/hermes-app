@@ -53,13 +53,13 @@ private fun Modifier.dottedLinkUnderline(
                 for (line in firstLine..lastLine) {
                     val xStart =
                         if (line == firstLine) {
-                            layout.getPositionForOffset(range.start).x
+                            layout.horizontalPositionFor(range.start, line)
                         } else {
                             layout.getLineLeft(line)
                         }
                     val xEnd =
                         if (line == lastLine) {
-                            layout.getPositionForOffset(range.end).x
+                            layout.horizontalPositionFor(range.end, line)
                         } else {
                             layout.getLineRight(line)
                         }
@@ -79,6 +79,29 @@ private fun Modifier.dottedLinkUnderline(
             }
         }
     }
+
+/**
+ * Horizontal position of [offset] within [line], found by binary-searching the
+ * inverse mapping ([TextLayoutResult.getOffsetForPosition]) — this Compose
+ * version exposes no direct offset-to-position query on the layout result.
+ */
+private fun TextLayoutResult.horizontalPositionFor(
+    offset: Int,
+    line: Int,
+): Float {
+    val y = (getLineTop(line) + getLineBottom(line)) / 2f
+    var low = getLineLeft(line)
+    var high = getLineRight(line)
+    repeat(20) {
+        val mid = (low + high) / 2f
+        if (getOffsetForPosition(Offset(mid, y)) < offset) {
+            low = mid
+        } else {
+            high = mid
+        }
+    }
+    return low
+}
 
 @Composable
 fun MarkdownInlineText(
