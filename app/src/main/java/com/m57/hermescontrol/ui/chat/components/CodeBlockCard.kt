@@ -4,20 +4,24 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -57,17 +63,20 @@ import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.theme.searchHighlightColors
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactKind
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactWebView
 import com.m57.hermescontrol.ui.chat.artifacts.detectArtifact
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
- * Dedicated fenced-code-block presentation (ChatGPT-style): a rounded terminal
- * card with a language header, icon-only Copy action, syntax highlighting, and
- * horizontal scrolling contained inside the card so long lines never widen
- * the chat layout.
+ * Dedicated fenced-code-block presentation (ChatGPT-style): a rounded elevated
+ * card with a space-between language/actions header, icon-only Copy, rich
+ * syntax highlighting, and soft-wrapped code. Long previewable blocks (HTML /
+ * SVG / web) show a bounded live preview in-card by default, with an expand
+ * action that opens the fullscreen Kode/Pratinjau dialog via [onPreview].
  *
  * Previewable blocks (HTML / SVG / Mermaid — Claude-artifact style) also get
  * a Preview button that opens [onPreview] with the detected artifact.
@@ -116,6 +125,11 @@ fun CodeBlockCard(
         remember(highlighted, searchQuery, isCurrentMatch, highlights) {
             highlighted.withSearchHighlights(searchQuery, isCurrentMatch, highlights)
         }
+    // Long previewable blocks (HTML/SVG/web) default to a bounded live preview
+    // in-card; everything else renders as a plain soft-wrapped code block.
+    val isLongCode = remember(code) { code.count { it == '\n' } >= 16 }
+    val showInlinePreview = artifact != null && onPreview != null && isLongCode
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("code_block"),
@@ -126,91 +140,102 @@ fun CodeBlockCard(
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (displayLanguage != null) {
-                    Text(
-                        text = displayLanguage,
-                        style =
-                            MaterialTheme.typography.labelLarge.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.SemiBold,
-                                color = CodeTerminalText,
-                            ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                } else {
-                    Spacer(Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (displayLanguage != null) {
+                        Icon(
+                            imageVector = Icons.Filled.Code,
+                            contentDescription = null,
+                            tint = CodeTerminalMuted,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = displayLanguage,
+                            style =
+                                MaterialTheme.typography.labelLarge.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = CodeTerminalMuted,
+                                ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                if (artifact != null && onPreview != null) {
-                    PreviewAction(artifact = artifact, onPreview = onPreview)
-                }
-                TextButton(
-                    onClick = {
-                        val clipboard =
-                            context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
-                        copied = true
-                        onCopy(code)
-                    },
-                ) {
-                    Icon(
-                        imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                        contentDescription =
-                            stringResource(
-                                if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
-                            ),
-                        tint = CodeTerminalMuted,
-                        modifier = Modifier.size(18.dp),
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (showInlinePreview && artifact != null && onPreview != null) {
+                        IconButton(
+                            onClick = { onPreview(artifact) },
+                            modifier = Modifier.size(40.dp).testTagForArtifactKind(artifact.kind),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Fullscreen,
+                                contentDescription = stringResource(R.string.artifact_preview),
+                                modifier = Modifier.size(18.dp),
+                                tint = CodeTerminalMuted,
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            val clipboard =
+                                context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
+                            copied = true
+                            onCopy(code)
+                        },
+                    ) {
+                        Icon(
+                            imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                            contentDescription =
+                                stringResource(
+                                    if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
+                                ),
+                            tint = CodeTerminalMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
-            // Code is inherently LTR: force it so RTL layouts neither reorder the
-            // text nor start the horizontal scroll at the right edge. No gutter:
-            // the full card width belongs to the code on narrow screens.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            if (showInlinePreview && artifact != null) {
+                HorizontalDivider(color = CodeTerminalBorder.copy(alpha = 0.6f))
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(280.dp)
+                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)),
+                ) {
+                    ArtifactWebView(
+                        artifact = artifact,
+                        isDarkTheme = isDarkTheme,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            } else {
+                // Code is inherently LTR: force it so RTL layouts neither reorder
+                // the text nor mirror the wrapped lines. Soft-wraps inside the
+                // card (no horizontal scroll, no gutter) so long lines stay in
+                // the chat column on narrow screens.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
                         text = displayCode,
                         fontFamily = FontFamily.Monospace,
                         fontSize = codeFontSize,
                         lineHeight = 20.sp,
                         color = CodeTerminalText,
-                        softWrap = false,
-                        modifier = Modifier.padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+                        softWrap = true,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
                     )
                 }
             }
         }
-    }
-}
-
-/** Preview button shown in the header of previewable code blocks. */
-@Composable
-private fun PreviewAction(
-    artifact: ArtifactModel,
-    onPreview: (ArtifactModel) -> Unit,
-) {
-    TextButton(
-        onClick = { onPreview(artifact) },
-        modifier = Modifier.testTagForArtifactKind(artifact.kind),
-    ) {
-        Icon(
-            imageVector = Icons.Filled.PlayArrow,
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-        )
-        Text(
-            text =
-                when (artifact.kind) {
-                    ArtifactKind.MERMAID -> stringResource(R.string.artifact_preview_diagram)
-                    else -> stringResource(R.string.artifact_preview)
-                },
-            style = MaterialTheme.typography.labelSmall,
-        )
     }
 }
 

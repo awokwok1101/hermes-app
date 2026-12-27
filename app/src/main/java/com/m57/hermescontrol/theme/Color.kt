@@ -25,20 +25,21 @@ val LightOnSurface = Color(0xFF1A1A24)
 
 // Syntax highlighting tokens (code blocks) — VS Code Dark+ palette — good
 // general readability across all presets. Consumed by CodeBlockCard.
-val CodeKeyword = Color(0xFF569CD6) // blue — for val, fun, class, etc.
-val CodeString = Color(0xFFCE9178) // orange — for "string literals"
-val CodeComment = Color(0xFF6A9955) // green — for // comments
+val CodeKeyword = Color(0xFF73C2F7) // light blue — for val, fun, class, tags, etc.
+val CodeString = Color(0xFF9FD68F) // soft green — for "string literals"
+val CodeComment = Color(0xFF8E8EA0) // muted gray — for // comments
 val CodeNumber = Color(0xFFB5CEA8) // light green — for 42, 0xFF
-val CodePunctuation = Color(0xFFD4D4D4) // gray — for {, (, ;, etc.
+val CodeAttribute = Color(0xFFE8D8A8) // warm cream — for HTML/CSS attributes
+val CodePunctuation = Color(0xFFECECEC) // bright gray — for {, (, ;, etc.
 
 // Code block / terminal surface colors (issue #659).
 val CodeTerminalBg = Color(0xFF1E1E1E)
 
 // Assistant fenced-code surface: deeper than the shared terminal bg so prose
 // code blocks sit quieter in the chat column (ChatGPT-dark near-black card).
-val CodeBlockBg = Color(0xFF171717)
+val CodeBlockBg = Color(0xFF212121)
 val CodeTerminalBorder = Color(0xFF333333)
-val CodeTerminalText = Color(0xFFD4D4D4)
+val CodeTerminalText = Color(0xFFECECEC)
 val CodeTerminalMuted = Color(0xFF808080)
 
 // Diff viewer tokens (issue #738).
