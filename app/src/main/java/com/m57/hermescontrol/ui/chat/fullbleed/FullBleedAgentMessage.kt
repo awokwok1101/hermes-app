@@ -218,7 +218,7 @@ internal fun FullBleedAgentMessage(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Share,
-                            contentDescription = stringResource(android.R.string.share),
+                            contentDescription = stringResource(R.string.content_desc_share),
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
