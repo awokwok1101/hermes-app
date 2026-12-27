@@ -98,8 +98,8 @@ object MarkdownInlineStyler {
                             withStyle(
                                 SpanStyle(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 13.sp,
-                                    background = textColor.copy(alpha = 0.08f),
+                                    fontSize = 14.sp,
+                                    background = textColor.copy(alpha = 0.09f),
                                 ),
                             ) {
                                 appendSearchable(content, searchQuery, searchHighlightColor)

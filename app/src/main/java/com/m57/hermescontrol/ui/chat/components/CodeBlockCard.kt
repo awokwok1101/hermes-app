@@ -24,6 +24,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
@@ -54,6 +55,7 @@ fun CodeBlockCard(
     searchQuery: String = "",
     isCurrentMatch: Boolean = false,
     onPreview: ((ArtifactModel) -> Unit)? = null,
+    codeFontSize: TextUnit = 13.sp,
 ) {
     val highlights = searchHighlightColors(LocalHermesStatusColors.current)
     val highlighted by produceState(
@@ -94,7 +96,7 @@ fun CodeBlockCard(
                         highlighted.withSearchHighlights(searchQuery, isCurrentMatch, highlights)
                     },
                 fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
+                fontSize = codeFontSize,
                 color = CodeTerminalText,
                 softWrap = false,
                 modifier =

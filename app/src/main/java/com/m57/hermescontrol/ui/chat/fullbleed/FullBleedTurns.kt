@@ -194,6 +194,28 @@ internal fun appendStreamingTurn(
 }
 
 /**
+ * Id of the newest visible assistant prose output, for action-row placement.
+ *
+ * Only this message renders its Copy/Reply/Speaker row; earlier outputs render
+ * content only. Blank placeholders (e.g. a streaming row before its first
+ * token) never claim the slot, and tool/system entries never do either.
+ */
+internal fun latestAssistantMessageId(turns: List<ChatTurn>): String? =
+    turns
+        .asReversed()
+        .firstNotNullOfOrNull { turn ->
+            (turn as? ChatTurn.Agent)
+                ?.entries
+                ?.asReversed()
+                ?.firstNotNullOfOrNull { entry ->
+                    (entry as? AgentEntry.Prose)
+                        ?.message
+                        ?.takeIf { it.hasVisibleAgentContent() }
+                        ?.id
+                }
+        }
+
+/**
  * One-shot scroll target emitted by sheets (such as Artifacts) to jump to a
  * specific message row in [FullBleedChatList]. [nonce] ensures repeated jumps
  * to the same message still trigger.

@@ -175,6 +175,10 @@ fun FullBleedChatList(
             remember(settledTurns, streamingState.streamingMessage) {
                 appendStreamingTurn(settledTurns, settledIds, streamingState.streamingMessage)
             }
+        // Action icons (Copy/Reply/Speaker) render on the newest assistant
+        // output only; derived from stable message ids, so scrolling back or
+        // restoring a session keeps exactly one row visible.
+        val latestAssistantId = remember(turns) { latestAssistantMessageId(turns) }
         val expandedToolMembers = remember(listState, pagingSessionId) { mutableStateOf(emptySet<String>()) }
         val currentToolMemberIds = remember(turns) { toolMemberIds(turns) }
         val activeExpandedToolMembers = expandedToolMembers.value intersect currentToolMemberIds
@@ -589,6 +593,7 @@ fun FullBleedChatList(
                                                                 isPreparingSpeech =
                                                                     transcript.preparingSpeechId == proseMessage.id,
                                                                 onToggleSpeak = toggleSpeakAction,
+                                                                showActionRow = proseMessage.id == latestAssistantId,
                                                                 onReply =
                                                                     actions.onReplyToMessage?.let { cb ->
                                                                         { cb(proseMessage) }

@@ -58,8 +58,9 @@ import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
  *
  * Unlike [com.m57.hermescontrol.ui.chat.UserBubble], agent prose renders
  * directly on the background — no bubble container, no width cap — with a
- * trailing copy affordance. User messages keep their bubbles; this composable
- * is only used for ASSISTANT messages.
+ * trailing copy affordance on the newest output only ([showActionRow]). User
+ * messages keep their bubbles; this composable is only used for ASSISTANT
+ * messages.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,6 +83,7 @@ internal fun FullBleedAgentMessage(
     isPreparingSpeech: Boolean = false,
     onToggleSpeak: (() -> Unit)? = null,
     onReply: (() -> Unit)? = null,
+    showActionRow: Boolean = true,
     messageStatsEnabled: Boolean = false,
     showAssistantMessageTokens: Boolean = true,
     showTokensPerSecond: Boolean = true,
@@ -158,8 +160,19 @@ internal fun FullBleedAgentMessage(
             MessageReactionChips(message.reactions, Modifier.padding(top = 2.dp))
         }
 
+        // Copy/Reply/Speaker belong to the newest assistant output only
+        // (showActionRow); earlier outputs keep just their content. Token/tps
+        // stats are metadata, not actions, so they stay visible either way.
+        val showTokenStat =
+            messageStatsEnabled && showAssistantMessageTokens &&
+                message.tokenCount != null && message.tokenCount > 0
+        val showTpsStat =
+            messageStatsEnabled && showTokensPerSecond &&
+                TokenEstimator.isDisplayableTps(message.tps)
         AnimatedVisibility(
-            visible = !message.isStreaming && message.content.isNotBlank(),
+            visible =
+                !message.isStreaming && message.content.isNotBlank() &&
+                    (showActionRow || showTokenStat || showTpsStat),
             enter =
                 fadeIn(animationSpec = tween(durationMillis = 180)) +
                     expandVertically(
@@ -168,52 +181,48 @@ internal fun FullBleedAgentMessage(
                     ),
             exit = fadeOut(animationSpec = tween(durationMillis = 120)),
         ) {
-            val showTokenStat =
-                messageStatsEnabled && showAssistantMessageTokens &&
-                    message.tokenCount != null && message.tokenCount > 0
-            val showTpsStat =
-                messageStatsEnabled && showTokensPerSecond &&
-                    TokenEstimator.isDisplayableTps(message.tps)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(
-                    onClick = {
-                        scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, message.content)))
-                        }
-                        copied = true
-                    },
-                    modifier = Modifier.size(28.dp).testTag("fullbleed_copy"),
-                ) {
-                    Icon(
-                        imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                        contentDescription = stringResource(R.string.content_desc_copy),
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (onReply != null && message.content.isNotBlank()) {
+                if (showActionRow) {
                     IconButton(
-                        onClick = onReply,
-                        modifier = Modifier.size(28.dp).testTag("fullbleed_reply"),
+                        onClick = {
+                            scope.launch {
+                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, message.content)))
+                            }
+                            copied = true
+                        },
+                        modifier = Modifier.size(28.dp).testTag("fullbleed_copy"),
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.Reply,
-                            contentDescription = stringResource(R.string.content_desc_reply),
+                            imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                            contentDescription = stringResource(R.string.content_desc_copy),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-                if (onToggleSpeak != null) {
-                    SpeechPlaybackButton(
-                        isActive = isSpeaking,
-                        isPreparing = isPreparingSpeech,
-                        onClick = onToggleSpeak,
-                    )
+                    if (onReply != null && message.content.isNotBlank()) {
+                        IconButton(
+                            onClick = onReply,
+                            modifier = Modifier.size(28.dp).testTag("fullbleed_reply"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.Reply,
+                                contentDescription = stringResource(R.string.content_desc_reply),
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (onToggleSpeak != null) {
+                        SpeechPlaybackButton(
+                            isActive = isSpeaking,
+                            isPreparing = isPreparingSpeech,
+                            onClick = onToggleSpeak,
+                        )
+                    }
                 }
                 if (showTokenStat) {
                     AssistantStatItem(

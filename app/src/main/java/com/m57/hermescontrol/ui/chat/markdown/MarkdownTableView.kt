@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -39,16 +40,17 @@ fun MarkdownTable(
     linkColor: Color,
     highlights: SearchHighlightColors,
     modifier: Modifier = Modifier,
+    requestedCellStyle: TextStyle? = null,
 ) {
+    val cellStyle = requestedCellStyle ?: MaterialTheme.typography.bodySmall
     val isRtl =
         remember(block) {
             block.header.any { BidiUtils.isRtlText(it) } ||
                 block.rows.any { row -> row.any { BidiUtils.isRtlText(it) } }
         }
     val tableDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-    val headerBg = textColor.copy(alpha = 0.08f)
+    val headerBg = textColor.copy(alpha = 0.06f)
     val alignments = block.alignments
-    val cellStyle = MaterialTheme.typography.bodySmall
     // Header cells render bold, so their intrinsic width must be measured with
     // the same weight; measuring everything as body text under-sizes headers.
     val headerStyle = cellStyle.copy(fontWeight = FontWeight.Bold)
@@ -108,8 +110,7 @@ fun MarkdownTable(
                             textColor = textColor,
                             latexMeasurer = latexMeasurer,
                             style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                headerStyle.copy(
                                     textAlign = tableTextAlign(alignments.getOrNull(idx)),
                                 ),
                             searchQuery = searchQuery,
@@ -120,7 +121,7 @@ fun MarkdownTable(
                                 Modifier
                                     .width(columnWidths[idx])
                                     .testTag("markdown_table_header_$idx")
-                                    .padding(6.dp),
+                                    .padding(horizontal = 8.dp, vertical = 7.dp),
                         )
                     }
                 }
@@ -134,7 +135,7 @@ fun MarkdownTable(
                                 textColor = textColor,
                                 latexMeasurer = latexMeasurer,
                                 style =
-                                    MaterialTheme.typography.bodySmall.copy(
+                                    cellStyle.copy(
                                         textAlign = tableTextAlign(alignments.getOrNull(idx)),
                                     ),
                                 searchQuery = searchQuery,
@@ -145,7 +146,7 @@ fun MarkdownTable(
                                     Modifier
                                         .width(columnWidths[idx])
                                         .testTag("markdown_table_cell_${rowIndex}_$idx")
-                                        .padding(6.dp),
+                                        .padding(horizontal = 8.dp, vertical = 7.dp),
                             )
                         }
                     }
