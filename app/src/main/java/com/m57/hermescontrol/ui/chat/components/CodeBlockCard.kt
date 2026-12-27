@@ -65,6 +65,7 @@ import com.m57.hermescontrol.ui.chat.artifacts.ArtifactKind
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactWebView
 import com.m57.hermescontrol.ui.chat.artifacts.detectArtifact
+import com.m57.hermescontrol.ui.common.HermesTooltip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -167,16 +168,18 @@ fun CodeBlockCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (showInlinePreview && artifact != null && onPreview != null) {
-                        IconButton(
-                            onClick = { onPreview(artifact) },
-                            modifier = Modifier.size(40.dp).testTagForArtifactKind(artifact.kind),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Fullscreen,
-                                contentDescription = stringResource(R.string.artifact_preview),
-                                modifier = Modifier.size(18.dp),
-                                tint = CodeTerminalMuted,
-                            )
+                        HermesTooltip(stringResource(R.string.artifact_preview)) {
+                            IconButton(
+                                onClick = { onPreview(artifact) },
+                                modifier = Modifier.size(40.dp).testTagForArtifactKind(artifact.kind),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Fullscreen,
+                                    contentDescription = stringResource(R.string.artifact_preview),
+                                    modifier = Modifier.size(18.dp),
+                                    tint = CodeTerminalMuted,
+                                )
+                            }
                         }
                     }
                     TextButton(

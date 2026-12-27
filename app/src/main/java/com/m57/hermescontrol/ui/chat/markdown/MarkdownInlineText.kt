@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -127,10 +128,7 @@ fun MarkdownInlineText(
             if (isRtl) BidiUtils.anchorTrailingRtl(text) else text
         }
     val linkLayoutState = remember { mutableStateOf<TextLayoutResult?>(null) }
-    remember(processedText) {
-        linkLayoutState.value = null
-        Unit
-    }
+    LaunchedEffect(processedText) { linkLayoutState.value = null }
 
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         val segments = remember(processedText) { splitInlineMath(processedText) }
