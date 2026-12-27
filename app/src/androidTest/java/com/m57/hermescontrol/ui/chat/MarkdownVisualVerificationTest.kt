@@ -11,16 +11,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
-import com.m57.hermescontrol.theme.CodeTerminalBg
+import com.m57.hermescontrol.theme.CodeBlockBg
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.ui.chat.components.ASSISTANT_MARKDOWN_SAMPLE
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -29,10 +32,11 @@ import org.junit.runner.RunWith
 /**
  * Pixel-level guards for the ChatGPT-style assistant renderer redesign.
  *
- * The old renderer drew bullets as body-color text glyphs and code blocks
- * without a gutter; these tests fail if either regresses, even when the
- * underlying text still renders. Captures run on the CI emulator at a fixed
- * 360dp width with the dark theme, mirroring the reference screenshot.
+ * The neutral-palette redesign draws list markers in the body text color (no
+ * accent), so these tests fail if a colored marker regresses, if the marker
+ * column collapses into the text, or if the code card fill disappears — even
+ * when the underlying text still renders. Captures run on the CI emulator at
+ * a fixed 360dp width with the dark theme, mirroring the reference screenshot.
  */
 @RunWith(AndroidJUnit4::class)
 @MediumTest
@@ -41,11 +45,13 @@ class MarkdownVisualVerificationTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun listBulletsRenderAsAccentDots() {
+    fun listBulletsRenderAsNeutralDots() {
         var primaryArgb = 0
+        var surfaceArgb = 0
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.DARK) {
                 primaryArgb = MaterialTheme.colorScheme.primary.toArgb()
+                surfaceArgb = MaterialTheme.colorScheme.onSurface.toArgb()
                 Box(
                     modifier =
                         Modifier
@@ -67,23 +73,39 @@ class MarkdownVisualVerificationTest {
             }
         }
         val pixels = composeTestRule.onNodeWithTag("markdown_sample").captureToImage().toPixelMap()
+        // Left strip below the heading: only the dots live there; item text
+        // starts after the 7dp dot plus 12dp gap (about 5% of the 360dp width).
+        val stripRight = (pixels.width * 0.03f).toInt().coerceAtLeast(1)
+        val belowHeading = (pixels.height * 0.35f).toInt()
+        var dotPixels = 0
         var accentPixels = 0
         for (y in 0 until pixels.height) {
             for (x in 0 until pixels.width) {
-                if (pixels[x, y].toArgb() == primaryArgb) accentPixels++
+                val argb = pixels[x, y].toArgb()
+                if (argb == primaryArgb) accentPixels++
+                if (y >= belowHeading && x < stripRight && argb == surfaceArgb) dotPixels++
             }
         }
-        // Two 7dp dots: fully-opaque interior pixels depend on emulator density
-        // (~26px per dot observed at CI density), while a body-color glyph
-        // regression would produce exactly zero primary pixels.
+        assertEquals("neutral palette: no primary-accent pixels in plain list content", 0, accentPixels)
         assertTrue(
-            "bullet dots must render in the primary accent color (found $accentPixels accent pixels)",
-            accentPixels > 20,
+            "bullet dots must render in the body text color (found $dotPixels dot pixels)",
+            dotPixels > 20,
+        )
+        val itemLeft =
+            composeTestRule
+                .onNodeWithText(
+                    "Mudah dipelajari",
+                    substring = true,
+                ).getUnclippedBoundsInRoot()
+                .left
+        assertTrue(
+            "item text must start after the marker column (left=$itemLeft of ${pixels.width}px)",
+            itemLeft >= pixels.width * 0.04f,
         )
     }
 
     @Test
-    fun codeBlockRendersTerminalCardWithGutter() {
+    fun codeBlockRendersTerminalCard() {
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.DARK) {
                 Box(
@@ -110,7 +132,7 @@ class MarkdownVisualVerificationTest {
         }
         composeTestRule.onNodeWithTag("code_block").assertIsDisplayed()
         val pixels = composeTestRule.onNodeWithTag("markdown_code_sample").captureToImage().toPixelMap()
-        val cardArgb = CodeTerminalBg.toArgb()
+        val cardArgb = CodeBlockBg.toArgb()
         var cardPixels = 0
         for (y in 0 until pixels.height) {
             for (x in 0 until pixels.width) {

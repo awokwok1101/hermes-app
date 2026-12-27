@@ -33,6 +33,10 @@ val CodePunctuation = Color(0xFFD4D4D4) // gray — for {, (, ;, etc.
 
 // Code block / terminal surface colors (issue #659).
 val CodeTerminalBg = Color(0xFF1E1E1E)
+
+// Assistant fenced-code surface: deeper than the shared terminal bg so prose
+// code blocks sit quieter in the chat column (ChatGPT-dark near-black card).
+val CodeBlockBg = Color(0xFF171717)
 val CodeTerminalBorder = Color(0xFF333333)
 val CodeTerminalText = Color(0xFFD4D4D4)
 val CodeTerminalMuted = Color(0xFF808080)

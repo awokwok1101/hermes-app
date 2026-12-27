@@ -303,7 +303,7 @@ private fun MarkdownBlockList(
             is MdBlock.Hr -> {
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 12.dp),
-                    color = textColor.copy(alpha = 0.25f),
+                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
             }
 
@@ -391,15 +391,16 @@ private fun MarkdownBlockList(
                                 .padding(vertical = 3.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        // Solid accent dot aligned with the item's first line;
-                        // nesting depth is shown by indentation, not glyph swaps.
+                        // Solid dot in the body text color, aligned with the
+                        // item's first line; nesting depth is shown by
+                        // indentation, not glyph or color swaps.
                         Box(
                             modifier =
                                 Modifier
                                     .padding(top = 9.dp, end = 12.dp)
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
+                                    .background(textColor),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             MarkdownInlineText(
@@ -511,8 +512,8 @@ private fun MarkdownBlockList(
                         // under the item text instead of under the number.
                         Text(
                             text = "${block.index}.",
-                            color = MaterialTheme.colorScheme.primary,
-                            style = bodyStyle.copy(fontWeight = FontWeight.SemiBold),
+                            color = textColor,
+                            style = bodyStyle,
                             modifier = Modifier.width(28.dp).padding(end = 6.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
@@ -550,29 +551,25 @@ private fun MarkdownBlockList(
                 val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
                 val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
                 CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    // Filled callout card with a solid accent rail, matching the
-                    // reference summary block: readable upright text, not a
-                    // dimmed italic aside.
+                    // Hairline rail only — no card fill, no dimming: the quote
+                    // reads as ordinary upright prose set off by the rule.
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .height(IntrinsicSize.Min)
-                                .padding(vertical = 8.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(textColor.copy(alpha = 0.06f))
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
                         Box(
                             modifier =
                                 Modifier
-                                    .width(4.dp)
+                                    .width(3.dp)
                                     .fillMaxHeight()
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(MaterialTheme.colorScheme.primary),
+                                    .background(MaterialTheme.colorScheme.onSurfaceVariant),
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(14.dp))
                         val nestedBlocks = remember(block.text) { parseBlocks(block.text) }
                         if (nestedBlocks.size == 1 && nestedBlocks.single() is MdBlock.Paragraph) {
                             MarkdownInlineText(

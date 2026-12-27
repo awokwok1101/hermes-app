@@ -99,7 +99,7 @@ object MarkdownInlineStyler {
                                 SpanStyle(
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 14.sp,
-                                    background = textColor.copy(alpha = 0.09f),
+                                    background = textColor.copy(alpha = 0.16f),
                                 ),
                             ) {
                                 appendSearchable(content, searchQuery, searchHighlightColor)

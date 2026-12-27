@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.R
-import com.m57.hermescontrol.theme.CodeTerminalBg
+import com.m57.hermescontrol.theme.CodeBlockBg
 import com.m57.hermescontrol.theme.CodeTerminalBorder
 import com.m57.hermescontrol.theme.CodeTerminalMuted
 import com.m57.hermescontrol.theme.CodeTerminalText
@@ -65,9 +65,9 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
  * Dedicated fenced-code-block presentation (ChatGPT-style): a rounded terminal
- * card with a language header, labeled Copy action, line-number gutter, syntax
- * highlighting, and horizontal scrolling contained inside the card so long
- * lines never widen the chat layout.
+ * card with a language header, icon-only Copy action, syntax highlighting, and
+ * horizontal scrolling contained inside the card so long lines never widen
+ * the chat layout.
  *
  * Previewable blocks (HTML / SVG / Mermaid — Claude-artifact style) also get
  * a Preview button that opens [onPreview] with the detected artifact.
@@ -112,11 +112,6 @@ fun CodeBlockCard(
                 ?.lowercase()
                 ?.replaceFirstChar { it.uppercase() }
         }
-    val lineNumbers =
-        remember(code) {
-            val count = code.count { it == '\n' } + 1
-            (1..count).joinToString("\n")
-        }
     val displayCode =
         remember(highlighted, searchQuery, isCurrentMatch, highlights) {
             highlighted.withSearchHighlights(searchQuery, isCurrentMatch, highlights)
@@ -125,7 +120,7 @@ fun CodeBlockCard(
     Surface(
         modifier = modifier.fillMaxWidth().testTag("code_block"),
         shape = RoundedCornerShape(12.dp),
-        color = CodeTerminalBg,
+        color = CodeBlockBg,
         border = BorderStroke(1.dp, CodeTerminalBorder),
     ) {
         Column {
@@ -164,36 +159,20 @@ fun CodeBlockCard(
                 ) {
                     Icon(
                         imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                        contentDescription = null,
-                        tint = CodeTerminalMuted,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text =
+                        contentDescription =
                             stringResource(
                                 if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
                             ),
-                        style =
-                            MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = CodeTerminalMuted,
+                        tint = CodeTerminalMuted,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
             // Code is inherently LTR: force it so RTL layouts neither reorder the
-            // text nor start the horizontal scroll at the right edge. The gutter
-            // shares the code's font and line height so numbers align per line.
+            // text nor start the horizontal scroll at the right edge. No gutter:
+            // the full card width belongs to the code on narrow screens.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    Text(
-                        text = lineNumbers,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = codeFontSize,
-                        lineHeight = 20.sp,
-                        color = CodeTerminalMuted.copy(alpha = 0.75f),
-                        softWrap = false,
-                        modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
-                    )
                     Text(
                         text = displayCode,
                         fontFamily = FontFamily.Monospace,
@@ -201,7 +180,7 @@ fun CodeBlockCard(
                         lineHeight = 20.sp,
                         color = CodeTerminalText,
                         softWrap = false,
-                        modifier = Modifier.padding(end = 16.dp, top = 8.dp, bottom = 12.dp),
+                        modifier = Modifier.padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
                     )
                 }
             }
