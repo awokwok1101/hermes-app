@@ -97,14 +97,14 @@ private const val CJK_SCRIPT_SCALE = 1.06f
 /** Distinguishes a heading from body copy with air above it, the way ChatGPT does. */
 private fun headingTopInset(level: Int): Dp =
     when (level) {
-        1 -> 20.dp
-        2 -> 18.dp
-        3 -> 16.dp
-        4 -> 14.dp
-        else -> 12.dp
+        1 -> 28.dp
+        2 -> 26.dp
+        3 -> 24.dp
+        4 -> 22.dp
+        else -> 20.dp
     }
 
-private fun headingBottomInset(level: Int): Dp = if (level <= 2) 8.dp else 6.dp
+private fun headingBottomInset(level: Int): Dp = if (level <= 2) 12.dp else 10.dp
 
 /**
  * Assistant typography hierarchy: body 16sp over a 1.5 line height, headings
@@ -209,7 +209,7 @@ fun MarkdownText(
 ) {
     val statusColors = LocalHermesStatusColors.current
     val highlights = searchHighlightColors(statusColors)
-    val linkColor = MaterialTheme.colorScheme.primary
+    val linkColor = textColor
     val streamingSplit =
         remember(text, isStreaming) {
             if (isStreaming) splitStreamingMarkdown(text) else null
@@ -302,7 +302,7 @@ private fun MarkdownBlockList(
 
             is MdBlock.Hr -> {
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 12.dp),
+                    modifier = Modifier.padding(vertical = 20.dp),
                     color = MaterialTheme.colorScheme.outlineVariant,
                 )
             }
@@ -771,7 +771,7 @@ private fun MarkdownBlockList(
                         isCurrentMatch = isCurrentMatch,
                         linkColor = linkColor,
                         highlights = highlights,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
                     )
                 }
             }

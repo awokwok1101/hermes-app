@@ -16,6 +16,9 @@ import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.util.BidiUtils
 
 object MarkdownInlineStyler {
+    /** String-annotation tag marking link ranges so the renderer can draw dotted underlines. */
+    const val LINK_ANNOTATION_TAG: String = "hermes_link"
+
     private val URL_PATTERN =
         Regex(
             """https?://[^\s<>'"\)\],;]+(?<![.\),;])""",
@@ -289,6 +292,7 @@ object MarkdownInlineStyler {
                                 val label = src.substring(i + 1, close)
                                 val url = src.substring(close + 2, urlEnd)
                                 pushLink(LinkAnnotation.Url(url))
+                                pushStringAnnotation(LINK_ANNOTATION_TAG, url)
                                 val labelText =
                                     parseInlineSource(
                                         label,
@@ -299,9 +303,10 @@ object MarkdownInlineStyler {
                                         highlights,
                                         isRtl,
                                     )
-                                withStyle(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)) {
+                                withStyle(SpanStyle(color = linkColor)) {
                                     append(labelText)
                                 }
+                                pop()
                                 pop()
                                 i = urlEnd + 1
                             } else {
@@ -319,14 +324,11 @@ object MarkdownInlineStyler {
                         val url = urlMatch.value
                         val urlToAppend = if (isRtl) BidiUtils.wrapLtrIsolate(url) else url
                         pushLink(LinkAnnotation.Url(url))
-                        withStyle(
-                            SpanStyle(
-                                color = linkColor,
-                                textDecoration = TextDecoration.Underline,
-                            ),
-                        ) {
+                        pushStringAnnotation(LINK_ANNOTATION_TAG, url)
+                        withStyle(SpanStyle(color = linkColor)) {
                             append(urlToAppend)
                         }
+                        pop()
                         pop()
                         i = urlMatch.range.last + 1
                     }
