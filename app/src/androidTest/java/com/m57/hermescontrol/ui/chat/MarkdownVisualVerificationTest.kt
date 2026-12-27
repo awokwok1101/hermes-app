@@ -73,9 +73,12 @@ class MarkdownVisualVerificationTest {
                 if (pixels[x, y].toArgb() == primaryArgb) accentPixels++
             }
         }
+        // Two 7dp dots: fully-opaque interior pixels depend on emulator density
+        // (~26px per dot observed at CI density), while a body-color glyph
+        // regression would produce exactly zero primary pixels.
         assertTrue(
             "bullet dots must render in the primary accent color (found $accentPixels accent pixels)",
-            accentPixels > 100,
+            accentPixels > 20,
         )
     }
 
