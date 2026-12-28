@@ -5,17 +5,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
@@ -74,7 +78,7 @@ class MarkdownVisualVerificationTest {
         }
         val pixels = composeTestRule.onNodeWithTag("markdown_sample").captureToImage().toPixelMap()
         // Left strip below the heading: only the dots live there; item text
-        // starts after the 8dp dot plus 12dp gap (about 5% of the 360dp width).
+        // starts after the 6dp dot plus 12dp gap (about 5% of the 360dp width).
         val stripRight = (pixels.width * 0.03f).toInt().coerceAtLeast(1)
         val belowHeading = (pixels.height * 0.35f).toInt()
         var dotPixels = 0
@@ -101,6 +105,51 @@ class MarkdownVisualVerificationTest {
         assertTrue(
             "item text must start after the marker column (left=${itemLeft.value}dp of 360dp)",
             itemLeft.value >= 360f * 0.04f,
+        )
+        // The first bullet dot must sit on the first text line's optical
+        // centre (measured baseline), not on a fixed top padding: compare
+        // ink centroids in the first bullet's band (bold lead-in included).
+        // Band is anchored on the first dot row in the capture itself.
+        val pxPerDp = pixels.width / 360f
+        var firstDotTop = -1
+        var scanY = belowHeading
+        while (scanY < pixels.height && firstDotTop < 0) {
+            var scanX = 0
+            while (scanX < stripRight) {
+                if (pixels[scanX, scanY].toArgb() == surfaceArgb) firstDotTop = scanY
+                scanX++
+            }
+            scanY++
+        }
+        assertTrue("first bullet dot must render below the heading", firstDotTop >= 0)
+        val bandTop = (firstDotTop - 8f * pxPerDp).toInt().coerceAtLeast(0)
+        val bandBottom = (firstDotTop + 13f * pxPerDp).toInt().coerceAtMost(pixels.height)
+        val itemLeftPx = (itemLeft.value * pxPerDp).toInt()
+        var dotSumY = 0L
+        var dotCount = 0
+        var textSumY = 0L
+        var textCount = 0
+        for (y in bandTop until bandBottom) {
+            for (x in 0 until pixels.width) {
+                if (pixels[x, y].toArgb() != surfaceArgb) continue
+                if (x < stripRight) {
+                    dotSumY += y
+                    dotCount++
+                } else if (x >= itemLeftPx) {
+                    textSumY += y
+                    textCount++
+                }
+            }
+        }
+        assertTrue(
+            "bullet and first-line text ink must render (dots=$dotCount, text=$textCount)",
+            dotCount > 20 && textCount > 100,
+        )
+        val dotCenterDp = dotSumY.toFloat() / dotCount / pxPerDp
+        val textCenterDp = textSumY.toFloat() / textCount / pxPerDp
+        assertTrue(
+            "bullet dot must centre on the first text line (dot=${dotCenterDp}dp, text=${textCenterDp}dp)",
+            kotlin.math.abs(dotCenterDp - textCenterDp) <= 2f,
         )
     }
 
@@ -167,5 +216,75 @@ class MarkdownVisualVerificationTest {
         // (not mere inflation elsewhere) still proves the block rendered.
         composeTestRule.onAllNodesWithTag("markdown_table_header_0").assertCountEquals(1)
         composeTestRule.onAllNodesWithTag("markdown_table_cell_2_1").assertCountEquals(1)
+    }
+
+    @Test
+    fun previewableCardLocksHeightAcrossModesAndOpensFullscreenFromBody() {
+        val longHtml =
+            """
+            ```html
+            <!DOCTYPE html>
+            <html>
+            <head>
+            <meta charset="utf-8">
+            <title>Sample</title>
+            <style>
+            body { margin: 0; font-family: sans-serif; }
+            .card { padding: 16px; }
+            </style>
+            </head>
+            <body>
+            <div class="card">
+            <h1>Heading</h1>
+            <p>First paragraph of the sample preview document.</p>
+            <p>Second paragraph of the sample preview document.</p>
+            <ul>
+            <li>One</li>
+            <li>Two</li>
+            </ul>
+            </div>
+            </body>
+            </html>
+            ```
+            """.trimIndent()
+        composeTestRule.setContent {
+            HermesControlTheme(themePreference = ThemePreference.DARK) {
+                Box(
+                    modifier =
+                        Modifier
+                            .width(360.dp)
+                            .background(MaterialTheme.colorScheme.background)
+                            .testTag("markdown_preview_sample"),
+                ) {
+                    MarkdownText(
+                        text = longHtml,
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+        val previewHeight =
+            composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot().height
+        // Previewable cards keep Copy in the fullscreen toolbar only.
+        composeTestRule.onAllNodesWithContentDescription("Copy").assertCountEquals(0)
+
+        // Tap the Code segment of the pill (left half of the tagged pill row).
+        composeTestRule.onNodeWithTag("artifact_preview_html").performTouchInput {
+            click(Offset(20.dp.toPx(), center.y))
+        }
+        composeTestRule.waitForIdle()
+        val codeHeight =
+            composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot().height
+        assertTrue(
+            "Code and Preview modes must share one card height (preview=$previewHeight, code=$codeHeight)",
+            kotlin.math.abs(codeHeight.value - previewHeight.value) <= 1f,
+        )
+
+        // Tapping the middle of the Code body opens fullscreen, whose
+        // toolbar retains the Copy action.
+        composeTestRule.onNodeWithTag("code_block").performTouchInput { click(center) }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("artifact_copy_button").assertExists()
     }
 }

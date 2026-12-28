@@ -382,6 +382,23 @@ private fun MarkdownBlockList(
                 val bodyStyle = styles.body.forScript(block.text)
                 val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
                 val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                val density = LocalDensity.current
+                val textMeasurer = rememberTextMeasurer()
+                val resolvedBodyStyle = bodyStyle.copy(textDirection = bidiTextDirection(isRtl))
+                // Center the dot on the first line's x-height centre (where a
+                // text bullet glyph sits), derived from the measured first
+                // baseline so line-height trim and bold lead-ins can't shift it.
+                val dotTopPadding =
+                    remember(block.text, resolvedBodyStyle, density) {
+                        val safeFontSize =
+                            resolvedBodyStyle.fontSize.takeIf { it != TextUnit.Unspecified } ?: 16.sp
+                        val firstBaselinePx =
+                            textMeasurer.measure(AnnotatedString(block.text), resolvedBodyStyle).firstBaseline
+                        val centerAboveBaselinePx = with(density) { (safeFontSize * 0.27f).toPx() }
+                        val dotSizePx = with(density) { 6.dp.toPx() }
+                        val topPx = (firstBaselinePx - centerAboveBaselinePx - dotSizePx / 2f).coerceAtLeast(0f)
+                        with(density) { topPx.toDp() }
+                    }
                 CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
                     Row(
                         modifier =
@@ -391,14 +408,14 @@ private fun MarkdownBlockList(
                                 .padding(vertical = 3.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        // Solid dot in the body text color, aligned with the
-                        // item's first line; nesting depth is shown by
-                        // indentation, not glyph or color swaps.
+                        // Solid dot in the body text color, optically centered
+                        // on the first line via its measured baseline; nesting
+                        // depth is shown by indentation, not glyph swaps.
                         Box(
                             modifier =
                                 Modifier
-                                    .padding(top = 8.dp, end = 12.dp)
-                                    .size(8.dp)
+                                    .padding(top = dotTopPadding, end = 12.dp)
+                                    .size(6.dp)
                                     .clip(CircleShape)
                                     .background(textColor),
                         )
