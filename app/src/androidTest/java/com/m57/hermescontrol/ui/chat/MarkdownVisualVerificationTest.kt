@@ -26,6 +26,7 @@ import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.theme.CodeBlockBg
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.components.ASSISTANT_MARKDOWN_SAMPLE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -247,6 +248,7 @@ class MarkdownVisualVerificationTest {
             </html>
             ```
             """.trimIndent()
+        var openedArtifact: ArtifactModel? = null
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.DARK) {
                 Box(
@@ -259,6 +261,7 @@ class MarkdownVisualVerificationTest {
                     MarkdownText(
                         text = longHtml,
                         textColor = MaterialTheme.colorScheme.onSurface,
+                        onArtifactClick = { openedArtifact = it },
                     )
                 }
             }
@@ -281,10 +284,20 @@ class MarkdownVisualVerificationTest {
             kotlin.math.abs(codeHeight.value - previewHeight.value) <= 1f,
         )
 
-        // Tapping the middle of the Code body opens fullscreen, whose
-        // toolbar retains the Copy action.
+        // Tapping the middle of the Code body opens fullscreen, where the
+        // toolbar keeps the Copy action.
         composeTestRule.onNodeWithTag("code_block").performTouchInput { click(center) }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("artifact_copy_button").assertExists()
+        assertTrue("tapping the card body must open the fullscreen preview", openedArtifact != null)
+
+        // Switching back to Preview and tapping its middle opens it too.
+        openedArtifact = null
+        composeTestRule.onNodeWithTag("artifact_preview_html").performTouchInput {
+            click(Offset(20.dp.toPx() + 34.dp.toPx(), center.y))
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("code_block").performTouchInput { click(center) }
+        composeTestRule.waitForIdle()
+        assertTrue("tapping the preview panel must open the fullscreen preview", openedArtifact != null)
     }
 }
