@@ -258,13 +258,21 @@ fun CodeBlockCard(
                             Modifier
                                 .fillMaxWidth()
                                 .height(360.dp)
-                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius))
-                                .clickable { onPreview(artifact) },
+                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius)),
                     ) {
                         ArtifactWebView(
                             artifact = artifact,
                             isDarkTheme = isDarkTheme,
                             modifier = Modifier.fillMaxSize(),
+                        )
+                        // Transparent tap layer above the WebView so a tap in
+                        // the preview opens fullscreen instead of being
+                        // swallowed by the web view.
+                        Box(
+                            modifier =
+                                Modifier
+                                    .matchParentSize()
+                                    .clickable { onPreview(artifact) },
                         )
                     }
                 } else {
