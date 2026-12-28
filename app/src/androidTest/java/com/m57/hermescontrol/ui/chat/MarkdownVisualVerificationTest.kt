@@ -74,7 +74,7 @@ class MarkdownVisualVerificationTest {
         }
         val pixels = composeTestRule.onNodeWithTag("markdown_sample").captureToImage().toPixelMap()
         // Left strip below the heading: only the dots live there; item text
-        // starts after the 7dp dot plus 12dp gap (about 5% of the 360dp width).
+        // starts after the 8dp dot plus 12dp gap (about 5% of the 360dp width).
         val stripRight = (pixels.width * 0.03f).toInt().coerceAtLeast(1)
         val belowHeading = (pixels.height * 0.35f).toInt()
         var dotPixels = 0

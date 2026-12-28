@@ -397,8 +397,8 @@ private fun MarkdownBlockList(
                         Box(
                             modifier =
                                 Modifier
-                                    .padding(top = 9.dp, end = 12.dp)
-                                    .size(7.dp)
+                                    .padding(top = 8.dp, end = 12.dp)
+                                    .size(8.dp)
                                     .clip(CircleShape)
                                     .background(textColor),
                         )
@@ -513,8 +513,8 @@ private fun MarkdownBlockList(
                         Text(
                             text = "${block.index}.",
                             color = textColor,
-                            style = bodyStyle,
-                            modifier = Modifier.width(28.dp).padding(end = 6.dp),
+                            style = bodyStyle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                            modifier = Modifier.width(36.dp).padding(end = 6.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             MarkdownInlineText(
