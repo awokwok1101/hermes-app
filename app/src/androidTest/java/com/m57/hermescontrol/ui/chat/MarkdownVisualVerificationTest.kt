@@ -9,24 +9,32 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import com.m57.hermescontrol.theme.CodeBlockBg
+import com.m57.hermescontrol.theme.CodeTerminalBg
 import com.m57.hermescontrol.theme.HermesControlTheme
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactKind
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactTab
 import com.m57.hermescontrol.ui.chat.components.ASSISTANT_MARKDOWN_SAMPLE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -249,6 +257,7 @@ class MarkdownVisualVerificationTest {
             ```
             """.trimIndent()
         var openedArtifact: ArtifactModel? = null
+        var openedTab: ArtifactTab? = null
         composeTestRule.setContent {
             HermesControlTheme(themePreference = ThemePreference.DARK) {
                 Box(
@@ -261,7 +270,10 @@ class MarkdownVisualVerificationTest {
                     MarkdownText(
                         text = longHtml,
                         textColor = MaterialTheme.colorScheme.onSurface,
-                        onArtifactClick = { openedArtifact = it },
+                        onArtifactClick = { artifact, tab ->
+                            openedArtifact = artifact
+                            openedTab = tab
+                        },
                     )
                 }
             }
@@ -284,14 +296,19 @@ class MarkdownVisualVerificationTest {
             kotlin.math.abs(codeHeight.value - previewHeight.value) <= 1f,
         )
 
-        // Tapping the middle of the Code body opens fullscreen, where the
-        // toolbar keeps the Copy action.
+        // Tapping the middle of the Code body opens fullscreen on the Code tab.
         composeTestRule.onNodeWithTag("code_block").performTouchInput { click(center) }
         composeTestRule.waitForIdle()
         assertTrue("tapping the card body must open the fullscreen preview", openedArtifact != null)
+        assertEquals(
+            "opening from the inline Code tab must request the fullscreen Code tab",
+            ArtifactTab.SOURCE,
+            openedTab,
+        )
 
-        // Switching back to Preview and tapping its middle opens it too.
+        // Switching back to Preview and tapping its middle opens it on Preview.
         openedArtifact = null
+        openedTab = null
         composeTestRule.onNodeWithTag("artifact_preview_html").performTouchInput {
             click(Offset(20.dp.toPx() + 34.dp.toPx(), center.y))
         }
@@ -299,5 +316,68 @@ class MarkdownVisualVerificationTest {
         composeTestRule.onNodeWithTag("code_block").performTouchInput { click(center) }
         composeTestRule.waitForIdle()
         assertTrue("tapping the preview panel must open the fullscreen preview", openedArtifact != null)
+        assertEquals(
+            "opening from the inline Preview tab must request the fullscreen Preview tab",
+            ArtifactTab.PREVIEW,
+            openedTab,
+        )
+    }
+
+    @Test
+    fun fullscreenOpensOnRequestedTab() {
+        val artifact =
+            ArtifactModel(
+                source =
+                    "<!DOCTYPE html><html><body><p>" +
+                        "a-very-long-unbroken-source-line-".repeat(20) +
+                        "</p></body></html>",
+                kind = ArtifactKind.HTML,
+                fileName = "sample.html",
+                title = "Sample",
+            )
+        var backgroundArgb = 0
+        composeTestRule.setContent {
+            HermesControlTheme(themePreference = ThemePreference.DARK) {
+                backgroundArgb = MaterialTheme.colorScheme.background.toArgb()
+                ArtifactPreviewDialog(
+                    artifact = artifact,
+                    initialTab = ArtifactTab.SOURCE,
+                    onDismissRequest = {},
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Code").assertIsSelected()
+        composeTestRule.onNodeWithTag("artifact_source_view").assertIsDisplayed()
+        composeTestRule.onAllNodesWithTag("artifact_webview").assertCountEquals(0)
+
+        // Soft wrap: the 680-character unbroken line must wrap across many lines
+        // instead of staying a single clipped/horizontally-scrolled line.
+        val textLayouts = mutableListOf<TextLayoutResult>()
+        val sourceNode = composeTestRule.onNodeWithTag("artifact_source_view").fetchSemanticsNode()
+        sourceNode.config[SemanticsActions.GetTextLayoutResult].action?.invoke(textLayouts)
+        assertTrue(
+            "long code lines must soft-wrap (lineCount=${textLayouts.firstOrNull()?.lineCount})",
+            (textLayouts.firstOrNull()?.lineCount ?: 0) > 5,
+        )
+
+        // Transparent source: no opaque CodeTerminalBg card, and the dialog
+        // background fills the code area.
+        val pixels = composeTestRule.onNode(isDialog()).captureToImage().toPixelMap()
+        val oldCardArgb = CodeTerminalBg.toArgb()
+        var oldCardPixels = 0
+        var backgroundPixels = 0
+        for (y in 0 until pixels.height) {
+            for (x in 0 until pixels.width) {
+                val argb = pixels[x, y].toArgb()
+                if (argb == oldCardArgb) oldCardPixels++
+                if (argb == backgroundArgb) backgroundPixels++
+            }
+        }
+        assertEquals("fullscreen code must not draw the old opaque card surface", 0, oldCardPixels)
+        assertTrue(
+            "fullscreen code must sit on the page background (found $backgroundPixels background pixels)",
+            backgroundPixels > pixels.width * pixels.height / 4,
+        )
     }
 }

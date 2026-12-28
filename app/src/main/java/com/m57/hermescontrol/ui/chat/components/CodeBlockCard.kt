@@ -40,13 +40,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -76,12 +78,11 @@ import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.theme.searchHighlightColors
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactKind
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactTab
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactWebView
 import com.m57.hermescontrol.ui.chat.artifacts.detectArtifact
 import com.m57.hermescontrol.ui.common.HermesTooltip
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
@@ -103,19 +104,11 @@ fun CodeBlockCard(
     modifier: Modifier = Modifier,
     searchQuery: String = "",
     isCurrentMatch: Boolean = false,
-    onPreview: ((ArtifactModel) -> Unit)? = null,
+    onPreview: ((ArtifactModel, ArtifactTab) -> Unit)? = null,
     codeFontSize: TextUnit = 13.sp,
 ) {
     val highlights = searchHighlightColors(LocalHermesStatusColors.current)
-    val highlighted by produceState(
-        initialValue = remember(code) { AnnotatedString(code) },
-        key1 = code,
-    ) {
-        value =
-            withContext(Dispatchers.Default) {
-                highlightSyntax(code)
-            }
-    }
+    val highlighted by rememberHighlightedCode(code, language)
     // Detection is a cheap string scan — no need to offload. Remembered per
     // block so recompositions don't rescan.
     val artifact = remember(code, language) { detectArtifact(language, code) }
@@ -149,17 +142,24 @@ fun CodeBlockCard(
     // source and the live preview; tapping the body in either mode opens
     // fullscreen, where the full source and the Copy action live.
     val headerLabel = artifact?.kind?.name?.uppercase() ?: displayLanguage
-    var showingPreview by remember(code, artifact) { mutableStateOf(showInlinePreview) }
+    // Keep the user's chosen in-card tab if the row is recycled by the chat
+    // list: returning to Code does not recreate/reload the inline WebView.
+    var showingPreview by rememberSaveable(code) { mutableStateOf(showInlinePreview) }
     val isPreviewable = artifact != null && onPreview != null
     // Preview/Code cards get the rounder artifact-card radius; plain code
     // blocks keep the tighter code radius.
     val cornerRadius = if (isPreviewable) 16.dp else 12.dp
+    val cardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+    val bodyShape = remember(cornerRadius) { RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius) }
+    val cardBorder = remember { BorderStroke(1.dp, CodeTerminalBorder) }
+    val pillShape = remember { RoundedCornerShape(50.dp) }
+    val pillBackground = remember { CodeTerminalMuted.copy(alpha = 0.16f) }
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("code_block"),
-        shape = RoundedCornerShape(cornerRadius),
+        shape = cardShape,
         color = CodeBlockBg,
-        border = BorderStroke(1.dp, CodeTerminalBorder),
+        border = cardBorder,
     ) {
         Column {
             Row(
@@ -194,8 +194,8 @@ fun CodeBlockCard(
                         Row(
                             modifier =
                                 Modifier
-                                    .clip(RoundedCornerShape(50.dp))
-                                    .background(CodeTerminalMuted.copy(alpha = 0.16f))
+                                    .clip(pillShape)
+                                    .background(pillBackground)
                                     .padding(3.dp)
                                     .testTagForArtifactKind(artifact.kind),
                             verticalAlignment = Alignment.CenterVertically,
@@ -258,13 +258,18 @@ fun CodeBlockCard(
                             Modifier
                                 .fillMaxWidth()
                                 .height(360.dp)
-                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius)),
+                                .clip(bodyShape),
                     ) {
-                        ArtifactWebView(
-                            artifact = artifact,
-                            isDarkTheme = isDarkTheme,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        // Stable per-artifact key so unrelated recompositions
+                        // reuse the same WebView instance instead of recreating
+                        // and reloading the document.
+                        key(artifact) {
+                            ArtifactWebView(
+                                artifact = artifact,
+                                isDarkTheme = isDarkTheme,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                         // Transparent tap layer above the WebView so a tap in
                         // the preview opens fullscreen instead of being
                         // swallowed by the web view.
@@ -272,7 +277,7 @@ fun CodeBlockCard(
                             modifier =
                                 Modifier
                                     .matchParentSize()
-                                    .clickable { onPreview(artifact) },
+                                    .clickable { onPreview(artifact, ArtifactTab.PREVIEW) },
                         )
                     }
                 } else {
@@ -285,10 +290,10 @@ fun CodeBlockCard(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius))
+                                .clip(bodyShape)
                                 .then(if (isPreviewable) Modifier.height(360.dp) else Modifier)
                                 .clickable(enabled = isPreviewable) {
-                                    artifact?.let { item -> onPreview?.invoke(item) }
+                                    artifact?.let { item -> onPreview?.invoke(item, ArtifactTab.SOURCE) }
                                 },
                     ) {
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -308,17 +313,23 @@ fun CodeBlockCard(
                         if (isPreviewable) {
                             // Bottom fade: hints the source continues below the
                             // fixed inline height and the card body expands it.
+                            // drawWithCache keeps the Brush off the per-draw path
+                            // and draws directly (no offscreen compositing layer).
                             Box(
                                 modifier =
                                     Modifier
                                         .align(Alignment.BottomCenter)
                                         .fillMaxWidth()
                                         .height(56.dp)
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(Color.Transparent, CodeBlockBg),
-                                            ),
-                                        ),
+                                        .drawWithCache {
+                                            val fade =
+                                                Brush.verticalGradient(
+                                                    colors = listOf(Color.Transparent, CodeBlockBg),
+                                                    startY = 0f,
+                                                    endY = size.height,
+                                                )
+                                            onDrawBehind { drawRect(brush = fade) }
+                                        },
                             )
                         }
                     }

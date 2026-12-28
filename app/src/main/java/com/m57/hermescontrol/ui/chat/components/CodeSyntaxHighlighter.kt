@@ -1,5 +1,9 @@
 package com.m57.hermescontrol.ui.chat.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -11,6 +15,8 @@ import com.m57.hermescontrol.theme.CodeKeyword
 import com.m57.hermescontrol.theme.CodeNumber
 import com.m57.hermescontrol.theme.CodePunctuation
 import com.m57.hermescontrol.theme.CodeString
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Hoisted token patterns for syntax highlighting — compiled once.
 private val HIGHLIGHT_TOKENS =
@@ -105,3 +111,50 @@ private data class TokenPattern(
     val regex: Regex,
     val color: Color,
 )
+
+private const val HIGHLIGHT_CACHE_MAX_ENTRIES = 16
+private const val HIGHLIGHT_CACHE_MAX_CODE_CHARS = 200_000
+
+// Small LRU of finished highlights. Chat rows leave the composition when
+// scrolled off-screen; without this cache every re-entry would re-run the
+// regex pass and briefly flash unhighlighted source. Guarded because artifact
+// source highlighting may complete on a background dispatcher.
+private val highlightCache =
+    object : LinkedHashMap<String, AnnotatedString>(HIGHLIGHT_CACHE_MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AnnotatedString>?): Boolean =
+            size > HIGHLIGHT_CACHE_MAX_ENTRIES
+    }
+
+private fun cachedHighlight(code: String): AnnotatedString? = synchronized(highlightCache) { highlightCache[code] }
+
+private fun storeHighlight(
+    code: String,
+    highlighted: AnnotatedString,
+) {
+    if (code.length > HIGHLIGHT_CACHE_MAX_CODE_CHARS) return
+    synchronized(highlightCache) { highlightCache[code] = highlighted }
+}
+
+/**
+ * Remembers the syntax-highlighted [AnnotatedString] for [code] across
+ * recompositions and chat scrolling. The result is memoized with
+ * `remember(code, language)`: a cache hit paints highlighted on the first
+ * frame, while a miss starts plain and highlights off the main thread.
+ */
+@Composable
+internal fun rememberHighlightedCode(
+    code: String,
+    language: String? = null,
+): State<AnnotatedString> {
+    val cached = remember(code, language) { cachedHighlight(code) }
+    return produceState(
+        initialValue = cached ?: AnnotatedString(code),
+        key1 = code,
+        key2 = language,
+    ) {
+        value =
+            cached ?: withContext(Dispatchers.Default) {
+                highlightSyntax(code).also { storeHighlight(code, it) }
+            }
+    }
+}

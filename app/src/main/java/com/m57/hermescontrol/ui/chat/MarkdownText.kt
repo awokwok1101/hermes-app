@@ -66,6 +66,7 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.theme.searchHighlightColors
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactTab
 import com.m57.hermescontrol.ui.chat.markdown.BulletRun
 import com.m57.hermescontrol.ui.chat.markdown.FnNote
 import com.m57.hermescontrol.ui.chat.markdown.InlineMathSegment
@@ -205,7 +206,7 @@ fun MarkdownText(
     isCurrentMatch: Boolean = false,
     modifier: Modifier = Modifier,
     onImageClick: (ImageViewerModel) -> Unit = {},
-    onArtifactClick: ((ArtifactModel) -> Unit)? = null,
+    onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)? = null,
 ) {
     val statusColors = LocalHermesStatusColors.current
     val highlights = searchHighlightColors(statusColors)
@@ -270,7 +271,7 @@ private fun MarkdownBlockList(
     linkColor: Color,
     highlights: SearchHighlightColors,
     onImageClick: (ImageViewerModel) -> Unit,
-    onArtifactClick: ((ArtifactModel) -> Unit)?,
+    onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)?,
 ) {
     for (block in blocks) {
         when (block) {

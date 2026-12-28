@@ -124,6 +124,7 @@ import com.m57.hermescontrol.theme.chatFontScaleForIndex
 import com.m57.hermescontrol.theme.chatFontScaleIndex
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactPreviewDialog
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactTab
 import com.m57.hermescontrol.ui.chat.artifacts.ChatArtifactsButton
 import com.m57.hermescontrol.ui.chat.artifacts.ChatArtifactsSheet
 import com.m57.hermescontrol.ui.chat.artifacts.SessionArtifactExtractor
@@ -220,6 +221,12 @@ internal fun canStartAttachmentSave(
     pendingSavePath: String?,
     savingAttachmentPath: String?,
 ): Boolean = pendingSavePath == null && savingAttachmentPath == null
+
+/** Artifact viewer request carrying the inline card's active tab into fullscreen. */
+private data class ArtifactPreviewRequest(
+    val artifact: ArtifactModel,
+    val initialTab: ArtifactTab,
+)
 
 /**
  * Chat screen — the primary conversation surface of Hermes Control.
@@ -585,7 +592,7 @@ fun ChatScreen(
         }
     }
     var viewingImage by rememberSaveable { mutableStateOf<ImageViewerModel?>(null) }
-    var viewingArtifact by remember { mutableStateOf<ArtifactModel?>(null) }
+    var viewingArtifact by remember { mutableStateOf<ArtifactPreviewRequest?>(null) }
     var showArtifactsSheet by remember { mutableStateOf(false) }
     var jumpToMessageRequest by remember { mutableStateOf<JumpToMessageRequest?>(null) }
     val sessionArtifacts =
@@ -1213,7 +1220,9 @@ fun ChatScreen(
                             onOpenAttachment = viewModel::openAttachment,
                             onSaveAttachment = onSaveAttachment,
                             onImageClick = { viewingImage = it },
-                            onArtifactClick = { viewingArtifact = it },
+                            onArtifactClick = { artifact, initialTab ->
+                                viewingArtifact = ArtifactPreviewRequest(artifact, initialTab)
+                            },
                             onRespondApproval = { action, requestId, reason, include ->
                                 viewModel.respondToApproval(action, requestId, reason, include)
                             },
@@ -1815,9 +1824,10 @@ fun ChatScreen(
             )
         }
 
-        viewingArtifact?.let { artifact ->
+        viewingArtifact?.let { request ->
             ArtifactPreviewDialog(
-                artifact = artifact,
+                artifact = request.artifact,
+                initialTab = request.initialTab,
                 onDismissRequest = { viewingArtifact = null },
             )
         }
@@ -1833,7 +1843,7 @@ fun ChatScreen(
                 openingAttachmentPath = transcriptState.openingAttachmentPath,
                 onDismiss = { showArtifactsSheet = false },
                 onOpenImage = { viewingImage = it },
-                onOpenPreview = { viewingArtifact = it },
+                onOpenPreview = { viewingArtifact = ArtifactPreviewRequest(it, ArtifactTab.PREVIEW) },
                 onOpenFile = viewModel::openAttachment,
                 onSaveAttachment = onSaveAttachment,
                 onOpenUrl = { url ->

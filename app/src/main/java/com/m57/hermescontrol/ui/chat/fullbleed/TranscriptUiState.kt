@@ -13,6 +13,7 @@ import com.m57.hermescontrol.ui.chat.VaultCodePromptUi
 import com.m57.hermescontrol.ui.chat.VaultSaveLoginPromptUi
 import com.m57.hermescontrol.ui.chat.VaultUnlockPromptUi
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
+import com.m57.hermescontrol.ui.chat.artifacts.ArtifactTab
 import com.m57.hermescontrol.ui.chat.messagesWithoutUnconfirmedReceipts
 import com.m57.hermescontrol.ui.chat.messagesWithoutUnsentQueue
 
@@ -106,7 +107,7 @@ class TranscriptActions(
     val onOpenAttachment: (Attachment) -> Unit,
     val onSaveAttachment: (Attachment) -> Unit,
     val onImageClick: (ImageViewerModel) -> Unit,
-    val onArtifactClick: ((ArtifactModel) -> Unit)? = null,
+    val onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)? = null,
     val onRespondApproval: (action: String, requestId: String?, reason: String?, include: List<Int>?) -> Unit,
     val onRespondClarify: (String) -> Unit,
     val onRespondClarifyBatch: (Map<String, String>) -> Unit,
