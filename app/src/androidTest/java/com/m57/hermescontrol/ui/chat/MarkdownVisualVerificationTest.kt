@@ -264,8 +264,8 @@ class MarkdownVisualVerificationTest {
             }
         }
         composeTestRule.waitForIdle()
-        val previewHeight =
-            composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot().height
+        val previewBounds = composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot()
+        val previewHeight = previewBounds.bottom - previewBounds.top
         // Previewable cards keep Copy in the fullscreen toolbar only.
         composeTestRule.onAllNodesWithContentDescription("Copy").assertCountEquals(0)
 
@@ -274,8 +274,8 @@ class MarkdownVisualVerificationTest {
             click(Offset(20.dp.toPx(), center.y))
         }
         composeTestRule.waitForIdle()
-        val codeHeight =
-            composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot().height
+        val codeBounds = composeTestRule.onNodeWithTag("code_block").getUnclippedBoundsInRoot()
+        val codeHeight = codeBounds.bottom - codeBounds.top
         assertTrue(
             "Code and Preview modes must share one card height (preview=$previewHeight, code=$codeHeight)",
             kotlin.math.abs(codeHeight.value - previewHeight.value) <= 1f,
