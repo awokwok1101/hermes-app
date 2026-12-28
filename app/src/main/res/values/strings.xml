@@ -1929,7 +1929,7 @@
     <string name="artifact_preview_svg_title">SVG preview</string>
     <string name="artifact_preview_mermaid_title">Diagram preview</string>
     <string name="artifact_tab_preview">Preview</string>
-    <string name="artifact_tab_source">Source</string>
+    <string name="artifact_tab_source">Code</string>
     <string name="artifact_reload">Reload preview</string>
     <string name="artifact_copy_source">Copy source</string>
     <string name="artifact_copied">Copied</string>

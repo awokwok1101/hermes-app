@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,12 +17,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -131,6 +136,11 @@ fun CodeBlockCard(
     val isLongCode = remember(code) { code.count { it == '\n' } >= 16 }
     val showInlinePreview = artifact != null && onPreview != null && isLongCode
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    // Previewable blocks label with their kind (HTML/SVG/...); other code with
+    // its capitalized language. The pill toggles the in-card view between the
+    // source and the live preview; tapping the preview opens fullscreen.
+    val headerLabel = artifact?.kind?.name?.uppercase() ?: displayLanguage
+    var showingPreview by remember(code, artifact) { mutableStateOf(showInlinePreview) }
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("code_block"),
@@ -145,7 +155,7 @@ fun CodeBlockCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (displayLanguage != null) {
+                    if (headerLabel != null) {
                         Icon(
                             imageVector = Icons.Filled.Code,
                             contentDescription = null,
@@ -154,7 +164,7 @@ fun CodeBlockCard(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = displayLanguage,
+                            text = headerLabel,
                             style =
                                 MaterialTheme.typography.labelLarge.copy(
                                     fontFamily = FontFamily.Monospace,
@@ -167,20 +177,30 @@ fun CodeBlockCard(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (showInlinePreview && artifact != null && onPreview != null) {
-                        HermesTooltip(stringResource(R.string.artifact_preview)) {
-                            IconButton(
-                                onClick = { onPreview(artifact) },
-                                modifier = Modifier.size(40.dp).testTagForArtifactKind(artifact.kind),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Fullscreen,
-                                    contentDescription = stringResource(R.string.artifact_preview),
-                                    modifier = Modifier.size(18.dp),
-                                    tint = CodeTerminalMuted,
-                                )
-                            }
+                    if (artifact != null && onPreview != null) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(50.dp))
+                                    .background(CodeTerminalMuted.copy(alpha = 0.16f))
+                                    .padding(3.dp)
+                                    .testTagForArtifactKind(artifact.kind),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            PillToggleButton(
+                                selected = !showingPreview,
+                                onClick = { showingPreview = false },
+                                icon = Icons.Filled.Code,
+                                label = stringResource(R.string.artifact_tab_source),
+                            )
+                            PillToggleButton(
+                                selected = showingPreview,
+                                onClick = { showingPreview = true },
+                                icon = Icons.Filled.PlayArrow,
+                                label = stringResource(R.string.artifact_tab_preview),
+                            )
                         }
+                        Spacer(Modifier.width(2.dp))
                     }
                     TextButton(
                         onClick = {
@@ -203,14 +223,15 @@ fun CodeBlockCard(
                     }
                 }
             }
-            if (showInlinePreview && artifact != null) {
+            if (showingPreview && artifact != null && onPreview != null) {
                 HorizontalDivider(color = CodeTerminalBorder.copy(alpha = 0.6f))
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .height(280.dp)
-                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)),
+                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
+                            .clickable { onPreview(artifact) },
                 ) {
                     ArtifactWebView(
                         artifact = artifact,
@@ -238,6 +259,33 @@ fun CodeBlockCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/** One compact segment of the in-card Code/Preview pill; tooltip + label per ratchet (#1651). */
+@Composable
+private fun PillToggleButton(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: ImageVector,
+    label: String,
+) {
+    HermesTooltip(label) {
+        IconButton(
+            onClick = onClick,
+            modifier =
+                Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) CodeTerminalText.copy(alpha = 0.22f) else Color.Transparent),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (selected) CodeTerminalText else CodeTerminalMuted,
+                modifier = Modifier.size(17.dp),
+            )
         }
     }
 }
