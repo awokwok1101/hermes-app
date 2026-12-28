@@ -3,6 +3,13 @@ package com.m57.hermescontrol.ui.chat.components
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -79,10 +87,10 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
  * Dedicated fenced-code-block presentation (ChatGPT-style): a rounded elevated
- * card with a space-between language/actions header, icon-only Copy, rich
- * syntax highlighting, and soft-wrapped code. Long previewable blocks (HTML /
- * SVG / web) show a bounded live preview in-card by default, with an expand
- * action that opens the fullscreen Kode/Pratinjau dialog via [onPreview].
+ * card with a space-between language/actions header, rich syntax highlighting,
+ * and soft-wrapped code. Previewable blocks show only the Code/Preview pill in
+ * the header (Copy lives in the fullscreen toolbar); plain blocks keep an
+ * icon-only Copy. Tapping the card body opens the fullscreen dialog.
  *
  * Previewable blocks (HTML / SVG / Mermaid — Claude-artifact style) also get
  * a Preview button that opens [onPreview] with the detected artifact.
@@ -138,13 +146,18 @@ fun CodeBlockCard(
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // Previewable blocks label with their kind (HTML/SVG/...); other code with
     // its capitalized language. The pill toggles the in-card view between the
-    // source and the live preview; tapping the preview opens fullscreen.
+    // source and the live preview; tapping the body in either mode opens
+    // fullscreen, where the full source and the Copy action live.
     val headerLabel = artifact?.kind?.name?.uppercase() ?: displayLanguage
     var showingPreview by remember(code, artifact) { mutableStateOf(showInlinePreview) }
+    val isPreviewable = artifact != null && onPreview != null
+    // Preview/Code cards get the rounder artifact-card radius; plain code
+    // blocks keep the tighter code radius.
+    val cornerRadius = if (isPreviewable) 16.dp else 12.dp
 
     Surface(
         modifier = modifier.fillMaxWidth().testTag("code_block"),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(cornerRadius),
         color = CodeBlockBg,
         border = BorderStroke(1.dp, CodeTerminalBorder),
     ) {
@@ -200,63 +213,107 @@ fun CodeBlockCard(
                                 label = stringResource(R.string.artifact_tab_preview),
                             )
                         }
-                        Spacer(Modifier.width(2.dp))
                     }
-                    TextButton(
-                        onClick = {
-                            val clipboard =
-                                context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
-                            copied = true
-                            onCopy(code)
-                        },
-                    ) {
-                        Icon(
-                            imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                            contentDescription =
-                                stringResource(
-                                    if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
-                                ),
-                            tint = CodeTerminalMuted,
-                            modifier = Modifier.size(18.dp),
-                        )
+                    // Previewable cards keep Copy in the fullscreen toolbar only.
+                    if (!isPreviewable) {
+                        TextButton(
+                            onClick = {
+                                val clipboard =
+                                    context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
+                                copied = true
+                                onCopy(code)
+                            },
+                        ) {
+                            Icon(
+                                imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                                contentDescription =
+                                    stringResource(
+                                        if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
+                                    ),
+                                tint = CodeTerminalMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }
-            if (showingPreview && artifact != null && onPreview != null) {
+            if (isPreviewable) {
                 HorizontalDivider(color = CodeTerminalBorder.copy(alpha = 0.6f))
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(280.dp)
-                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .clickable { onPreview(artifact) },
-                ) {
-                    ArtifactWebView(
-                        artifact = artifact,
-                        isDarkTheme = isDarkTheme,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            } else {
-                // Code is inherently LTR: force it so RTL layouts neither reorder
-                // the text nor mirror the wrapped lines. Soft-wraps inside the
-                // card (no horizontal scroll, no gutter) so long lines stay in
-                // the chat column on narrow screens.
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Text(
-                        text = displayCode,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = codeFontSize,
-                        lineHeight = 20.sp,
-                        color = CodeTerminalText,
-                        softWrap = true,
+            }
+            // Preview and Code share one fixed body height so toggling the
+            // pill never resizes the card; the full source is only reachable
+            // in fullscreen. Switching modes fades/slides the body content.
+            AnimatedContent(
+                targetState = showingPreview,
+                transitionSpec = {
+                    (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 8 }) togetherWith
+                        (fadeOut(tween(160)) + slideOutVertically(tween(160)) { -it / 8 })
+                },
+                label = "codeBlockBody",
+            ) { preview ->
+                if (preview && artifact != null && onPreview != null) {
+                    Box(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
-                    )
+                                .height(360.dp)
+                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius))
+                                .clickable { onPreview(artifact) },
+                    ) {
+                        ArtifactWebView(
+                            artifact = artifact,
+                            isDarkTheme = isDarkTheme,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                } else {
+                    // Code is inherently LTR: force it so RTL layouts neither
+                    // reorder the text nor mirror the wrapped lines. Soft-wraps
+                    // inside the card (no horizontal scroll, no gutter). On
+                    // previewable cards the body is height-locked and clipped;
+                    // tapping it opens fullscreen.
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(bottomStart = cornerRadius, bottomEnd = cornerRadius))
+                                .then(if (isPreviewable) Modifier.height(360.dp) else Modifier)
+                                .clickable(enabled = isPreviewable) {
+                                    artifact?.let { item -> onPreview?.invoke(item) }
+                                },
+                    ) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(
+                                text = displayCode,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = codeFontSize,
+                                lineHeight = 20.sp,
+                                color = CodeTerminalText,
+                                softWrap = true,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
+                            )
+                        }
+                        if (isPreviewable) {
+                            // Bottom fade: hints the source continues below the
+                            // fixed inline height and the card body expands it.
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .height(56.dp)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(Color.Transparent, CodeBlockBg),
+                                            ),
+                                        ),
+                            )
+                        }
+                    }
                 }
             }
         }
