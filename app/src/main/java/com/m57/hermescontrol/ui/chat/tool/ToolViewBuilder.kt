@@ -105,6 +105,28 @@ object ToolViewBuilder {
         val clampedStdout = extras.stdout?.let { ToolJson.clampForDisplay(it) }
         val clampedStderr = extras.stderr?.let { ToolJson.clampForDisplay(it) }
         val clampedDiff = extras.inlineDiff?.ifEmpty { null }?.let { ToolJson.clampForDisplay(it) }
+        val contentKind =
+            ToolKindDetector.detect(
+                call = call,
+                status = status,
+                detail = detail,
+                extras = extras,
+            )
+        val codeLanguage =
+            ToolKindDetector.detectLanguage(
+                call = call,
+                filePath = extras.filePath ?: extras.diffPath,
+                detail = detail,
+            )
+        val formattedArgs =
+            call.args
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { ToolJson.prettyPrintJson(it.toString()) }
+                ?.let { ToolJson.clampForDisplay(it) }
+        val rawOutput =
+            call.rawResult
+                ?.toString()
+                ?.takeIf { it.isNotBlank() }
 
         return ToolView(
             status = status,
@@ -129,6 +151,10 @@ object ToolViewBuilder {
             searchHits = extras.searchHits,
             searchQuery = extras.searchQuery,
             error = error.ifEmpty { null },
+            contentKind = contentKind,
+            formattedArgs = formattedArgs,
+            codeLanguage = codeLanguage,
+            rawOutput = rawOutput,
         )
     }
 

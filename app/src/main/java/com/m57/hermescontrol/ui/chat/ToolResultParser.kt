@@ -80,11 +80,15 @@ fun parseToolOutput(
                 }
             }
 
+        val envelopeIsError =
+            (element["is_error"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true ||
+                (element["isError"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } == true
+
         ToolViewBuilder.build(
             toolName = resolvedToolName ?: "tool",
             args = args,
             result = result,
-            isError = false,
+            isError = envelopeIsError,
             running = isRunning,
         )
     } catch (_: Exception) {

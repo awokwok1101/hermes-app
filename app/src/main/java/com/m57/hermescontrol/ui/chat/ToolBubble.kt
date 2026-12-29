@@ -61,6 +61,9 @@ import com.m57.hermescontrol.theme.HermesStatusColors
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.tool.ToolView
 import com.m57.hermescontrol.ui.chat.tool.ToolViewBuilder
+import com.m57.hermescontrol.ui.chat.tool.RawTextToolRenderer
+import com.m57.hermescontrol.ui.chat.tool.StructuredJsonViewer
+import com.m57.hermescontrol.ui.chat.tool.ToolKindDetector
 import com.m57.hermescontrol.ui.chat.tool.ToolViewCache
 import com.m57.hermescontrol.ui.chat.tool.render.DelegateTaskRenderer
 import kotlinx.coroutines.delay
@@ -424,8 +427,12 @@ private fun ToolExpandedCard(
                             .clickable(role = Role.Button) { onShowRawJsonChange(true) },
                 )
             } else {
-                // Unparseable content, show raw JSON
-                ToolRawJsonView(rawContent = message.content)
+                // Non-object JSON uses structured viewer; plain text never gets a false "JSON" header.
+                if (ToolKindDetector.looksLikeJson(message.content)) {
+                    StructuredJsonViewer(rawJson = message.content)
+                } else {
+                    RawTextToolRenderer(text = message.content)
+                }
             }
 
             // ── Timestamp ──

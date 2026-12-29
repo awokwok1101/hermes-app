@@ -330,8 +330,8 @@ class ChatNotificationService : Service() {
                                                     messageCompleteNotificationPlan(
                                                         event = event,
                                                         targetSessionId = targetSessionId,
-                                                        newMessageText = getString(R.string.notif_new_message),
-                                                        failureText = getString(R.string.chat_reply_failed_title),
+                                                        newMessageText = applicationContext.getString(R.string.notif_new_message),
+                                                        failureText = applicationContext.getString(R.string.chat_reply_failed_title),
                                                     )
                                                 // Resolve against the existing turn boundary before posting; both
                                                 // the lookup and the background delay can span a profile switch.
@@ -466,12 +466,12 @@ class ChatNotificationService : Service() {
                                                         (failure?.details ?: event.text)
                                                             .take(100)
                                                             .replace("\n", " ")
-                                                            .ifBlank { getString(R.string.notif_new_message) }
+                                                            .ifBlank { applicationContext.getString(R.string.notif_new_message) }
                                                     val body =
                                                         if (failure != null) {
-                                                            getString(R.string.notif_session_failed, snippet)
+                                                            applicationContext.getString(R.string.notif_session_failed, snippet)
                                                         } else {
-                                                            getString(R.string.notif_session_complete, snippet)
+                                                            applicationContext.getString(R.string.notif_session_complete, snippet)
                                                         }
                                                     val dedupeRowId = resolveLatestAssistantRow(ref.storedId)
                                                     if (!isCurrent()) return@launch
@@ -569,21 +569,21 @@ class ChatNotificationService : Service() {
                                     // Legacy credential/clarify events (not wrapped in a server request).
                                     is WsEvent.ClarifyRequest -> {
                                         showReplyNotification(
-                                            getString(R.string.notif_clarification_needed),
+                                            applicationContext.getString(R.string.notif_clarification_needed),
                                             null,
                                             eventOwner,
                                         )
                                     }
 
                                     is WsEvent.SudoRequest -> {
-                                        showReplyNotification(getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(applicationContext.getString(R.string.notif_input_needed), null, eventOwner)
                                     }
 
                                     is WsEvent.SecretRequest -> {
                                         val body =
                                             event.prompt?.takeIf { it.isNotBlank() }
                                                 ?: event.envVar?.takeIf { it.isNotBlank() }
-                                                ?: getString(R.string.notif_input_needed)
+                                                ?: applicationContext.getString(R.string.notif_input_needed)
                                         showReplyNotification(body, null, eventOwner)
                                     }
 
@@ -591,7 +591,7 @@ class ChatNotificationService : Service() {
                                     is WsEvent.VaultSaveLoginRequest,
                                     is WsEvent.VaultCodeRequest,
                                     -> {
-                                        showReplyNotification(getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(applicationContext.getString(R.string.notif_input_needed), null, eventOwner)
                                     }
 
                                     else -> {}
@@ -733,7 +733,7 @@ class ChatNotificationService : Service() {
                 )
             }
         if (actionAddress != null) {
-            val replyLabel = getString(R.string.notif_reply_placeholder)
+            val replyLabel = applicationContext.getString(R.string.notif_reply_placeholder)
             val remoteInput =
                 RemoteInput
                     .Builder(NotificationReplyReceiver.KEY_TEXT_REPLY)
@@ -764,7 +764,7 @@ class ChatNotificationService : Service() {
                 NotificationCompat.Action
                     .Builder(
                         R.drawable.ic_notification,
-                        getString(R.string.action_reply),
+                        applicationContext.getString(R.string.action_reply),
                         replyPendingIntent,
                     ).addRemoteInput(remoteInput)
                     .build()
@@ -868,7 +868,7 @@ class ChatNotificationService : Service() {
             NotificationCompat
                 .Builder(this, SERVICE_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(getString(R.string.notif_title))
+                .setContentTitle(applicationContext.getString(R.string.notif_title))
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .setOngoing(true)
@@ -889,7 +889,7 @@ class ChatNotificationService : Service() {
                 }
             builder.addAction(
                 R.drawable.ic_notification,
-                getString(R.string.notif_action_turn_off),
+                applicationContext.getString(R.string.notif_action_turn_off),
                 PendingIntent.getBroadcast(
                     this,
                     0,
@@ -906,10 +906,10 @@ class ChatNotificationService : Service() {
             val serviceChannel =
                 NotificationChannel(
                     SERVICE_CHANNEL_ID,
-                    getString(R.string.notif_channel_service_name),
+                    applicationContext.getString(R.string.notif_channel_service_name),
                     NotificationManager.IMPORTANCE_MIN,
                 ).apply {
-                    description = getString(R.string.notif_channel_service_desc)
+                    description = applicationContext.getString(R.string.notif_channel_service_desc)
                 }
 
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -982,12 +982,12 @@ class ChatNotificationService : Service() {
 
     private fun resolveNotificationText(state: BackgroundNotificationState): String =
         when (state) {
-            BackgroundNotificationState.WaitingForNetwork -> getString(R.string.notif_waiting_network)
-            BackgroundNotificationState.Connecting -> getString(R.string.notif_connecting)
-            BackgroundNotificationState.Reconnecting -> getString(R.string.notif_reconnecting)
-            BackgroundNotificationState.WaitingForReplies -> getString(R.string.notif_waiting_replies)
-            BackgroundNotificationState.ConnectedInBackground -> getString(R.string.notif_connected_in_background)
-            BackgroundNotificationState.None -> getString(R.string.notif_waiting_replies)
+            BackgroundNotificationState.WaitingForNetwork -> applicationContext.getString(R.string.notif_waiting_network)
+            BackgroundNotificationState.Connecting -> applicationContext.getString(R.string.notif_connecting)
+            BackgroundNotificationState.Reconnecting -> applicationContext.getString(R.string.notif_reconnecting)
+            BackgroundNotificationState.WaitingForReplies -> applicationContext.getString(R.string.notif_waiting_replies)
+            BackgroundNotificationState.ConnectedInBackground -> applicationContext.getString(R.string.notif_connected_in_background)
+            BackgroundNotificationState.None -> applicationContext.getString(R.string.notif_waiting_replies)
         }
 }
 
