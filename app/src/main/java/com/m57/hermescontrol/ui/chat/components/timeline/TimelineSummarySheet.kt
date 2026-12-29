@@ -53,8 +53,10 @@ import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.fonts.CustomFontTarget
 import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
+import com.m57.hermescontrol.ui.chat.ExpandedToolContent
 import com.m57.hermescontrol.ui.chat.components.EnergyCoreIndicator
 import com.m57.hermescontrol.ui.chat.components.rememberHighlightedCode
+import com.m57.hermescontrol.ui.chat.parseToolOutput
 import com.m57.hermescontrol.ui.common.HermesIconButton
 
 /**
@@ -317,6 +319,10 @@ private fun TimelineToolDetailPane(
             if (step.isRunning) "Menunggu respons…" else "(tidak ada respons)"
         }
     val statusColors = LocalHermesStatusColors.current
+    val toolView =
+        remember(step.message.id, step.message.content, step.message.toolName, step.isRunning) {
+            parseToolOutput(step.message.content, step.message.toolName, step.isRunning)
+        }
 
     Column(
         modifier =
@@ -366,16 +372,27 @@ private fun TimelineToolDetailPane(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            PlainDetailCard(
-                label = "Permintaan",
-                content = highlightedRequest,
-            )
-            PlainDetailCard(
-                label = "Respons",
-                plainText = responseRaw,
-                isRunning = step.isRunning,
-                isError = step.isFailed,
-            )
+            if (toolView != null) {
+                // Same smart renderers as ToolBubble (metadata, streams, JSON tree, input args).
+                ExpandedToolContent(
+                    view = toolView,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    statusColors = statusColors,
+                )
+            } else {
+                if (step.requestText.isNotBlank()) {
+                    PlainDetailCard(
+                        label = "Permintaan",
+                        content = highlightedRequest,
+                    )
+                }
+                PlainDetailCard(
+                    label = "Respons",
+                    plainText = responseRaw,
+                    isRunning = step.isRunning,
+                    isError = step.isFailed,
+                )
+            }
         }
     }
 }

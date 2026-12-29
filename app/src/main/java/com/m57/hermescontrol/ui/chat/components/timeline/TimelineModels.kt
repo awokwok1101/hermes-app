@@ -1,10 +1,15 @@
 package com.m57.hermescontrol.ui.chat.components.timeline
 
+import com.m57.hermescontrol.data.remote.OkHttpProvider
 import com.m57.hermescontrol.ui.chat.ChatMessage
 import com.m57.hermescontrol.ui.chat.ToolStatus
 import com.m57.hermescontrol.ui.chat.fullbleed.AgentEntry
 import com.m57.hermescontrol.ui.chat.fullbleed.hasVisibleAgentContent
 import com.m57.hermescontrol.ui.chat.isToolRunning
+import com.m57.hermescontrol.ui.chat.parseToolOutput
+import com.m57.hermescontrol.ui.chat.tool.ToolContentKind
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -152,10 +157,38 @@ private fun splitReasoningIntoSteps(
 }
 
 private fun ChatMessage.toTimelineToolStep(): TimelineStep.Tool {
-    val (req, res) = extractToolRequestAndResponse(content, progressPreview)
-    val label = formatToolDisplayTitle(toolName, req)
-    val failed = toolStatus == ToolStatus.FAILED
     val running = isToolRunning
+    // Prefer the shared display engine (ToolResultParser/ToolViewBuilder) so the
+    // sheet sees nested args/result, terminal commands, paths and queries that a
+    // root-only JSONObject scan misses. Legacy extraction stays as fallback for
+    // payloads the engine cannot parse into a ToolView.
+    val parsed = parseToolOutput(content, toolName, running)
+    val legacy = extractToolRequestAndResponse(content, progressPreview)
+    val previewHint =
+        parsed?.terminalCommand
+            ?: parsed?.filePath
+            ?: parsed?.diffPath
+            ?: parsed?.searchQuery
+    val req =
+        previewHint
+            ?: parsed?.formattedArgs?.takeIf { it.isNotBlank() }
+            ?: legacy.first
+    val res =
+        parsed?.let { view ->
+            val streams =
+                listOfNotNull(
+                    view.stdout?.takeIf { it.isNotBlank() },
+                    view.stderr?.takeIf { it.isNotBlank() },
+                )
+            if (streams.size > 1) {
+                streams.joinToString("\n\n")
+            } else {
+                view.detail.takeIf { it.isNotBlank() }
+            }
+        } ?: legacy.second
+    val resolvedName = toolName?.takeIf { it.isNotBlank() } ?: payloadToolName(content)
+    val label = formatToolDisplayTitle(resolvedName, req, previewHint, parsed?.contentKind)
+    val failed = toolStatus == ToolStatus.FAILED
     return TimelineStep.Tool(
         id = id,
         message = this,
@@ -166,6 +199,26 @@ private fun ChatMessage.toTimelineToolStep(): TimelineStep.Tool {
         isFailed = failed,
     )
 }
+
+private fun payloadToolName(content: String): String? =
+    runCatching {
+        val root = OkHttpProvider.json.parseToJsonElement(content.trim()) as? JsonObject
+        (root?.get("name") as? JsonPrimitive)
+            ?.takeIf { it.isString }
+            ?.content
+            ?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+private fun kindActionLabel(kind: ToolContentKind?): String =
+    when (kind) {
+        ToolContentKind.TERMINAL -> "Menjalankan perintah"
+        ToolContentKind.CODE -> "Menjalankan kode"
+        ToolContentKind.FILE -> "Membaca file"
+        ToolContentKind.SEARCH -> "Mencari"
+        ToolContentKind.ERROR -> "Gagal memproses"
+        ToolContentKind.JSON -> "Memproses data"
+        ToolContentKind.RAW_TEXT, null -> "Memproses langkah"
+    }
 
 private fun deriveGroupSummaryTitle(
     steps: List<TimelineStep>,
@@ -187,6 +240,8 @@ private fun deriveGroupSummaryTitle(
 private fun formatToolDisplayTitle(
     toolName: String?,
     requestText: String,
+    previewHint: String? = null,
+    contentKind: ToolContentKind? = null,
 ): String {
     val actionLabel =
         when (toolName?.lowercase()?.trim()) {
@@ -287,16 +342,21 @@ private fun formatToolDisplayTitle(
                     ?.replace('_', ' ')
                     ?.trim()
                     ?.replaceFirstChar { it.uppercase() }
-                    ?.ifBlank { "Memproses langkah" }
-                    ?: "Memproses langkah"
+                    ?.ifBlank { null }
+                    ?: kindActionLabel(contentKind)
             }
         }
     val preview =
-        requestText
-            .lineSequence()
-            .map { it.trim() }
-            .firstOrNull { it.isNotEmpty() && it != "{" && it != "}" }
+        previewHint
+            ?.lineSequence()
+            ?.map { it.trim() }
+            ?.firstOrNull { it.isNotEmpty() }
             ?.take(44)
+            ?: requestText
+                .lineSequence()
+                .map { it.trim() }
+                .firstOrNull { it.isNotEmpty() && it != "{" && it != "}" }
+                ?.take(44)
     return if (!preview.isNullOrBlank() && !preview.startsWith("{")) {
         "$actionLabel: $preview"
     } else {
@@ -307,6 +367,8 @@ private fun formatToolDisplayTitle(
 /**
  * Best-effort extraction of `Permintaan` (request/arguments) and `Respons`
  * (output/result) from a [ChatMessage.content] payload without mutating raw data.
+ * Fallback only — structured payloads go through `parseToolOutput` first
+ * (see `toTimelineToolStep`).
  */
 internal fun extractToolRequestAndResponse(
     rawContent: String,
