@@ -257,12 +257,12 @@ fun mapActionErrorMessage(rawError: String?): String =
 @Composable
 fun SessionIntegrationsSheet(
     uiState: ChatConnectorsUiState,
-    sessionId: String? = uiState.sessionId,
+    modifier: Modifier = Modifier,
     onDismiss: () -> Unit,
     onRefresh: () -> Unit,
     onConnect: (slug: String, reconnect: Boolean) -> Unit,
     onClearError: () -> Unit,
-    modifier: Modifier = Modifier,
+    sessionId: String? = uiState.sessionId,
     sheetState: SheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -296,12 +296,12 @@ fun SessionIntegrationsSheet(
 @Composable
 fun SessionIntegrationsContent(
     uiState: ChatConnectorsUiState,
-    sessionId: String? = uiState.sessionId,
+    modifier: Modifier = Modifier,
     onDismiss: () -> Unit,
     onRefresh: () -> Unit,
     onConnect: (slug: String, reconnect: Boolean) -> Unit,
     onClearError: () -> Unit,
-    modifier: Modifier = Modifier,
+    sessionId: String? = uiState.sessionId,
 ) {
     val statusColors = LocalHermesStatusColors.current
     val effectiveSessionId = sessionId ?: uiState.sessionId

@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.config
 
 import android.content.Context
 import android.util.Log
+import androidx.core.content.edit
 import androidx.datastore.core.DataMigration
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
@@ -123,7 +124,7 @@ class ServerStoreMigration(
 
     override suspend fun cleanUp() {
         val prefs = getPrefs() ?: return
-        prefs.edit().putBoolean(KEY_MIGRATED, true).apply()
+        prefs.edit { putBoolean(KEY_MIGRATED, true) }
         Log.d("ServerStoreMigration", "Migration cleanup complete.")
     }
 

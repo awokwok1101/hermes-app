@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.text.format.DateUtils
+import androidx.core.content.edit
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockStore
@@ -82,20 +83,20 @@ internal object SessionActivityWidgetSettings {
         id: Int,
         choice: SessionActivityChoice,
     ) {
-        prefs(
-            context,
-        ).edit().putString("$id.connection", choice.connectionKey).putString("$id.profile", choice.profile).apply()
+        prefs(context).edit {
+            putString("$id.connection", choice.connectionKey)
+            putString("$id.profile", choice.profile)
+        }
     }
 
     fun remove(
         context: Context,
         id: Int,
     ) {
-        prefs(context)
-            .edit()
-            .remove("$id.connection")
-            .remove("$id.profile")
-            .apply()
+        prefs(context).edit {
+            remove("$id.connection")
+            remove("$id.profile")
+        }
     }
 }
 

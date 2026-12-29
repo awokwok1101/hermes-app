@@ -48,7 +48,6 @@
     <string name="empty_action_connect_telegram">Prijungti „Telegram“ kanalą</string>
     <string name="empty_action_configure_model">Konfigūruoti modelį</string>
     <string name="empty_action_start_chat">Pradėti naują pokalbį</string>
-    <string name="empty_action_explore">Peržiūrėti įgūdžius arba Cron užduotis</string>
     <string name="empty_action_clear_search">Išvalyti paiešką</string>
     <string name="common_cancel">Atšaukti</string>
     <string name="common_close">Uždaryti</string>
@@ -65,7 +64,6 @@
     <string name="billing_plan">Planas</string>
     <string name="billing_topup">Papildyti balansą</string>
     <string name="press_back_again_to_exit">Norėdami išeiti, dar kartą paspauskite „Atgal“</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">DI agento valdymas</string>
     <string name="nav_drawer_support">Paremti projektą</string>
     <string name="whats_new_title">Kas naujo versijoje %1$s</string>
@@ -261,10 +259,6 @@
     <string name="action_reply">Atsakyti</string>
     <string name="chat_action_search">Ieškoti</string>
     <string name="chat_action_export">Eksportuoti pokalbį</string>
-    <string name="chat_action_archive">Archyvuoti pokalbį</string>
-    <string name="chat_archived">Pokalbis suarchyvuotas</string>
-    <string name="chat_archive_failed">Nepavyko suarchyvuoti pokalbio: %1$s</string>
-    <string name="chat_export_title">Eksportuoti pokalbio išrašą</string>
     <string name="chat_export_failed">Nepavyko eksportuoti pokalbio: %1$s</string>
     <string name="chat_export_share_chooser">Bendrinti pokalbio išrašą</string>
     <string name="chat_action_close_search">Užverti paiešką</string>
@@ -352,11 +346,9 @@
     <string name="chat_attach_remove_desc">Pašalinti priedą</string>
     <string name="chat_camera_error">Nepavyko nufotografuoti</string>
     <string name="settings_sec_connection">Ryšys</string>
-    <string name="account_connectors_title">Paskyros jungtys</string>
     <string name="account_connectors_unavailable_title">Jungtys nepasiekiamos</string>
     <string name="account_connectors_unavailable_description">Šiai paskyrai jungtys neįjungtos. Nous Portal turi įjungti jūsų paskyrai valdomus įrankius, o šliuzas turi leisti jungtis. Patikrinkite prieigą prie portalo arba diegimo būseną; tai nėra ryšio klaida.</string>
     <string name="account_connectors_check_again">Tikrinti dar kartą</string>
-    <string name="account_connectors_summary">Tvarkykite paskyros prieigos teises ir įrankių prieigą nepradėję pokalbio seanso.</string>
     <string name="account_connectors_accounts">Įgaliotos paskyros</string>
     <string name="account_connectors_connect">Prisijungti</string>
     <string name="account_connectors_tools">Įrankiai</string>
@@ -378,7 +370,6 @@
     <string name="settings_notify_session_push_only_unregistered_desc">Šiam profiliui nėra registruoto UnifiedPush galinio taško. Fono ryšys liks atviras, kol bus užregistruoti pranešimai.</string>
     <string name="settings_notify_cron_completions_title">Pranešti, kai baigiama cron užduotis</string>
     <string name="settings_notify_cron_completions_desc">Pranešti, kai fone baigiama suplanuota cron užduotis. Hermes ryšys palaikomas fone (nuolatinis pranešimas, papildomas akumuliatoriaus naudojimas).</string>
-    <string name="settings_sec_behavior">Veikimas</string>
     <string name="settings_item_auto_reconnect">Automatinis prisijungimas iš naujo</string>
     <string name="settings_desc_auto_reconnect">Atsijungus prisijungti automatiškai</string>
     <string name="settings_notify_kanban_alerts_title">Kanban įspėjimai</string>
@@ -443,17 +434,11 @@
     <string name="settings_support_message">Jei Hermes Mobile taupo jūsų laiką, galite paremti jo kūrimą.</string>
     <string name="settings_support_action">Paremti per Ko-fi</string>
     <string name="settings_summary_profiles">Išsaugota: %1$d</string>
-    <string name="settings_summary_typing_on">Rašymo efektas įjungtas</string>
-    <string name="settings_summary_typing_off">Rašymo efektas išjungtas</string>
-    <string name="settings_summary_on">Įjungta</string>
-    <string name="settings_summary_off">Išjungta</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Šviesi</string>
     <string name="settings_summary_theme_dark">Tamsi</string>
     <string name="action_save">Išsaugoti</string>
-    <string name="settings_action_add_profile">Pridėti profilį</string>
     <string name="settings_action_edit_profile">Redaguoti profilį</string>
-    <string name="settings_title_add_profile">Pridėti ryšio profilį</string>
     <string name="settings_title_edit_profile">Redaguoti ryšio profilį</string>
     <string name="settings_field_profile_name">Profilio pavadinimas</string>
     <string name="settings_delete_confirm_title">Ištrinti profilį?</string>
@@ -995,8 +980,6 @@
     <string name="sessions_action_unarchive">Išarchyvuoti</string>
     <string name="sessions_archived_empty_title">Suarchyvuotų seansų nėra</string>
     <string name="sessions_archived_empty_desc">Čia bus rodomi jūsų suarchyvuoti seansai.</string>
-    <string name="sessions_show_archived">Rodyti suarchyvuotus seansus</string>
-    <string name="sessions_hide_archived">Grįžti į aktyvius seansus</string>
     <string name="sessions_show_hidden">Rodyti paslėptus seansus</string>
     <string name="sessions_hide_hidden">Slėpti paslėptus seansus</string>
     <string name="sessions_hidden_badge">Paslėpta</string>
@@ -1551,7 +1534,6 @@
     <string name="analytics_empty_title">Naudojimo statistikos dar nėra</string>
     <string name="analytics_empty_desc">Naudojimo statistika bus rodoma čia, kai agentas atliks veiksmų.</string>
     <string name="analytics_days">Dienų skaičius: %1$d</string>
-    <string name="analytics_estimated_cost">Numatomos išlaidos</string>
     <string name="analytics_sessions">Seansai</string>
     <string name="analytics_api_calls">API iškvietimai</string>
     <string name="analytics_input_tokens">Įvestis</string>
@@ -1562,8 +1544,6 @@
     <string name="reasoning_show_full">Rodyti viską</string>
     <string name="reasoning_show_less">Rodyti mažiau</string>
     <string name="analytics_daily_cost">Numatomos dienos išlaidos</string>
-    <string name="analytics_loading_usage">Įkeliama naudojimo statistika…</string>
-    <string name="analytics_no_cost_data">Šiuo laikotarpiu išlaidų neužregistruota.</string>
     <string name="analytics_skill_uses">Įgūdžio panaudojimai: %1$d • %2$d%% visų panaudojimų</string>
     <string name="analytics_tool_uses">Iškvietimai: %1$d • %2$d%% visų iškvietimų</string>
     <string name="processes_kill_confirm">Nutraukti</string>
@@ -1587,11 +1567,9 @@
     <string name="memory_provider_secret_label">API raktas (palikite tuščią, kad išsaugotumėte esamą)</string>
     <string name="memory_provider_bool_on">Įjungta</string>
     <string name="memory_provider_bool_off">Išjungta</string>
-    <string name="analytics_most_used_components">Dažniausiai naudojami komponentai</string>
     <string name="analytics_no_model_data">Modelių duomenų nėra</string>
     <string name="analytics_no_skill_data">Įgūdžių duomenų nėra</string>
     <string name="analytics_no_tool_data">Įrankių duomenų nėra</string>
-    <string name="analytics_overview_desc">Aktyviausių jūsų modelių, įgūdžių ir įrankių apžvalga.</string>
     <string name="channels_creds_path_format">Prisijungimo duomenys įrašomi į %1$s</string>
     <string name="channels_expiry_format">Baigia galioti: %1$s</string>
     <string name="channels_search_placeholder">Ieškoti kanalų…</string>
@@ -1934,7 +1912,6 @@
     <string name="mcp_servers_catalog_installed">Įdiegta</string>
     <string name="settings_desc_theme_preset_dynamic">Naudojama būsenų spalvoms, o programėlės spalvas parenka „Material You“.</string>
     <string name="screen_connections">Ryšiai</string>
-    <string name="mtls_title">HTTPS mTLS kliento sertifikato konfigūracija</string>
     <string name="mtls_add">Pridėti konfigūraciją</string>
     <string name="mtls_edit">Redaguoti konfigūraciją</string>
     <string name="mtls_delete">Ištrinti konfigūraciją</string>
@@ -1948,7 +1925,6 @@
     <string name="mtls_select">Pasirinkti sertifikatą</string>
     <string name="mtls_replace">Keisti sertifikatą</string>
     <string name="mtls_choosing">Pasirenkamas sertifikatas…</string>
-    <string name="mtls_delete_help">Ar ištrinti „%1$s“? Šio veiksmo negalima atšaukti.</string>
     <string name="mtls_duplicate">Šiam serverio adresui ir prievadui jau yra konfigūracija. Redaguokite esamą konfigūraciją.</string>
     <string name="mtls_invalid_host">Įveskite tinkamą serverio vardą arba IP adresą.</string>
     <string name="mtls_invalid_port">Įveskite prievado numerį nuo 1 iki 65535.</string>
@@ -2119,7 +2095,6 @@
     <string name="hosted_deny">Neleisti</string>
     <string name="hosted_send_uncertain">Siuntimas nepatvirtintas. Prieš siųsdami dar kartą prisijunkite iš naujo ir atnaujinkite duomenis.</string>
     <string name="hosted_resend_same">Siųsti tą pačią žinutę dar kartą</string>
-    <string name="hosted_message">Žinutė</string>
     <string name="hosted_send">Siųsti</string>
     <string name="hosted_stop">Sustabdyti kambario veiklą</string>
     <string name="hosted_leave_title">Išeiti iš šliuze talpinamų kambarių?</string>
@@ -2296,7 +2271,6 @@
     <string name="analytics_models_unavailable">Nepavyko įkelti išsamios modelių analitikos.</string>
     <string name="analytics_models_stale">Nepavyko atnaujinti modelių analitikos. Rodomas paskutinis sėkmingas šio laikotarpio rezultatas.</string>
     <string name="artifact_preview">Peržiūra</string>
-    <string name="artifact_preview_diagram">Peržiūrėti diagramą</string>
     <string name="artifact_preview_html_title">HTML peržiūra</string>
     <string name="artifact_preview_svg_title">SVG peržiūra</string>
     <string name="artifact_preview_mermaid_title">Diagramos peržiūra</string>

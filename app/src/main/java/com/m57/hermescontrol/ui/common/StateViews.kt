@@ -100,8 +100,8 @@ fun LoadingState(
 @Composable
 fun ErrorState(
     message: String,
-    onRetry: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
 ) {
     val spacing = LocalSpacing.current
     val clipboard = LocalClipboard.current
@@ -164,11 +164,11 @@ fun ErrorState(
 @Composable
 fun EmptyState(
     title: String,
-    subtitle: String? = null,
+    modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Filled.Inbox,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
+    subtitle: String? = null,
 ) {
     val spacing = LocalSpacing.current
     Column(
@@ -319,9 +319,9 @@ private fun SkeletonRow(height: Dp) {
  */
 @Composable
 fun SkeletonListState(
-    itemCount: Int = 6,
-    rowHeight: Dp = 72.dp,
     modifier: Modifier = Modifier,
+    rowHeight: Dp = 72.dp,
+    itemCount: Int = 6,
 ) {
     Column(
         modifier =

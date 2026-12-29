@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.applock
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.channels.awaitClose
@@ -55,6 +56,9 @@ internal class AppLockStore(
         return committed
     }
 
+    // commit() must report a failed durable write so the caller can roll back the in-memory map;
+    // the KTX edit {} helper discards that result.
+    @SuppressLint("UseKtx")
     private fun commit(settings: AppLockSettings): Boolean =
         prefs
             .edit()

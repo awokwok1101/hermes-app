@@ -117,8 +117,8 @@ fun toolCallDividerLabel(
 @Composable
 fun ToolCallDivider(
     count: Int,
-    maxPerTurn: Int? = null,
     modifier: Modifier = Modifier,
+    maxPerTurn: Int? = null,
 ) {
     val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
     val labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)

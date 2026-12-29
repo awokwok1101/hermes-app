@@ -134,6 +134,13 @@ internal fun apkDigestMatches(
 }
 
 /**
+ * `PackageManager.GET_SIGNING_CERTIFICATES` only exists on API 28+; the flag value is
+ * identical and unknown flags are ignored on API 26/27, which keeps the previous
+ * fail-open behaviour.
+ */
+private const val FLAG_GET_SIGNING_CERTIFICATES = 0x0800_0000
+
+/**
  * False only on positive evidence that [apkFile] is signed by different key(s)
  * than the installed app. Unparseable files keep the old behavior — the system
  * installer still rejects anything it cannot parse or verify itself.
@@ -144,9 +151,8 @@ internal fun apkMatchesInstalledSignature(
 ): Boolean =
     try {
         val pm = context.packageManager
-        val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        val candidate =
-            pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
+        val installed = pm.getPackageInfo(context.packageName, FLAG_GET_SIGNING_CERTIFICATES)
+        val candidate = pm.getPackageArchiveInfo(apkFile.absolutePath, FLAG_GET_SIGNING_CERTIFICATES)
         val installedDigests = signerDigests(installed)
         val candidateDigests = candidate?.let { signerDigests(it) }.orEmpty()
         installedDigests.isEmpty() || candidateDigests.isEmpty() || installedDigests == candidateDigests
@@ -157,7 +163,10 @@ internal fun apkMatchesInstalledSignature(
 private fun signerDigests(info: android.content.pm.PackageInfo): Set<String> {
     val signatures =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.signingInfo?.apkContentsSigners?.toList().orEmpty()
+            info.signingInfo
+                ?.apkContentsSigners
+                ?.toList()
+                .orEmpty()
         } else {
             @Suppress("DEPRECATION")
             info.signatures?.toList().orEmpty()

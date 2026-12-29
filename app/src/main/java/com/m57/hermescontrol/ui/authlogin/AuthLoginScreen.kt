@@ -62,6 +62,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.R
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.ClientCertificates
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.profilelock.LockedLandingContent
@@ -124,7 +125,7 @@ fun AuthLoginScreen(
         }
     LaunchedEffect(state.lanPermissionNeeded) {
         if (state.lanPermissionNeeded) {
-            lanPermissionLauncher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+            lanPermissionLauncher.launch(ACCESS_LOCAL_NETWORK_PERMISSION)
         }
     }
     val certificateState by viewModel.certificatePrompt.state.collectAsStateWithLifecycle()

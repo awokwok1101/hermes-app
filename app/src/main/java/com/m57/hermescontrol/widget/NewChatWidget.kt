@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.activity.ComponentActivity
+import androidx.core.content.edit
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockStore
@@ -117,11 +118,10 @@ internal object NewChatWidgets {
         id: Int,
         choice: NewChatWidgetChoice?,
     ) {
-        prefs(context)
-            .edit()
-            .putString("$id.connection", choice?.connectionKey)
-            .putString("$id.profile", choice?.profile)
-            .apply()
+        prefs(context).edit {
+            putString("$id.connection", choice?.connectionKey)
+            putString("$id.profile", choice?.profile)
+        }
     }
 
     fun environment(context: Context): NewChatWidgetEnvironment {

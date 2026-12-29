@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import android.app.Application
+import androidx.core.net.toUri
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.AttachmentSource
 import com.m57.hermescontrol.data.remote.GatewayFile
@@ -51,7 +52,7 @@ class ChatMediaDelegate(
         val ctx = getApplication().applicationContext
         if (attachment.source == AttachmentSource.LOCAL) {
             // Best-effort direct open of the picked content URI.
-            runCatching { openWithView(ctx, android.net.Uri.parse(attachment.uri), attachment.mimeType) }
+            runCatching { openWithView(ctx, attachment.uri.toUri(), attachment.mimeType) }
                 .onSuccess { return }
                 .onFailure { /* fall through to cache-copy below */ }
         }

@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.settings.components
 
-import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -36,6 +35,12 @@ import com.m57.hermescontrol.data.ws.HermesWsClient
 import com.m57.hermescontrol.notification.ChatNotificationService
 import com.m57.hermescontrol.notification.MAX_MONITORED_BOARDS
 import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
+
+/**
+ * `Manifest.permission.POST_NOTIFICATIONS` is an API 33 constant; the string value works on
+ * every supported API level and keeps the manifest lookup in one place.
+ */
+private const val PERMISSION_POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -161,7 +166,7 @@ internal fun NotificationsSection(
         if (!enabled) {
             onChange(false)
         } else {
-            val permission = Manifest.permission.POST_NOTIFICATIONS
+            val permission = PERMISSION_POST_NOTIFICATIONS
             val granted =
                 Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                     ContextCompat.checkSelfPermission(context, permission) ==

@@ -28,7 +28,7 @@ class SshTunnelStoreTest {
     }
 
     private fun resetStoreState() {
-        SshTunnelStore.resetForTest()
+        SshTunnelStore.reset()
     }
 
     @Test
@@ -158,7 +158,7 @@ class SshTunnelStoreTest {
 
         val reloadPrefs = mockk<SharedPreferences>(relaxed = true)
         every { reloadPrefs.getString("ssh_tunnel_configs", null) } returns saved.captured
-        SshTunnelStore.resetForTest()
+        SshTunnelStore.reset()
         SshTunnelStore.initialize(reloadPrefs)
         assertEquals(9120, SshTunnelStore.get("http://127.0.0.1:9120")?.remotePort)
     }

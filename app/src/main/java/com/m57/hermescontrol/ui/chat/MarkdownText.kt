@@ -1,5 +1,8 @@
 package com.m57.hermescontrol.ui.chat
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -27,19 +30,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
@@ -206,10 +206,10 @@ private val CJK_CHAR = Regex("""[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\
 fun MarkdownText(
     text: String,
     textColor: Color,
-    isStreaming: Boolean = false,
+    modifier: Modifier = Modifier,
     searchQuery: String = "",
     isCurrentMatch: Boolean = false,
-    modifier: Modifier = Modifier,
+    isStreaming: Boolean = false,
     onImageClick: (ImageViewerModel) -> Unit = {},
     onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)? = null,
 ) {
@@ -291,492 +291,335 @@ private fun MarkdownBlockList(
             }
         }
         Box(modifier = Modifier.graphicsLayer { alpha = blockAlpha.value }) {
-        when (block) {
-            is MdBlock.Code -> {
-                com.m57.hermescontrol.ui.chat.components.CodeBlockCard(
-                    code = block.code,
-                    language = block.language,
-                    codeFontSize = styles.codeFontSize,
-                    onCopy = { /* clipboard handled internally */ },
-                    modifier = Modifier.padding(vertical = 6.dp),
-                    searchQuery = searchQuery,
-                    isCurrentMatch = isCurrentMatch,
-                    onPreview = onArtifactClick,
-                )
-            }
-
-            is MdBlock.Math -> {
-                val mathConfig =
-                    remember(textColor) {
-                        LatexConfig(
-                            fontSize = 18.sp,
-                            theme = LatexTheme.light(color = textColor, backgroundColor = Color.Transparent),
-                            accessibilityEnabled = true,
-                        )
-                    }
-                LatexAutoWrap(
-                    latex = block.latex,
-                    config = mathConfig,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                )
-            }
-
-            is MdBlock.Hr -> {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
-
-            is MdBlock.Heading -> {
-                val headingStyle = styles.headings[(block.level - 1).coerceIn(0, styles.headings.lastIndex)]
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    MarkdownInlineText(
-                        text = block.text,
-                        isRtlOverride = isRtl,
-                        textColor = textColor,
-                        latexMeasurer = latexMeasurer,
-                        style =
-                            headingStyle
-                                .forScript(block.text)
-                                .copy(
-                                    fontWeight = headingStyle.fontWeight ?: FontWeight.Bold,
-                                    textDirection = bidiTextDirection(isRtl),
-                                ),
+            when (block) {
+                is MdBlock.Code -> {
+                    com.m57.hermescontrol.ui.chat.components.CodeBlockCard(
+                        code = block.code,
+                        language = block.language,
+                        codeFontSize = styles.codeFontSize,
+                        onCopy = { /* clipboard handled internally */ },
+                        modifier = Modifier.padding(vertical = 6.dp),
                         searchQuery = searchQuery,
                         isCurrentMatch = isCurrentMatch,
-                        linkColor = linkColor,
-                        highlights = highlights,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = headingTopInset(block.level), bottom = headingBottomInset(block.level)),
+                        onPreview = onArtifactClick,
                     )
                 }
-            }
 
-            is BulletRun -> {
-                val density = LocalDensity.current
-                val bodyStyle = styles.body.copy(textDirection = TextDirection.Ltr)
-                val textMeasurer = rememberTextMeasurer()
-                val runText =
-                    remember(
-                        block,
-                        density,
-                        bodyStyle,
-                        textColor,
-                        searchQuery,
-                        isCurrentMatch,
-                        linkColor,
-                        highlights,
-                    ) {
-                        buildBulletRunText(
-                            run = block,
-                            density = density,
+                is MdBlock.Math -> {
+                    val mathConfig =
+                        remember(textColor) {
+                            LatexConfig(
+                                fontSize = 18.sp,
+                                theme = LatexTheme.light(color = textColor, backgroundColor = Color.Transparent),
+                                accessibilityEnabled = true,
+                            )
+                        }
+                    LatexAutoWrap(
+                        latex = block.latex,
+                        config = mathConfig,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    )
+                }
+
+                is MdBlock.Hr -> {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 20.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+
+                is MdBlock.Heading -> {
+                    val headingStyle = styles.headings[(block.level - 1).coerceIn(0, styles.headings.lastIndex)]
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        MarkdownInlineText(
+                            text = block.text,
+                            isRtlOverride = isRtl,
                             textColor = textColor,
+                            latexMeasurer = latexMeasurer,
+                            style =
+                                headingStyle
+                                    .forScript(block.text)
+                                    .copy(
+                                        fontWeight = headingStyle.fontWeight ?: FontWeight.Bold,
+                                        textDirection = bidiTextDirection(isRtl),
+                                    ),
                             searchQuery = searchQuery,
                             isCurrentMatch = isCurrentMatch,
                             linkColor = linkColor,
                             highlights = highlights,
-                            prefixWidth = { prefix ->
-                                with(density) {
-                                    textMeasurer
-                                        .measure(prefix, bodyStyle)
-                                        .size.width
-                                        .toSp()
-                                }
-                            },
-                        )
-                    }
-                Text(
-                    text = runText,
-                    color = textColor,
-                    style = bodyStyle,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                )
-            }
-
-            is MdBlock.Bullet -> {
-                val indent = (block.level * 20).dp
-                val bodyStyle = styles.body.forScript(block.text)
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                val density = LocalDensity.current
-                val textMeasurer = rememberTextMeasurer()
-                val resolvedBodyStyle = bodyStyle.copy(textDirection = bidiTextDirection(isRtl))
-                // Center the dot on the first line's x-height centre (where a
-                // text bullet glyph sits), derived from the measured first
-                // baseline so line-height trim and bold lead-ins can't shift it.
-                val dotTopPadding =
-                    remember(block.text, resolvedBodyStyle, density) {
-                        val safeFontSize =
-                            resolvedBodyStyle.fontSize.takeIf { it != TextUnit.Unspecified } ?: 16.sp
-                        val firstBaselinePx =
-                            textMeasurer.measure(AnnotatedString(block.text), resolvedBodyStyle).firstBaseline
-                        val centerAboveBaselinePx = with(density) { (safeFontSize * 0.27f).toPx() }
-                        val dotSizePx = with(density) { 6.dp.toPx() }
-                        val topPx = (firstBaselinePx - centerAboveBaselinePx - dotSizePx / 2f).coerceAtLeast(0f)
-                        with(density) { topPx.toDp() }
-                    }
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(start = indent)
-                                .padding(vertical = 3.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        // Solid dot in the body text color, optically centered
-                        // on the first line via its measured baseline; nesting
-                        // depth is shown by indentation, not glyph swaps.
-                        Box(
                             modifier =
                                 Modifier
-                                    .padding(top = dotTopPadding, end = 12.dp)
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(textColor),
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            MarkdownInlineText(
-                                text = block.text,
-                                isRtlOverride = isRtl,
-                                textColor = textColor,
-                                latexMeasurer = latexMeasurer,
-                                style =
-                                    bodyStyle.copy(
-                                        textDirection = bidiTextDirection(isRtl),
+                                    .fillMaxWidth()
+                                    .padding(
+                                        top = headingTopInset(block.level),
+                                        bottom = headingBottomInset(block.level),
                                     ),
+                        )
+                    }
+                }
+
+                is BulletRun -> {
+                    val density = LocalDensity.current
+                    val bodyStyle = styles.body.copy(textDirection = TextDirection.Ltr)
+                    val textMeasurer = rememberTextMeasurer()
+                    val runText =
+                        remember(
+                            block,
+                            density,
+                            bodyStyle,
+                            textColor,
+                            searchQuery,
+                            isCurrentMatch,
+                            linkColor,
+                            highlights,
+                        ) {
+                            buildBulletRunText(
+                                run = block,
+                                density = density,
+                                textColor = textColor,
                                 searchQuery = searchQuery,
                                 isCurrentMatch = isCurrentMatch,
                                 linkColor = linkColor,
                                 highlights = highlights,
-                            )
-                            if (block.nestedSource.isNotEmpty()) {
-                                MarkdownText(
-                                    text = block.nestedSource,
-                                    textColor = textColor,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            is MdBlock.Task -> {
-                val indent = (block.level * 20).dp
-                val bodyStyle = styles.body.forScript(block.text)
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(start = indent)
-                                .padding(vertical = 3.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        Icon(
-                            imageVector =
-                                if (block.checked) {
-                                    Icons.Outlined.CheckBox
-                                } else {
-                                    Icons.Outlined.CheckBoxOutlineBlank
+                                prefixWidth = { prefix ->
+                                    with(density) {
+                                        textMeasurer
+                                            .measure(prefix, bodyStyle)
+                                            .size.width
+                                            .toSp()
+                                    }
                                 },
-                            contentDescription = null,
-                            tint =
-                                if (block.checked) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    textColor.copy(
-                                        alpha = 0.6f,
-                                    )
-                                },
-                            modifier = Modifier.padding(top = 3.dp, end = 10.dp).size(18.dp),
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            MarkdownInlineText(
-                                text = block.text,
-                                isRtlOverride = isRtl,
-                                textColor = textColor,
-                                latexMeasurer = latexMeasurer,
-                                style =
-                                    bodyStyle.copy(
-                                        textDirection = bidiTextDirection(isRtl),
-                                    ),
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                linkColor = linkColor,
-                                highlights = highlights,
                             )
-                            if (block.nestedSource.isNotEmpty()) {
-                                MarkdownText(
-                                    text = block.nestedSource,
-                                    textColor = textColor,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
-                            }
                         }
-                    }
-                }
-            }
-
-            is MdBlock.Ordered -> {
-                val indent = (block.level * 20).dp
-                val bodyStyle = styles.body.forScript(block.text)
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(start = indent)
-                                .padding(vertical = 3.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        // Fixed-width marker column so wrapped lines hang-align
-                        // under the item text instead of under the number.
-                        Text(
-                            text = "${block.index}.",
-                            color = textColor,
-                            style = bodyStyle.copy(fontWeight = FontWeight.Normal),
-                            modifier = Modifier.width(26.dp).padding(end = 6.dp),
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            MarkdownInlineText(
-                                text = block.text,
-                                isRtlOverride = isRtl,
-                                textColor = textColor,
-                                latexMeasurer = latexMeasurer,
-                                style =
-                                    bodyStyle.copy(
-                                        textDirection = bidiTextDirection(isRtl),
-                                    ),
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                linkColor = linkColor,
-                                highlights = highlights,
-                            )
-                            if (block.nestedSource.isNotEmpty()) {
-                                MarkdownText(
-                                    text = block.nestedSource,
-                                    textColor = textColor,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            is MdBlock.Quote -> {
-                val quoteStyle = styles.quote.forScript(block.text)
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    // Hairline rail only — no card fill, no dimming: the quote
-                    // reads as ordinary upright prose set off by the rule.
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min)
-                                .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .width(2.dp)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(1.dp))
-                                    .background(textColor.copy(alpha = 0.28f)),
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        val nestedBlocks = remember(block.text) { parseBlocks(block.text) }
-                        if (nestedBlocks.size == 1 && nestedBlocks.single() is MdBlock.Paragraph) {
-                            MarkdownInlineText(
-                                text = block.text,
-                                isRtlOverride = isRtl,
-                                textColor = textColor,
-                                latexMeasurer = latexMeasurer,
-                                style =
-                                    quoteStyle.copy(
-                                        textDirection = bidiTextDirection(isRtl),
-                                    ),
-                                searchQuery = searchQuery,
-                                isCurrentMatch = isCurrentMatch,
-                                linkColor = linkColor,
-                                highlights = highlights,
-                                modifier = Modifier.weight(1f),
-                            )
-                        } else {
-                            Column(modifier = Modifier.weight(1f)) {
-                                MarkdownText(
-                                    text = block.text,
-                                    textColor = textColor,
-                                    searchQuery = searchQuery,
-                                    isCurrentMatch = isCurrentMatch,
-                                    onImageClick = onImageClick,
-                                    onArtifactClick = onArtifactClick,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            is MdBlock.Video -> {
-                val resolvedUri = remember(block.uri) { MarkdownMediaResolver.resolveImageUrl(block.uri) }
-                var showVideoDialog by remember(block.uri) { mutableStateOf(false) }
-                androidx.compose.foundation.layout.Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                ) {
-                    com.m57.hermescontrol.ui.chat.components.InlineMediaPlayer(
-                        uri = resolvedUri,
-                        onFullScreenClick = { showVideoDialog = true },
-                    )
-                    if (showVideoDialog) {
-                        com.m57.hermescontrol.ui.chat.components.MediaViewerDialog(
-                            mediaUri = resolvedUri,
-                            onDismissRequest = { showVideoDialog = false },
-                        )
-                    }
-                }
-            }
-
-            is MdBlock.Image -> {
-                val model: Any = remember(block.uri) { MarkdownMediaResolver.resolveImageUrl(block.uri) }
-                val isGif =
-                    remember(block.uri) {
-                        block.uri.contains(".gif", ignoreCase = true) ||
-                            block.uri.startsWith("data:image/gif", ignoreCase = true)
-                    }
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                ) {
-                    com.m57.hermescontrol.ui.chat.components.GifImageThumbnail(
-                        model = model,
-                        contentDescription = block.alt.ifBlank { null },
-                        isGif = isGif,
-                        onClick = {
-                            onImageClick(
-                                ImageViewerModel(
-                                    model = block.uri,
-                                    name = block.alt,
-                                    mimeType = if (isGif) "image/gif" else "image/*",
-                                ),
-                            )
-                        },
-                    )
-                }
-            }
-
-            is MdBlock.DefList -> {
-                val isRtl =
-                    remember(block.items) {
-                        block.items.any { item ->
-                            BidiUtils.isRtlText(item.term) ||
-                                item.definitions.any { BidiUtils.isRtlText(it) }
-                        }
-                    }
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                        block.items.forEach { item ->
-                            val itemRtl = BidiUtils.isRtlText(item.term)
-                            Text(
-                                text = if (itemRtl) BidiUtils.anchorTrailingRtl(item.term) else item.term,
-                                color = textColor,
-                                style =
-                                    styles.body.forScript(item.term).copy(
-                                        fontWeight = FontWeight.Bold,
-                                        textDirection = bidiTextDirection(itemRtl),
-                                    ),
-                            )
-                            item.definitions.forEach { def ->
-                                val defRtl = BidiUtils.isRtlText(def)
-                                Text(
-                                    text = if (defRtl) BidiUtils.anchorTrailingRtl(def) else def,
-                                    color = textColor,
-                                    style =
-                                        styles.body.forScript(def).copy(
-                                            textDirection = bidiTextDirection(defRtl),
-                                        ),
-                                    modifier = Modifier.padding(start = 16.dp, bottom = 2.dp),
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
-                        }
-                    }
-                }
-            }
-
-            is MdBlock.Table -> {
-                MarkdownTable(
-                    block = block,
-                    textColor = textColor,
-                    latexMeasurer = latexMeasurer,
-                    requestedCellStyle = styles.tableCell,
-                    searchQuery = searchQuery,
-                    isCurrentMatch = isCurrentMatch,
-                    linkColor = linkColor,
-                    highlights = highlights,
-                    modifier = Modifier.padding(vertical = 6.dp),
-                )
-            }
-
-            is MdBlock.Footnotes -> {
-                HorizontalDivider(
-                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-                    color = textColor.copy(alpha = 0.2f),
-                )
-                Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Footnotes",
+                        text = runText,
                         color = textColor,
-                        style = styles.body.copy(fontWeight = FontWeight.SemiBold),
-                        modifier = Modifier.padding(bottom = 4.dp),
+                        style = bodyStyle,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                     )
-                    block.notes.forEach { note ->
-                        val isRtl = remember(note.text) { BidiUtils.isRtlText(note.text) }
-                        val noteDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                        CompositionLocalProvider(LocalLayoutDirection provides noteDirection) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                                Text(
-                                    text = "[${note.id}] ",
-                                    color = textColor,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                )
+                }
+
+                is MdBlock.Bullet -> {
+                    val indent = (block.level * 20).dp
+                    val bodyStyle = styles.body.forScript(block.text)
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    val density = LocalDensity.current
+                    val textMeasurer = rememberTextMeasurer()
+                    val resolvedBodyStyle = bodyStyle.copy(textDirection = bidiTextDirection(isRtl))
+                    // Center the dot on the first line's x-height centre (where a
+                    // text bullet glyph sits), derived from the measured first
+                    // baseline so line-height trim and bold lead-ins can't shift it.
+                    val dotTopPadding =
+                        remember(block.text, resolvedBodyStyle, density) {
+                            val safeFontSize =
+                                resolvedBodyStyle.fontSize.takeIf { it != TextUnit.Unspecified } ?: 16.sp
+                            val firstBaselinePx =
+                                textMeasurer.measure(AnnotatedString(block.text), resolvedBodyStyle).firstBaseline
+                            val centerAboveBaselinePx = with(density) { (safeFontSize * 0.27f).toPx() }
+                            val dotSizePx = with(density) { 6.dp.toPx() }
+                            val topPx = (firstBaselinePx - centerAboveBaselinePx - dotSizePx / 2f).coerceAtLeast(0f)
+                            with(density) { topPx.toDp() }
+                        }
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = indent)
+                                    .padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            // Solid dot in the body text color, optically centered
+                            // on the first line via its measured baseline; nesting
+                            // depth is shown by indentation, not glyph swaps.
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .padding(top = dotTopPadding, end = 12.dp)
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(textColor),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
                                 MarkdownInlineText(
-                                    text = note.text,
+                                    text = block.text,
                                     isRtlOverride = isRtl,
-                                    textColor = textColor.copy(alpha = 0.85f),
+                                    textColor = textColor,
                                     latexMeasurer = latexMeasurer,
                                     style =
-                                        MaterialTheme.typography.bodySmall.copy(
-                                            lineHeight = 18.sp,
+                                        bodyStyle.copy(
+                                            textDirection = bidiTextDirection(isRtl),
+                                        ),
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    linkColor = linkColor,
+                                    highlights = highlights,
+                                )
+                                if (block.nestedSource.isNotEmpty()) {
+                                    MarkdownText(
+                                        text = block.nestedSource,
+                                        textColor = textColor,
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        onImageClick = onImageClick,
+                                        onArtifactClick = onArtifactClick,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is MdBlock.Task -> {
+                    val indent = (block.level * 20).dp
+                    val bodyStyle = styles.body.forScript(block.text)
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = indent)
+                                    .padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Icon(
+                                imageVector =
+                                    if (block.checked) {
+                                        Icons.Outlined.CheckBox
+                                    } else {
+                                        Icons.Outlined.CheckBoxOutlineBlank
+                                    },
+                                contentDescription = null,
+                                tint =
+                                    if (block.checked) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        textColor.copy(
+                                            alpha = 0.6f,
+                                        )
+                                    },
+                                modifier = Modifier.padding(top = 3.dp, end = 10.dp).size(18.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                MarkdownInlineText(
+                                    text = block.text,
+                                    isRtlOverride = isRtl,
+                                    textColor = textColor,
+                                    latexMeasurer = latexMeasurer,
+                                    style =
+                                        bodyStyle.copy(
+                                            textDirection = bidiTextDirection(isRtl),
+                                        ),
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    linkColor = linkColor,
+                                    highlights = highlights,
+                                )
+                                if (block.nestedSource.isNotEmpty()) {
+                                    MarkdownText(
+                                        text = block.nestedSource,
+                                        textColor = textColor,
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        onImageClick = onImageClick,
+                                        onArtifactClick = onArtifactClick,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is MdBlock.Ordered -> {
+                    val indent = (block.level * 20).dp
+                    val bodyStyle = styles.body.forScript(block.text)
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = indent)
+                                    .padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            // Fixed-width marker column so wrapped lines hang-align
+                            // under the item text instead of under the number.
+                            Text(
+                                text = "${block.index}.",
+                                color = textColor,
+                                style = bodyStyle.copy(fontWeight = FontWeight.Normal),
+                                modifier = Modifier.width(26.dp).padding(end = 6.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                MarkdownInlineText(
+                                    text = block.text,
+                                    isRtlOverride = isRtl,
+                                    textColor = textColor,
+                                    latexMeasurer = latexMeasurer,
+                                    style =
+                                        bodyStyle.copy(
+                                            textDirection = bidiTextDirection(isRtl),
+                                        ),
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    linkColor = linkColor,
+                                    highlights = highlights,
+                                )
+                                if (block.nestedSource.isNotEmpty()) {
+                                    MarkdownText(
+                                        text = block.nestedSource,
+                                        textColor = textColor,
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        onImageClick = onImageClick,
+                                        onArtifactClick = onArtifactClick,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is MdBlock.Quote -> {
+                    val quoteStyle = styles.quote.forScript(block.text)
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        // Hairline rail only — no card fill, no dimming: the quote
+                        // reads as ordinary upright prose set off by the rule.
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min)
+                                    .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(1.dp))
+                                        .background(textColor.copy(alpha = 0.28f)),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            val nestedBlocks = remember(block.text) { parseBlocks(block.text) }
+                            if (nestedBlocks.size == 1 && nestedBlocks.single() is MdBlock.Paragraph) {
+                                MarkdownInlineText(
+                                    text = block.text,
+                                    isRtlOverride = isRtl,
+                                    textColor = textColor,
+                                    latexMeasurer = latexMeasurer,
+                                    style =
+                                        quoteStyle.copy(
                                             textDirection = bidiTextDirection(isRtl),
                                         ),
                                     searchQuery = searchQuery,
@@ -785,35 +628,195 @@ private fun MarkdownBlockList(
                                     highlights = highlights,
                                     modifier = Modifier.weight(1f),
                                 )
+                            } else {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    MarkdownText(
+                                        text = block.text,
+                                        textColor = textColor,
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        onImageClick = onImageClick,
+                                        onArtifactClick = onArtifactClick,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            is MdBlock.Paragraph -> {
-                val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
-                val bodyStyle = styles.body.forScript(block.text)
-                val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-                CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
-                    MarkdownInlineText(
-                        text = block.text,
-                        isRtlOverride = isRtl,
+                is MdBlock.Video -> {
+                    val resolvedUri = remember(block.uri) { MarkdownMediaResolver.resolveImageUrl(block.uri) }
+                    var showVideoDialog by remember(block.uri) { mutableStateOf(false) }
+                    androidx.compose.foundation.layout.Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                    ) {
+                        com.m57.hermescontrol.ui.chat.components.InlineMediaPlayer(
+                            uri = resolvedUri,
+                            onFullScreenClick = { showVideoDialog = true },
+                        )
+                        if (showVideoDialog) {
+                            com.m57.hermescontrol.ui.chat.components.MediaViewerDialog(
+                                mediaUri = resolvedUri,
+                                onDismissRequest = { showVideoDialog = false },
+                            )
+                        }
+                    }
+                }
+
+                is MdBlock.Image -> {
+                    val model: Any = remember(block.uri) { MarkdownMediaResolver.resolveImageUrl(block.uri) }
+                    val isGif =
+                        remember(block.uri) {
+                            block.uri.contains(".gif", ignoreCase = true) ||
+                                block.uri.startsWith("data:image/gif", ignoreCase = true)
+                        }
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                    ) {
+                        com.m57.hermescontrol.ui.chat.components.GifImageThumbnail(
+                            model = model,
+                            contentDescription = block.alt.ifBlank { null },
+                            isGif = isGif,
+                            onClick = {
+                                onImageClick(
+                                    ImageViewerModel(
+                                        model = block.uri,
+                                        name = block.alt,
+                                        mimeType = if (isGif) "image/gif" else "image/*",
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
+
+                is MdBlock.DefList -> {
+                    val isRtl =
+                        remember(block.items) {
+                            block.items.any { item ->
+                                BidiUtils.isRtlText(item.term) ||
+                                    item.definitions.any { BidiUtils.isRtlText(it) }
+                            }
+                        }
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            block.items.forEach { item ->
+                                val itemRtl = BidiUtils.isRtlText(item.term)
+                                Text(
+                                    text = if (itemRtl) BidiUtils.anchorTrailingRtl(item.term) else item.term,
+                                    color = textColor,
+                                    style =
+                                        styles.body.forScript(item.term).copy(
+                                            fontWeight = FontWeight.Bold,
+                                            textDirection = bidiTextDirection(itemRtl),
+                                        ),
+                                )
+                                item.definitions.forEach { def ->
+                                    val defRtl = BidiUtils.isRtlText(def)
+                                    Text(
+                                        text = if (defRtl) BidiUtils.anchorTrailingRtl(def) else def,
+                                        color = textColor,
+                                        style =
+                                            styles.body.forScript(def).copy(
+                                                textDirection = bidiTextDirection(defRtl),
+                                            ),
+                                        modifier = Modifier.padding(start = 16.dp, bottom = 2.dp),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(2.dp))
+                            }
+                        }
+                    }
+                }
+
+                is MdBlock.Table -> {
+                    MarkdownTable(
+                        block = block,
                         textColor = textColor,
                         latexMeasurer = latexMeasurer,
-                        style =
-                            bodyStyle.copy(
-                                textDirection = bidiTextDirection(isRtl),
-                            ),
+                        requestedCellStyle = styles.tableCell,
                         searchQuery = searchQuery,
                         isCurrentMatch = isCurrentMatch,
                         linkColor = linkColor,
                         highlights = highlights,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                        modifier = Modifier.padding(vertical = 6.dp),
                     )
                 }
+
+                is MdBlock.Footnotes -> {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                        color = textColor.copy(alpha = 0.2f),
+                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Footnotes",
+                            color = textColor,
+                            style = styles.body.copy(fontWeight = FontWeight.SemiBold),
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                        block.notes.forEach { note ->
+                            val isRtl = remember(note.text) { BidiUtils.isRtlText(note.text) }
+                            val noteDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                            CompositionLocalProvider(LocalLayoutDirection provides noteDirection) {
+                                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                    Text(
+                                        text = "[${note.id}] ",
+                                        color = textColor,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    )
+                                    MarkdownInlineText(
+                                        text = note.text,
+                                        isRtlOverride = isRtl,
+                                        textColor = textColor.copy(alpha = 0.85f),
+                                        latexMeasurer = latexMeasurer,
+                                        style =
+                                            MaterialTheme.typography.bodySmall.copy(
+                                                lineHeight = 18.sp,
+                                                textDirection = bidiTextDirection(isRtl),
+                                            ),
+                                        searchQuery = searchQuery,
+                                        isCurrentMatch = isCurrentMatch,
+                                        linkColor = linkColor,
+                                        highlights = highlights,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is MdBlock.Paragraph -> {
+                    val isRtl = remember(block.text) { BidiUtils.isRtlText(block.text) }
+                    val bodyStyle = styles.body.forScript(block.text)
+                    val blockDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+                    CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
+                        MarkdownInlineText(
+                            text = block.text,
+                            isRtlOverride = isRtl,
+                            textColor = textColor,
+                            latexMeasurer = latexMeasurer,
+                            style =
+                                bodyStyle.copy(
+                                    textDirection = bidiTextDirection(isRtl),
+                                ),
+                            searchQuery = searchQuery,
+                            isCurrentMatch = isCurrentMatch,
+                            linkColor = linkColor,
+                            highlights = highlights,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                        )
+                    }
+                }
             }
-        }
         }
     }
 }

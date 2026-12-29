@@ -99,7 +99,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubagentInspectionSheet(
-    indicators: List<SubagentIndicator> = emptyList(),
+    modifier: Modifier = Modifier,
     todos: List<TodoItem> = emptyList(),
     processes: List<ProcessInfo> = emptyList(),
     killingProcessId: String? = null,
@@ -111,7 +111,7 @@ fun SubagentInspectionSheet(
     onSteerSubagent: ((SubagentIndicator, String) -> Unit)? = null,
     onStopSubagent: ((SubagentIndicator) -> Unit)? = null,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
+    indicators: List<SubagentIndicator> = emptyList(),
 ) {
     val sheetState =
         rememberBottomSheetState(
@@ -164,7 +164,7 @@ fun SubagentInspectionSheet(
 
 @Composable
 internal fun SubagentInspectionContent(
-    indicators: List<SubagentIndicator> = emptyList(),
+    modifier: Modifier = Modifier,
     todos: List<TodoItem> = emptyList(),
     processes: List<ProcessInfo> = emptyList(),
     killingProcessId: String? = null,
@@ -179,7 +179,7 @@ internal fun SubagentInspectionContent(
     initialExpandedTodoIds: Set<String> = emptySet(),
     initialExpandedSubagentKeys: Set<String> = emptySet(),
     initialCollapsedSections: Set<String> = emptySet(),
-    modifier: Modifier = Modifier,
+    indicators: List<SubagentIndicator> = emptyList(),
 ) {
     val todoTree = remember(todos) { buildTodoTree(todos) }
     val defaultCollapsedParents = remember(todoTree) { collectParentTodoIds(todoTree) }
@@ -477,9 +477,9 @@ private fun InspectionSectionHeader(
     summary: String,
     expanded: Boolean,
     onClick: () -> Unit,
-    summaryTone: SectionTone = SectionTone.NEUTRAL,
-    progress: Float? = null,
     modifier: Modifier = Modifier,
+    progress: Float? = null,
+    summaryTone: SectionTone = SectionTone.NEUTRAL,
 ) {
     val statusColors = LocalHermesStatusColors.current
     val (pillContainer, pillContent) =
@@ -742,10 +742,10 @@ fun flattenTodoTree(
 @Composable
 private fun TodoInspectionCard(
     row: TodoDisplayRow,
-    shape: Shape = RoundedCornerShape(12.dp),
+    modifier: Modifier = Modifier,
     isTextExpanded: Boolean = false,
     onToggleExpand: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(12.dp),
 ) {
     val todo = row.todo
     val depth = row.depth

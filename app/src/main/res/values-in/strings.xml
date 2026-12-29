@@ -48,7 +48,6 @@
     <string name="empty_action_connect_telegram">Hubungkan saluran Telegram</string>
     <string name="empty_action_configure_model">Konfigurasi model</string>
     <string name="empty_action_start_chat">Memulai obrolan baru</string>
-    <string name="empty_action_explore">Jelajahi Keterampilan atau pekerjaan Cron</string>
     <string name="empty_action_clear_search">Hapus pencarian</string>
     <string name="common_cancel">Batal</string>
     <string name="common_close">Tutup</string>
@@ -65,7 +64,6 @@
     <string name="billing_plan">Paket</string>
     <string name="billing_topup">Pengisian</string>
     <string name="press_back_again_to_exit">Tekan kembali untuk keluar</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">Kontrol Agen AI</string>
     <string name="nav_drawer_support">Mendukung proyek ini</string>
     <string name="whats_new_title">Apa yang baru di %1$s</string>
@@ -252,10 +250,6 @@
     <string name="action_reply">Balasan</string>
     <string name="chat_action_search">Pencarian</string>
     <string name="chat_action_export">Ekspor obrolan</string>
-    <string name="chat_action_archive">Obrolan arsip</string>
-    <string name="chat_archived">Obrolan diarsipkan</string>
-    <string name="chat_archive_failed">Tidak dapat mengarsipkan obrolan: %1$s</string>
-    <string name="chat_export_title">Ekspor transkrip obrolan</string>
     <string name="chat_export_failed">Tidak dapat mengekspor obrolan: %1$s</string>
     <string name="chat_export_share_chooser">Bagikan transkrip obrolan</string>
     <string name="chat_action_close_search">Tutup pencarian</string>
@@ -340,11 +334,9 @@
     <string name="chat_attach_remove_desc">Hapus lampiran</string>
     <string name="chat_camera_error">Gagal mengambil foto</string>
     <string name="settings_sec_connection">Koneksi</string>
-    <string name="account_connectors_title">Konektor Akun</string>
     <string name="account_connectors_unavailable_title">Konektor  tidak tersedia</string>
     <string name="account_connectors_unavailable_description">Konektor  tidak diaktifkan untuk akun ini. Portal Nous harus mengaktifkan alat terkelola untuk akun Anda, dan gateway harus mengizinkan konektor. Periksa akses Portal atau status peluncuran Anda; ini bukan kesalahan koneksi.</string>
     <string name="account_connectors_check_again">Periksa lagi</string>
-    <string name="account_connectors_summary">Kelola otorisasi akun dan akses alat tanpa sesi obrolan.</string>
     <string name="account_connectors_accounts">Akun resmi</string>
     <string name="account_connectors_connect">Hubungkan</string>
     <string name="account_connectors_tools">Alat</string>
@@ -368,7 +360,6 @@
     <string name="settings_notify_cron_completions_desc">Peringatan  untuk pengamatan terbaru dari setiap pekerjaan. Proses antar pemeriksaan mungkin terlewatkan. Menjaga Hermes tetap terhubung di latar belakang.</string>
     <string name="settings_notify_cron_across_connections_title">Sertakan gateway lainnya</string>
     <string name="settings_notify_cron_across_connections_desc">Periksa agen default di gateway masuk lainnya saat Hermes Mobile berada di latar belakang.</string>
-    <string name="settings_sec_behavior">Perilaku</string>
     <string name="settings_item_auto_reconnect">Sambungkan ulang otomatis</string>
     <string name="settings_desc_auto_reconnect">Sambungkan kembali secara otomatis saat terputus</string>
     <string name="settings_notification_android_blocked">Android memblokir notifikasi Hermes Mobile.</string>
@@ -441,17 +432,11 @@
     <string name="settings_support_message">Jika Hermes Mobile menghemat waktu Anda, Anda dapat mendukung pengembangannya.</string>
     <string name="settings_support_action">Dukung saya di Ko-fi</string>
     <string name="settings_summary_profiles">%1$d disimpan</string>
-    <string name="settings_summary_typing_on">Efek pengetikan aktif</string>
-    <string name="settings_summary_typing_off">Efek pengetikan mati</string>
-    <string name="settings_summary_on">Aktif</string>
-    <string name="settings_summary_off">Mati</string>
     <string name="settings_summary_theme_system">Sistem</string>
     <string name="settings_summary_theme_light">Lampu</string>
     <string name="settings_summary_theme_dark">Gelap</string>
     <string name="action_save">Simpan</string>
-    <string name="settings_action_add_profile">Tambahkan Profil</string>
     <string name="settings_action_edit_profile">Sunting Profil</string>
-    <string name="settings_title_add_profile">Tambahkan Profil Koneksi</string>
     <string name="settings_title_edit_profile">Edit Profil Koneksi</string>
     <string name="settings_field_profile_name">Nama Profil</string>
     <string name="settings_delete_confirm_title">Hapus Profil?</string>
@@ -979,8 +964,6 @@
     <string name="sessions_action_unarchive">Membatalkan pengarsipan</string>
     <string name="sessions_archived_empty_title">Tidak ada sesi yang diarsipkan</string>
     <string name="sessions_archived_empty_desc">Sesi yang Anda arsipkan akan muncul di sini.</string>
-    <string name="sessions_show_archived">Tampilkan sesi yang diarsipkan</string>
-    <string name="sessions_hide_archived">Kembali ke sesi aktif</string>
     <string name="sessions_show_hidden">Tampilkan sesi tersembunyi</string>
     <string name="sessions_hide_hidden">Sembunyikan sesi tersembunyi</string>
     <string name="sessions_hidden_badge">Tersembunyi</string>
@@ -1554,7 +1537,6 @@
     <string name="analytics_empty_desc">Statistik penggunaan akan muncul di sini setelah agen aktif.</string>
     <string name="analytics_days">%1$d hari</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Perkiraan. biaya</string>
     <string name="analytics_sessions">Sesi</string>
     <string name="analytics_api_calls">Panggilan API</string>
     <string name="analytics_input_tokens">Masukan</string>
@@ -1613,8 +1595,6 @@
     <string name="analytics_models_unavailable">Analisis model terperinci tidak dapat dimuat.</string>
     <string name="analytics_models_stale">Analisis model  tidak dapat disegarkan. Menampilkan hasil terakhir yang berhasil untuk rentang ini.</string>
     <string name="analytics_daily_cost">Perkiraan biaya harian</string>
-    <string name="analytics_loading_usage">Memuat analisis penggunaan…</string>
-    <string name="analytics_no_cost_data">Tidak ada biaya yang dicatat pada periode ini.</string>
     <string name="analytics_skill_uses">%1$d menggunakan \u2022 %2$d%% dari total</string>
     <string name="analytics_tool_uses">%1$d memanggil \u2022 %2$d%% dari total</string>
     <string name="processes_kill_confirm">Bunuh</string>
@@ -1624,7 +1604,6 @@
     <string name="image_viewer_save">Simpan ke perangkat</string>
     <string name="image_viewer_share">Bagikan</string>
     <string name="artifact_preview">Pratinjau</string>
-    <string name="artifact_preview_diagram">Diagram pratinjau</string>
     <string name="artifact_preview_html_title">Pratinjau HTML</string>
     <string name="artifact_preview_svg_title">Pratinjau SVG</string>
     <string name="artifact_preview_mermaid_title">Pratinjau Diagram</string>
@@ -1649,11 +1628,9 @@
     <string name="memory_provider_secret_label">Kunci API  (biarkan kosong untuk disimpan)</string>
     <string name="memory_provider_bool_on">Aktif</string>
     <string name="memory_provider_bool_off">Mati</string>
-    <string name="analytics_most_used_components">Komponen yang Paling Banyak Digunakan</string>
     <string name="analytics_no_model_data">Tidak ada data model yang tersedia</string>
     <string name="analytics_no_skill_data">Tidak ada data keterampilan yang tersedia</string>
     <string name="analytics_no_tool_data">Tidak ada data alat yang tersedia</string>
-    <string name="analytics_overview_desc">Ikhtisar model, keterampilan, dan alat Anda yang paling aktif.</string>
     <string name="channels_creds_path_format">Kredensial  ditulis ke %1$s</string>
     <string name="channels_expiry_format">Kedaluwarsa: %1$s</string>
     <string name="channels_search_placeholder">Cari saluran…</string>
@@ -2017,7 +1994,6 @@
     <string name="mcp_servers_catalog_installed">Terpasang</string>
     <string name="settings_desc_theme_preset_dynamic">Digunakan untuk warna status sementara Material You menyediakan warna aplikasi.</string>
     <string name="screen_connections">Koneksi</string>
-    <string name="mtls_title">Konfigurasi sertifikat klien  HTTPS mTLS</string>
     <string name="mtls_add">Tambahkan Konfigurasi</string>
     <string name="mtls_edit">Sunting Konfigurasi</string>
     <string name="mtls_delete">Hapus Konfigurasi</string>
@@ -2031,7 +2007,6 @@
     <string name="mtls_select">Pilih Sertifikat</string>
     <string name="mtls_replace">Ubah Sertifikat</string>
     <string name="mtls_choosing">Memilih sertifikat…</string>
-    <string name="mtls_delete_help">Hapus %1$s? Hal ini tidak dapat dibatalkan.</string>
     <string name="mtls_duplicate">Konfigurasi sudah ada untuk alamat dan port server ini. Edit konfigurasi itu saja.</string>
     <string name="mtls_invalid_host">Masukkan nama host atau alamat IP yang valid.</string>
     <string name="mtls_invalid_port">Masukkan nomor port antara 1 dan 65535.</string>
@@ -2178,7 +2153,6 @@
     <string name="hosted_deny">Tolak</string>
     <string name="hosted_send_uncertain">Pengiriman tidak dikonfirmasi. Hubungkan kembali dan segarkan sebelum mencoba lagi.</string>
     <string name="hosted_resend_same">Coba lagi pesan yang sama</string>
-    <string name="hosted_message">Pesan</string>
     <string name="hosted_send">Kirim</string>
     <string name="hosted_stop">Ruang berhenti</string>
     <string name="hosted_leave_title">Keluar dari ruangan yang dihosting?</string>

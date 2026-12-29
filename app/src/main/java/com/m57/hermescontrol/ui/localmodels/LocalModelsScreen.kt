@@ -193,7 +193,7 @@ private fun EngineCard(status: LocalModelsStatus) {
             status.activeModelId?.let { InfoRow(stringResource(R.string.local_models_active_model), it) }
             if (status.updateAvailable) {
                 Row(modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs)) {
-                    StatusBadge(stringResource(R.string.local_models_update_available), StatusBadgeType.INFO)
+                    StatusBadge(stringResource(R.string.local_models_update_available), status = StatusBadgeType.INFO)
                 }
             }
         }
@@ -250,16 +250,21 @@ private fun ModelRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isActive) StatusBadge(stringResource(R.string.local_models_badge_default), StatusBadgeType.INFO)
+            if (isActive) {
+                StatusBadge(
+                    stringResource(R.string.local_models_badge_default),
+                    status = StatusBadgeType.INFO,
+                )
+            }
             when (loadedState) {
                 null -> {}
 
                 "loading" -> {
-                    StatusBadge(stringResource(R.string.local_models_badge_loading), StatusBadgeType.WARNING)
+                    StatusBadge(stringResource(R.string.local_models_badge_loading), status = StatusBadgeType.WARNING)
                 }
 
                 else -> {
-                    StatusBadge(stringResource(R.string.local_models_badge_loaded), StatusBadgeType.SUCCESS)
+                    StatusBadge(stringResource(R.string.local_models_badge_loaded), status = StatusBadgeType.SUCCESS)
                 }
             }
         }
@@ -310,7 +315,7 @@ private fun JobCard(
                         )
                     }
                 }
-                StatusBadge(label, type)
+                StatusBadge(label, status = type)
                 if (job.status == "running" && job.canPause) {
                     HermesTooltip(stringResource(R.string.local_models_action_pause)) {
                         IconButton(onClick = onPause, enabled = !busy) {

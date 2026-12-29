@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.data.remote
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -70,7 +71,7 @@ internal object NativeSessionStore {
 
     @Synchronized
     fun clear(profileId: String) {
-        preferences?.edit()?.remove(key(profileId))?.apply()
+        preferences?.edit { remove(key(profileId)) }
         sessions.remove(profileId)
     }
 
@@ -78,7 +79,7 @@ internal object NativeSessionStore {
         profileId: String,
         session: Session,
     ) {
-        checkNotNull(preferences).edit().putString(key(profileId), Json.encodeToString(session)).apply()
+        checkNotNull(preferences).edit { putString(key(profileId), Json.encodeToString(session)) }
         sessions[profileId] = session
     }
 

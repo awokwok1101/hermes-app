@@ -565,14 +565,15 @@ private fun parseTable(
 }
 
 private fun splitRow(line: String): List<String> {
-    val trimmed = line.trim().let { raw ->
-        val withoutLeading = if (raw.startsWith('|')) raw.substring(1) else raw
-        if (withoutLeading.endsWith('|') && !withoutLeading.isEscaped(withoutLeading.length - 1)) {
-            withoutLeading.substring(0, withoutLeading.length - 1)
-        } else {
-            withoutLeading
+    val trimmed =
+        line.trim().let { raw ->
+            val withoutLeading = if (raw.startsWith('|')) raw.substring(1) else raw
+            if (withoutLeading.endsWith('|') && !withoutLeading.isEscaped(withoutLeading.length - 1)) {
+                withoutLeading.substring(0, withoutLeading.length - 1)
+            } else {
+                withoutLeading
+            }
         }
-    }
     val cells = mutableListOf<String>()
     val current = StringBuilder()
     var inCode = false
@@ -584,16 +585,19 @@ private fun splitRow(line: String): List<String> {
                 current.append('|')
                 i += 2
             }
+
             ch == '`' && !trimmed.isEscaped(i) -> {
                 inCode = !inCode
                 current.append(ch)
                 i++
             }
+
             ch == '|' && !inCode -> {
                 cells.add(current.toString().trim())
                 current.setLength(0)
                 i++
             }
+
             else -> {
                 current.append(ch)
                 i++

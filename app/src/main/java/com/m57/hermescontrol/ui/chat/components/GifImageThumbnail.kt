@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +84,7 @@ fun GifImageThumbnail(
         onDispose { ChatImageDiagnostics.load("dispose", model, diagnosticId) }
     }
     val context = LocalContext.current
+    val resources = LocalResources.current
     // #1459: one rectangle per logical image, chosen before the first pixel and never changed afterwards.
     val frameId = frameKey ?: model.toString()
     val isLocal = model is String && (model.startsWith("file:", true) || model.startsWith("content:", true))
@@ -122,7 +124,7 @@ fun GifImageThumbnail(
                 onSuccess = { result ->
                     state = ThumbnailState.SUCCESS
                     ChatImageDiagnostics.load("success", model, diagnosticId)
-                    val drawable = result.result.image.asDrawable(context.resources)
+                    val drawable = result.result.image.asDrawable(resources)
                     if (drawable is Animatable) {
                         animatableDrawable = drawable
                         if (isPlaying) {

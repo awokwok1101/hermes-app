@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.chat
 import android.app.Application
 import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.R
@@ -4137,7 +4138,7 @@ class ChatViewModel(
         if (!dir.exists() && !dir.mkdirs()) error("Could not create attachment snapshot")
         val staged =
             row.attachments.mapIndexed { index, attachment ->
-                val uri = Uri.parse(attachment.uri)
+                val uri = attachment.uri.toUri()
                 val target = File(dir, index.toString())
                 if (target.exists()) {
                     attachment.copy(uri = Uri.fromFile(target).toString(), size = target.length())
@@ -5511,7 +5512,7 @@ class ChatViewModel(
         var photo: PreparedPhoto? = null
         return try {
             val context = getApplication<Application>()
-            val uri = Uri.parse(attachment.uri)
+            val uri = attachment.uri.toUri()
             if (!attachment.sendOriginal && attachment.canOptimizePhoto()) {
                 photo =
                     try {

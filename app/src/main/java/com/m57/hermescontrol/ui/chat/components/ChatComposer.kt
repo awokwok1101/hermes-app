@@ -51,10 +51,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,21 +75,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import coil3.compose.AsyncImage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.ws.CommandBlocklist
 import com.m57.hermescontrol.data.ws.CommandCatalog
-import com.m57.hermescontrol.ui.chat.ChatInputPolicy
-import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.theme.fonts.CustomFontTarget
 import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
+import com.m57.hermescontrol.ui.chat.ChatInputPolicy
+import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.ui.chat.components.timeline.LucideIcons
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -270,9 +271,7 @@ fun ChatInputBar(
             runCatching {
                 context
                     .getSharedPreferences(VOICE_PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .putBoolean(VOICE_LOCK_HINT_KEY, true)
-                    .apply()
+                    .edit { putBoolean(VOICE_LOCK_HINT_KEY, true) }
             }
         }
     }
@@ -507,8 +506,7 @@ fun ChatInputBar(
                                                 if (inputText.isBlank()) pasted else "$pasted\n\n$inputText",
                                             )
                                             wrappedPastedText = null
-                                        }
-                                        .testTag("pasted_text_txt_card"),
+                                        }.testTag("pasted_text_txt_card"),
                                 shape = RoundedCornerShape(14.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -529,7 +527,10 @@ fun ChatInputBar(
                                         ) {
                                             Text(
                                                 text = "TXT",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                style =
+                                                    MaterialTheme.typography.labelSmall.copy(
+                                                        fontWeight = FontWeight.SemiBold,
+                                                    ),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                             )
@@ -647,7 +648,8 @@ fun ChatInputBar(
                                             MaterialTheme.typography.bodyLarge.copy(
                                                 color = palette.text,
                                                 textAlign = if (isInputRtl) TextAlign.Right else TextAlign.Left,
-                                                textDirection = if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
+                                                textDirection =
+                                                    if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
                                                 lineBreak = LineBreak.Simple,
                                             ),
                                     ),
@@ -726,7 +728,7 @@ fun ChatInputBar(
                         onMicHoldCancel = handleMicHoldCancel,
                         onMicLock = onMicLock,
                         isVoiceNoteLocked = isVoiceNoteLocked,
-                        onSlideProgress = { voiceSlideProgress.value = it },
+                        onSlideProgress = { voiceSlideProgress.floatValue = it },
                         modifier = Modifier.testTag("chat_composer_toolbar"),
                         canDisableReasoning = canDisableReasoning,
                         supportsReasoning = supportsReasoning,
@@ -759,7 +761,7 @@ fun ChatInputBar(
         Box(modifier = Modifier.fillMaxWidth().height(0.dp)) {
             VoiceNoteLockHintOverlay(
                 visible = isRecordingVoice && !isVoiceNoteLocked,
-                showTextHint = !voiceLockHintDone && voiceSlideProgress.value >= 0.8f,
+                showTextHint = !voiceLockHintDone && voiceSlideProgress.floatValue >= 0.8f,
                 modifier =
                     Modifier
                         .wrapContentHeight(align = Alignment.Bottom, unbounded = true)

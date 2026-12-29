@@ -1,7 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import com.m57.hermescontrol.data.remote.MediaDataSourceProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +139,7 @@ object MediaStreamResolver {
         fallbackMime: String,
         consumer: suspend (InputStream, StreamInfo) -> T,
     ): T {
-        val uri = Uri.parse(uriString)
+        val uri = uriString.toUri()
         val resolvedMime = runCatching { context.contentResolver.getType(uri) }.getOrNull()
         val mime = resolvedMime?.takeIf { it.isNotBlank() } ?: fallbackMime
         val length =
@@ -168,7 +168,7 @@ object MediaStreamResolver {
         fallbackMime: String,
         consumer: suspend (InputStream, StreamInfo) -> T,
     ): T {
-        val parsed = runCatching { java.net.URI(uriString).path }.getOrNull() ?: Uri.parse(uriString).path
+        val parsed = runCatching { java.net.URI(uriString).path }.getOrNull() ?: uriString.toUri().path
         val file = File(parsed ?: throw IOException("Invalid file URI: $uriString"))
         if (!file.exists() || !file.isFile) throw FileNotFoundException("Not a valid file: ${file.path}")
         val mime = mediaMimeForPath(file.name).takeUnless { it == "application/octet-stream" } ?: fallbackMime

@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.session
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import com.m57.hermescontrol.data.model.SessionLiveStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,7 +95,7 @@ object SessionAttentionStore {
     @Synchronized
     fun clearAll() {
         _marks.value = emptyMap()
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 
     private fun write(
@@ -102,27 +103,28 @@ object SessionAttentionStore {
         scoped: Map<String, SessionLiveStatus>,
     ) {
         _marks.value = if (scoped.isEmpty()) _marks.value - scopeKey else _marks.value + (scopeKey to scoped)
-        val editor = prefs?.edit() ?: return
-        if (scoped.isEmpty()) {
-            editor.remove(scopeKey)
-        } else {
-            editor.putStringSet(
-                scopeKey,
-                scoped
-                    .map { (id, status) ->
-                        (
-                            if (status ==
-                                SessionLiveStatus.FAILED
-                            ) {
-                                FAILED
-                            } else {
-                                DONE
-                            }
-                        ) + ":" + id
-                    }.toSet(),
-            )
+        val store = prefs ?: return
+        store.edit {
+            if (scoped.isEmpty()) {
+                remove(scopeKey)
+            } else {
+                putStringSet(
+                    scopeKey,
+                    scoped
+                        .map { (id, status) ->
+                            (
+                                if (status ==
+                                    SessionLiveStatus.FAILED
+                                ) {
+                                    FAILED
+                                } else {
+                                    DONE
+                                }
+                            ) + ":" + id
+                        }.toSet(),
+                )
+            }
         }
-        editor.apply()
     }
 
     private fun load(p: SharedPreferences): Map<String, Map<String, SessionLiveStatus>> =

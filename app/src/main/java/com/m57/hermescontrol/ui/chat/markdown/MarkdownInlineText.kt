@@ -163,7 +163,12 @@ fun MarkdownInlineText(
                 }
             val hasLinks =
                 remember(annotatedText) {
-                    annotatedText.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotatedText.length).isNotEmpty()
+                    annotatedText
+                        .getStringAnnotations(
+                            MarkdownInlineStyler.LINK_ANNOTATION_TAG,
+                            0,
+                            annotatedText.length,
+                        ).isNotEmpty()
                 }
             Text(
                 text = annotatedText,
@@ -235,7 +240,12 @@ fun MarkdownInlineText(
             }
         val hasLinks =
             remember(annotated) {
-                annotated.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotated.length).isNotEmpty()
+                annotated
+                    .getStringAnnotations(
+                        MarkdownInlineStyler.LINK_ANNOTATION_TAG,
+                        0,
+                        annotated.length,
+                    ).isNotEmpty()
             }
         Text(
             text = annotated,

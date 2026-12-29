@@ -2,6 +2,7 @@ package com.m57.hermescontrol.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 data class PetPositionFraction(
     val xFraction: Float,
@@ -45,19 +46,19 @@ class SharedPreferencesPetPreferencesStore(
     override fun isShowOnDevice(): Boolean = prefs.getBoolean(KEY_SHOW_ON_DEVICE, true)
 
     override fun setShowOnDevice(show: Boolean) {
-        prefs.edit().putBoolean(KEY_SHOW_ON_DEVICE, show).apply()
+        prefs.edit { putBoolean(KEY_SHOW_ON_DEVICE, show) }
     }
 
     override fun isShowBubble(): Boolean = prefs.getBoolean(KEY_SHOW_BUBBLE, true)
 
     override fun setShowBubble(show: Boolean) {
-        prefs.edit().putBoolean(KEY_SHOW_BUBBLE, show).apply()
+        prefs.edit { putBoolean(KEY_SHOW_BUBBLE, show) }
     }
 
     override fun isRoamEnabled(): Boolean = prefs.getBoolean(KEY_ROAM_ENABLED, false)
 
     override fun setRoamEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_ROAM_ENABLED, enabled).apply()
+        prefs.edit { putBoolean(KEY_ROAM_ENABLED, enabled) }
     }
 
     override fun getPosition(isLandscape: Boolean): PetPositionFraction? {
@@ -75,11 +76,10 @@ class SharedPreferencesPetPreferencesStore(
     ) {
         val xKey = if (isLandscape) KEY_LANDSCAPE_X else KEY_PORTRAIT_X
         val yKey = if (isLandscape) KEY_LANDSCAPE_Y else KEY_PORTRAIT_Y
-        prefs
-            .edit()
-            .putFloat(xKey, position.xFraction.coerceIn(0f, 1f))
-            .putFloat(yKey, position.yFraction.coerceIn(0f, 1f))
-            .apply()
+        prefs.edit {
+            putFloat(xKey, position.xFraction.coerceIn(0f, 1f))
+            putFloat(yKey, position.yFraction.coerceIn(0f, 1f))
+        }
     }
 
     private companion object {

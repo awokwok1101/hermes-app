@@ -106,9 +106,9 @@ private fun SelfImprovementReviewCard(
 @Composable
 internal fun SystemBubble(
     message: ChatMessage,
+    modifier: Modifier = Modifier,
     onRespondApproval: (action: String, requestId: String?, reason: String?, include: List<Int>?) -> Unit =
         { _, _, _, _ -> },
-    modifier: Modifier = Modifier,
 ) {
     if (message.pluginCard != null) {
         PluginCardBubble(message = message, modifier = modifier)

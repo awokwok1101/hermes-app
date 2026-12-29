@@ -13,6 +13,7 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.config.ConnectionProfile
 import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.data.local.AuthManager
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.AuthPayloads
 import com.m57.hermescontrol.data.remote.CertificateOrigin
@@ -344,7 +345,7 @@ class AuthLoginViewModel(
                     withContext(Dispatchers.IO) { requiresLocalNetworkPermission(sdkVersion, url, tunnelHost) }
                 if (attempt != permissionAttempt || !isCurrentLanTarget(url, profileId)) return@launch
                 if (required &&
-                    ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_LOCAL_NETWORK) !=
+                    ContextCompat.checkSelfPermission(context, ACCESS_LOCAL_NETWORK_PERMISSION) !=
                     PackageManager.PERMISSION_GRANTED
                 ) {
                     pendingLanUrl = url

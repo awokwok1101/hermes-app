@@ -22,7 +22,12 @@ enum class CustomFontTarget(
     CODE_BLOCK("Code Block", "Blok kode fenced", defaultUseGlobal = false, defaultMonospace = true),
     INLINE_CODE("Inline Code", "Kode pendek di dalam kalimat", defaultUseGlobal = false, defaultMonospace = true),
     TOOL_TIMELINE("Tool Timeline", "Bar & daftar langkah ringkasan tool"),
-    TOOL_IO("Tool Input & Output", "Kartu Permintaan & Respons tool", defaultUseGlobal = false, defaultMonospace = true),
+    TOOL_IO(
+        "Tool Input & Output",
+        "Kartu Permintaan & Respons tool",
+        defaultUseGlobal = false,
+        defaultMonospace = true,
+    ),
     MESSAGE_INPUT("Message Input", "Kotak ketik pesan"),
     METADATA("Metadata", "Timestamp, label & status"),
 }
@@ -85,25 +90,91 @@ object CustomFontCatalog {
             // Sans-serif (8)
             BuiltInFontSpec("inter", "Inter", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
             BuiltInFontSpec("roboto", "Roboto", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
-            BuiltInFontSpec("plus_jakarta_sans", "Plus Jakarta Sans", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
-            BuiltInFontSpec("noto_sans", "Noto Sans", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
-            BuiltInFontSpec("ibm_plex_sans", "IBM Plex Sans", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
-            BuiltInFontSpec("source_sans_3", "Source Sans 3", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
+            BuiltInFontSpec(
+                "plus_jakarta_sans",
+                "Plus Jakarta Sans",
+                FontCatalogCategory.SANS_SERIF,
+                FontFamily.SansSerif,
+                "sans-serif",
+            ),
+            BuiltInFontSpec(
+                "noto_sans",
+                "Noto Sans",
+                FontCatalogCategory.SANS_SERIF,
+                FontFamily.SansSerif,
+                "sans-serif",
+            ),
+            BuiltInFontSpec(
+                "ibm_plex_sans",
+                "IBM Plex Sans",
+                FontCatalogCategory.SANS_SERIF,
+                FontFamily.SansSerif,
+                "sans-serif",
+            ),
+            BuiltInFontSpec(
+                "source_sans_3",
+                "Source Sans 3",
+                FontCatalogCategory.SANS_SERIF,
+                FontFamily.SansSerif,
+                "sans-serif",
+            ),
             BuiltInFontSpec("manrope", "Manrope", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif"),
-            BuiltInFontSpec("space_grotesk", "Space Grotesk", FontCatalogCategory.SANS_SERIF, FontFamily.SansSerif, "sans-serif-medium"),
+            BuiltInFontSpec(
+                "space_grotesk",
+                "Space Grotesk",
+                FontCatalogCategory.SANS_SERIF,
+                FontFamily.SansSerif,
+                "sans-serif-medium",
+            ),
             // Monospace (6)
-            BuiltInFontSpec("jetbrains_mono", "JetBrains Mono", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
+            BuiltInFontSpec(
+                "jetbrains_mono",
+                "JetBrains Mono",
+                FontCatalogCategory.MONOSPACE,
+                FontFamily.Monospace,
+                "monospace",
+            ),
             BuiltInFontSpec("fira_code", "Fira Code", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
-            BuiltInFontSpec("ibm_plex_mono", "IBM Plex Mono", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
-            BuiltInFontSpec("source_code_pro", "Source Code Pro", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
-            BuiltInFontSpec("roboto_mono", "Roboto Mono", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
-            BuiltInFontSpec("google_sans_code", "Google Sans Code", FontCatalogCategory.MONOSPACE, FontFamily.Monospace, "monospace"),
+            BuiltInFontSpec(
+                "ibm_plex_mono",
+                "IBM Plex Mono",
+                FontCatalogCategory.MONOSPACE,
+                FontFamily.Monospace,
+                "monospace",
+            ),
+            BuiltInFontSpec(
+                "source_code_pro",
+                "Source Code Pro",
+                FontCatalogCategory.MONOSPACE,
+                FontFamily.Monospace,
+                "monospace",
+            ),
+            BuiltInFontSpec(
+                "roboto_mono",
+                "Roboto Mono",
+                FontCatalogCategory.MONOSPACE,
+                FontFamily.Monospace,
+                "monospace",
+            ),
+            BuiltInFontSpec(
+                "google_sans_code",
+                "Google Sans Code",
+                FontCatalogCategory.MONOSPACE,
+                FontFamily.Monospace,
+                "monospace",
+            ),
             // Serif (5)
             BuiltInFontSpec("lora", "Lora", FontCatalogCategory.SERIF, FontFamily.Serif, "serif"),
             BuiltInFontSpec("merriweather", "Merriweather", FontCatalogCategory.SERIF, FontFamily.Serif, "serif"),
             BuiltInFontSpec("source_serif_4", "Source Serif 4", FontCatalogCategory.SERIF, FontFamily.Serif, "serif"),
             BuiltInFontSpec("roboto_serif", "Roboto Serif", FontCatalogCategory.SERIF, FontFamily.Serif, "serif"),
-            BuiltInFontSpec("libre_baskerville", "Libre Baskerville", FontCatalogCategory.SERIF, FontFamily.Serif, "serif"),
+            BuiltInFontSpec(
+                "libre_baskerville",
+                "Libre Baskerville",
+                FontCatalogCategory.SERIF,
+                FontFamily.Serif,
+                "serif",
+            ),
             // Rounded (4)
             BuiltInFontSpec("nunito", "Nunito", FontCatalogCategory.ROUNDED, FontFamily.SansSerif, "sans-serif"),
             BuiltInFontSpec("rubik", "Rubik", FontCatalogCategory.ROUNDED, FontFamily.SansSerif, "sans-serif"),
@@ -112,7 +183,13 @@ object CustomFontCatalog {
             // Display (3)
             BuiltInFontSpec("sora", "Sora", FontCatalogCategory.DISPLAY, FontFamily.SansSerif, "sans-serif-medium"),
             BuiltInFontSpec("outfit", "Outfit", FontCatalogCategory.DISPLAY, FontFamily.SansSerif, "sans-serif-medium"),
-            BuiltInFontSpec("playfair_display", "Playfair Display", FontCatalogCategory.DISPLAY, FontFamily.Serif, "serif"),
+            BuiltInFontSpec(
+                "playfair_display",
+                "Playfair Display",
+                FontCatalogCategory.DISPLAY,
+                FontFamily.Serif,
+                "serif",
+            ),
         )
 
     private val byId = all.associateBy { it.id }
@@ -174,12 +251,19 @@ data class CustomFontsState(
 
     fun fontDisplayName(fontId: String): String =
         when (fontId) {
-            CustomFontCatalog.SYSTEM_DEFAULT_ID -> "System Default"
-            CustomFontCatalog.SYSTEM_MONO_ID -> "System Monospace"
-            else ->
+            CustomFontCatalog.SYSTEM_DEFAULT_ID -> {
+                "System Default"
+            }
+
+            CustomFontCatalog.SYSTEM_MONO_ID -> {
+                "System Monospace"
+            }
+
+            else -> {
                 CustomFontCatalog.findById(fontId)?.displayName
                     ?: importedFonts.firstOrNull { it.id == fontId }?.displayName
                     ?: "System Default"
+            }
         }
 }
 

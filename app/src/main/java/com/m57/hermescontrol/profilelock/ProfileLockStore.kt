@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.profilelock
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import java.io.File
@@ -87,6 +88,9 @@ internal class ProfileLockStore(
         return committed
     }
 
+    // commit() must report a failed durable write so the caller can roll back the in-memory map;
+    // the KTX edit {} helper discards that result.
+    @SuppressLint("UseKtx")
     private fun commit(policy: ProfileLockPolicy): Boolean {
         val editor = prefs.edit().clear().putBoolean(KEY_ENABLED, policy.enabled)
         val target = policy.target

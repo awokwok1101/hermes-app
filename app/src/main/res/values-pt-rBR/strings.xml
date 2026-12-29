@@ -48,7 +48,6 @@
     <string name="empty_action_connect_telegram">Conectar um canal do Telegram</string>
     <string name="empty_action_configure_model">Configurar modelo</string>
     <string name="empty_action_start_chat">Iniciar uma nova conversa</string>
-    <string name="empty_action_explore">Explorar habilidades ou tarefas Cron</string>
     <string name="empty_action_clear_search">Limpar pesquisa</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_close">Fechar</string>
@@ -65,7 +64,6 @@
     <string name="billing_plan">Plano</string>
     <string name="billing_topup">Recarga</string>
     <string name="press_back_again_to_exit">Pressione novamente para sair</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">Controle de Agente AI</string>
     <string name="nav_drawer_support">Apoie o projeto</string>
     <string name="whats_new_title">O que há de novo em %1$s</string>
@@ -76,6 +74,7 @@
     <string name="whats_new_full_release_notes">Notas de versão completas</string>
     <plurals name="whats_new_internal_changes">
         <item quantity="one">%d mudança interna</item>
+        <item quantity="many">%d alterações internas</item>
         <item quantity="other">%d alterações internas</item>
     </plurals>
     <string name="nav_drawer_section_converse">Converse</string>
@@ -214,10 +213,12 @@
     <string name="projects_picker_path_unavailable">Caminho indisponível</string>
     <plurals name="projects_folder_count">
         <item quantity="one">Pasta  %d</item>
+        <item quantity="many">Pastas  %d</item>
         <item quantity="other">Pastas  %d</item>
     </plurals>
     <plurals name="projects_session_count">
         <item quantity="one">Sessão  %d</item>
+        <item quantity="many">Sessões  %d</item>
         <item quantity="other">Sessões  %d</item>
     </plurals>
     <string name="screen_providers">Provedores</string>
@@ -255,10 +256,6 @@
     <string name="action_reply">Resposta</string>
     <string name="chat_action_search">Pesquisa</string>
     <string name="chat_action_export">Exportar bate-papo</string>
-    <string name="chat_action_archive">Arquivar bate-papo</string>
-    <string name="chat_archived">Bate-papo arquivado</string>
-    <string name="chat_archive_failed">Não foi possível arquivar o bate-papo: %1$s</string>
-    <string name="chat_export_title">Exportar transcrição do bate-papo</string>
     <string name="chat_export_failed">Não foi possível exportar o bate-papo: %1$s</string>
     <string name="chat_export_share_chooser">Compartilhar transcrição do bate-papo</string>
     <string name="chat_action_close_search">Fechar pesquisa</string>
@@ -308,6 +305,7 @@
     <string name="chat_send_accepted">Aceito pelo servidor</string>
     <plurals name="chat_pending_count">
         <item quantity="one">%d mensagem pendente</item>
+        <item quantity="many">%d mensagens pendentes</item>
         <item quantity="other">%d mensagens pendentes</item>
     </plurals>
     <string name="chat_pending_discard">Dispensar</string>
@@ -344,11 +342,9 @@
     <string name="chat_attach_remove_desc">Remover anexo</string>
     <string name="chat_camera_error">Falha ao capturar foto</string>
     <string name="settings_sec_connection">Conexão</string>
-    <string name="account_connectors_title">Conectores de conta</string>
     <string name="account_connectors_unavailable_title">Conectores  indisponíveis</string>
     <string name="account_connectors_unavailable_description">Os conectores  não estão ativados para esta conta. O Portal Nous deve habilitar ferramentas gerenciadas para sua conta e o gateway deve permitir conectores. Verifique seu acesso ao Portal ou status de implementação; isso não é um erro de conexão.</string>
     <string name="account_connectors_check_again">Verifique novamente</string>
-    <string name="account_connectors_summary">Gerencie autorizações de conta e acesso a ferramentas sem uma sessão de chat.</string>
     <string name="account_connectors_accounts">Contas autorizadas</string>
     <string name="account_connectors_connect">Conectar</string>
     <string name="account_connectors_tools">Ferramentas</string>
@@ -372,7 +368,6 @@
     <string name="settings_notify_cron_completions_desc">Alerta para a última execução observada de cada tarefa. As execuções entre as verificações podem ser perdidas. Mantém o Hermes conectado em segundo plano.</string>
     <string name="settings_notify_cron_across_connections_title">Incluir outros gateways</string>
     <string name="settings_notify_cron_across_connections_desc">Verifique o agente padrão em outros gateways conectados enquanto Hermes Mobile está em segundo plano.</string>
-    <string name="settings_sec_behavior">Comportamento</string>
     <string name="settings_item_auto_reconnect">Reconexão automática</string>
     <string name="settings_desc_auto_reconnect">Reconectar automaticamente quando houver desconexão</string>
     <string name="settings_notification_android_blocked">O Android está bloqueando as notificações Hermes Mobile.</string>
@@ -445,17 +440,11 @@
     <string name="settings_support_message">Se Hermes Mobile economizar seu tempo, você poderá apoiar seu desenvolvimento.</string>
     <string name="settings_support_action">Apoie-me no Ko-fi</string>
     <string name="settings_summary_profiles">%1$d salvo</string>
-    <string name="settings_summary_typing_on">Efeito de digitação em</string>
-    <string name="settings_summary_typing_off">Efeito de digitação desativado</string>
-    <string name="settings_summary_on">ativado</string>
-    <string name="settings_summary_off">desligado</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Luz</string>
     <string name="settings_summary_theme_dark">Escuro</string>
     <string name="action_save">Salvar</string>
-    <string name="settings_action_add_profile">Adicionar perfil</string>
     <string name="settings_action_edit_profile">Editar perfil</string>
-    <string name="settings_title_add_profile">Adicionar perfil de conexão</string>
     <string name="settings_title_edit_profile">Editar perfil de conexão</string>
     <string name="settings_field_profile_name">Nome do perfil</string>
     <string name="settings_delete_confirm_title">Excluir perfil?</string>
@@ -718,6 +707,7 @@
     <string name="skills_hub_scan_no_findings">Nenhum padrão de risco detectado</string>
     <plurals name="skills_hub_scan_findings_count">
         <item quantity="one">%1$d descoberta</item>
+        <item quantity="many">Resultados  %1$d</item>
         <item quantity="other">Resultados  %1$d</item>
     </plurals>
     <string name="skills_content_placeholder">Insira o conteúdo da habilidade\u2026</string>
@@ -907,6 +897,7 @@
     <string name="content_desc_pinned_section_toggle">Alternar visibilidade da seção fixada</string>
     <plurals name="model_provider_count">
         <item quantity="one">Modelo  %1$d</item>
+        <item quantity="many">Modelos  %1$d</item>
         <item quantity="other">Modelos  %1$d</item>
     </plurals>
     <string name="model_provider_limited">Taxa limitada</string>
@@ -918,6 +909,7 @@
     <string name="history_untitled">Sem título</string>
     <plurals name="sessions_card_message_count">
         <item quantity="one">Mensagem  %1$d</item>
+        <item quantity="many">Mensagens  %1$d</item>
         <item quantity="other">Mensagens  %1$d</item>
     </plurals>
     <string name="sessions_project_home">Página inicial</string>
@@ -928,14 +920,17 @@
     <string name="session_age_now_desc">Ativo agora há pouco</string>
     <plurals name="session_age_minutes_desc">
         <item quantity="one">Ativo %1$d minuto atrás</item>
+        <item quantity="many">%1$d ativo minutos atrás</item>
         <item quantity="other">%1$d ativo minutos atrás</item>
     </plurals>
     <plurals name="session_age_hours_desc">
         <item quantity="one">%1$d ativo há uma hora</item>
+        <item quantity="many">%1$d ativo horas atrás</item>
         <item quantity="other">%1$d ativo horas atrás</item>
     </plurals>
     <plurals name="session_age_days_desc">
         <item quantity="one">%1$d ativo há um dia</item>
+        <item quantity="many">%1$d ativo dias atrás</item>
         <item quantity="other">%1$d ativo dias atrás</item>
     </plurals>
     <string name="session_age_date_desc">%1$s ativo</string>
@@ -988,8 +983,6 @@
     <string name="sessions_action_unarchive">Desarquivar</string>
     <string name="sessions_archived_empty_title">Nenhuma sessão arquivada</string>
     <string name="sessions_archived_empty_desc">As sessões arquivadas aparecerão aqui.</string>
-    <string name="sessions_show_archived">Mostrar sessões arquivadas</string>
-    <string name="sessions_hide_archived">Voltar às sessões ativas</string>
     <string name="sessions_show_hidden">Mostrar sessões ocultas</string>
     <string name="sessions_hide_hidden">Ocultar sessões ocultas</string>
     <string name="sessions_hidden_badge">Oculto</string>
@@ -1099,6 +1092,7 @@
     <string name="profiles_shared_gateway_badge">Compartilhado</string>
     <plurals name="profiles_shared_gateway_count">
         <item quantity="one">Perfil  %1$d veiculado em conjunto</item>
+        <item quantity="many">Perfis  %1$d servidos juntos</item>
         <item quantity="other">Perfis  %1$d servidos juntos</item>
     </plurals>
     <string name="profiles_all_hidden_desc">Todos os perfis estão atualmente ocultos. Toque abaixo para mostrar perfis ocultos.</string>
@@ -1564,7 +1558,6 @@
     <string name="analytics_empty_desc">As estatísticas de uso aparecerão aqui assim que o agente estiver ativo.</string>
     <string name="analytics_days">%1$d dias</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Est. custo</string>
     <string name="analytics_sessions">Sessões</string>
     <string name="analytics_api_calls">Chamadas de API</string>
     <string name="analytics_input_tokens">Entrada</string>
@@ -1623,8 +1616,6 @@
     <string name="analytics_models_unavailable">A análise detalhada do modelo não pôde ser carregada.</string>
     <string name="analytics_models_stale">A análise do modelo  não pôde ser atualizada. Mostrando o último resultado bem-sucedido para este intervalo.</string>
     <string name="analytics_daily_cost">Custo diário estimado</string>
-    <string name="analytics_loading_usage">Carregando análise de uso…</string>
-    <string name="analytics_no_cost_data">Nenhum custo registrado neste período.</string>
     <string name="analytics_skill_uses">%1$d usa \u2022 %2$d%% do total</string>
     <string name="analytics_tool_uses">%1$d chama \u2022 %2$d%% do total</string>
     <string name="processes_kill_confirm">Matar</string>
@@ -1634,7 +1625,6 @@
     <string name="image_viewer_save">Salvar no dispositivo</string>
     <string name="image_viewer_share">Compartilhar</string>
     <string name="artifact_preview">Visualização</string>
-    <string name="artifact_preview_diagram">Diagrama de visualização</string>
     <string name="artifact_preview_html_title">Visualização HTML</string>
     <string name="artifact_preview_svg_title">Visualização SVG</string>
     <string name="artifact_preview_mermaid_title">Visualização do diagrama</string>
@@ -1659,11 +1649,9 @@
     <string name="memory_provider_secret_label">Chave API  (deixe em branco para manter)</string>
     <string name="memory_provider_bool_on">ativado</string>
     <string name="memory_provider_bool_off">desligado</string>
-    <string name="analytics_most_used_components">Componentes mais usados</string>
     <string name="analytics_no_model_data">Nenhum dado de modelo disponível</string>
     <string name="analytics_no_skill_data">Nenhum dado de habilidade disponível</string>
     <string name="analytics_no_tool_data">Nenhum dado de ferramenta disponível</string>
-    <string name="analytics_overview_desc">Visão geral de seus modelos, habilidades e ferramentas mais ativos.</string>
     <string name="channels_creds_path_format">As credenciais  são gravadas em %1$s</string>
     <string name="channels_expiry_format">Expira em: %1$s</string>
     <string name="channels_search_placeholder">Pesquisar canais…</string>
@@ -1810,14 +1798,17 @@
     <string name="task_progress_count">Tarefas %1$d/%2$d</string>
     <plurals name="task_progress_agents">
         <item quantity="one">Agente  %1$d</item>
+        <item quantity="many">Agentes  %1$d</item>
         <item quantity="other">Agentes  %1$d</item>
     </plurals>
     <plurals name="task_progress_agent_running">
         <item quantity="one">Agente %1$d em execução</item>
+        <item quantity="many">Agentes  %1$d em execução</item>
         <item quantity="other">Agentes  %1$d em execução</item>
     </plurals>
     <plurals name="task_progress_processes">
         <item quantity="one">Processo  %1$d</item>
+        <item quantity="many">Processos  %1$d</item>
         <item quantity="other">Processos  %1$d</item>
     </plurals>
     <string name="task_progress_open_details">Detalhes da tarefa aberta</string>
@@ -2030,7 +2021,6 @@
     <string name="mcp_servers_catalog_installed">instalado</string>
     <string name="settings_desc_theme_preset_dynamic">Usado para cores de status enquanto o Material You fornece as cores do aplicativo.</string>
     <string name="screen_connections">Conexões</string>
-    <string name="mtls_title">Configuração do certificado de cliente HTTPS mTLS</string>
     <string name="mtls_add">Adicionar configuração</string>
     <string name="mtls_edit">Editar configuração</string>
     <string name="mtls_delete">Excluir configuração</string>
@@ -2044,7 +2034,6 @@
     <string name="mtls_select">Selecione Certificado</string>
     <string name="mtls_replace">Certificado de alteração</string>
     <string name="mtls_choosing">Selecionando certificado…</string>
-    <string name="mtls_delete_help">Excluir %1$s? Isto não pode ser desfeito.</string>
     <string name="mtls_duplicate">Já existe uma configuração para este endereço e porta do servidor. Edite essa configuração.</string>
     <string name="mtls_invalid_host">Insira um nome de host ou endereço IP válido.</string>
     <string name="mtls_invalid_port">Insira um número de porta entre 1 e 65535.</string>
@@ -2056,6 +2045,7 @@
     <string name="mtls_continue_editing">Continuar Edição</string>
     <plurals name="mtls_saved_configurations">
         <item quantity="one">Configuração salva  (%1$d)</item>
+        <item quantity="many">Configurações salvas  (%1$d)</item>
         <item quantity="other">Configurações salvas  (%1$d)</item>
     </plurals>
     <string name="mtls_prompt_title">O servidor  requer um certificado de cliente mTLS para autenticação</string>
@@ -2103,6 +2093,7 @@
     <string name="profile_lock_cooling_down">Muitos PINs errados. Aguarde %1$d segundos e tente novamente.</string>
     <plurals name="profile_lock_wrong_pin">
         <item quantity="one">PIN errado. %1$d tente para a esquerda.</item>
+        <item quantity="many">PIN errado. %1$d tenta para a esquerda.</item>
         <item quantity="other">PIN errado. %1$d tenta para a esquerda.</item>
     </plurals>
     <string name="profile_lock_locked_to">bloqueado para %1$s</string>
@@ -2114,18 +2105,22 @@
     <string name="profile_lock_landing_body">As conexões de login e do servidor estão bloqueadas. O proprietário pode desativar o bloqueio para fazer login novamente.</string>
     <plurals name="chat_tool_group_calls">
         <item quantity="one">Chamada de ferramenta  %1$d</item>
+        <item quantity="many">Chamadas de ferramenta  %1$d</item>
         <item quantity="other">Chamadas de ferramenta  %1$d</item>
     </plurals>
     <plurals name="chat_tool_group_running">
         <item quantity="one">%1$d em execução</item>
+        <item quantity="many">%1$d em execução</item>
         <item quantity="other">%1$d em execução</item>
     </plurals>
     <plurals name="chat_tool_group_failed">
         <item quantity="one">%1$d falhou</item>
+        <item quantity="many">%1$d falhou</item>
         <item quantity="other">%1$d falhou</item>
     </plurals>
     <plurals name="chat_tool_group_completed">
         <item quantity="one">%1$d concluído</item>
+        <item quantity="many">%1$d concluído</item>
         <item quantity="other">%1$d concluído</item>
     </plurals>
     <string name="chat_tool_group_expand">Expandir</string>
@@ -2178,10 +2173,12 @@
     <string name="ssh_tunnel_loopback_warning">O túnel liga-se a uma porta local em 127.0.0.1; outros aplicativos neste dispositivo podem se conectar à porta local aberta.</string>
     <plurals name="sessions_live_work_subagents_desc">
         <item quantity="one">Subagente %1$d em execução</item>
+        <item quantity="many">Subagentes %1$d em execução</item>
         <item quantity="other">Subagentes %1$d em execução</item>
     </plurals>
     <plurals name="sessions_live_work_background_desc">
         <item quantity="one">%1$d processo em segundo plano em execução</item>
+        <item quantity="many">%1$d processos em segundo plano em execução</item>
         <item quantity="other">%1$d processos em segundo plano em execução</item>
     </plurals>
     <string name="hosted_rooms_title">Salas hospedadas</string>
@@ -2199,7 +2196,6 @@
     <string name="hosted_deny">Negar</string>
     <string name="hosted_send_uncertain">Envio não confirmado. Reconecte e atualize antes de tentar novamente.</string>
     <string name="hosted_resend_same">Tentar novamente a mesma mensagem</string>
-    <string name="hosted_message">Mensagem</string>
     <string name="hosted_send">Enviar</string>
     <string name="hosted_stop">Sala de parada</string>
     <string name="hosted_leave_title">Sair das salas hospedadas?</string>
@@ -2224,14 +2220,17 @@
     <string name="hosted_target_blocked">Bloqueado por uma tarefa não resolvida</string>
     <plurals name="hosted_target_approvals">
         <item quantity="one">Aprovação  %1$d aguardando</item>
+        <item quantity="many">Aprovações  %1$d aguardando</item>
         <item quantity="other">Aprovações  %1$d aguardando</item>
     </plurals>
     <plurals name="hosted_target_retries">
         <item quantity="one">A tarefa  %1$d precisa de atenção</item>
+        <item quantity="many">As tarefas  %1$d precisam de atenção</item>
         <item quantity="other">As tarefas  %1$d precisam de atenção</item>
     </plurals>
     <plurals name="hosted_target_cancellable">
         <item quantity="one">A tarefa  %1$d pode ser cancelada</item>
+        <item quantity="many">Tarefas  %1$d podem ser canceladas</item>
         <item quantity="other">Tarefas  %1$d podem ser canceladas</item>
     </plurals>
     <string name="hosted_stop_title">Parar o trabalho na fila e em execução?</string>

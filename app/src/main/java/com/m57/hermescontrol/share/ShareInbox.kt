@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -90,7 +91,7 @@ private fun readIncomingShare(
             uris = uris.toList(),
             ownAuthority = "${context.packageName}.fileprovider",
             directory = File(context.cacheDir, SHARE_INBOX_DIRECTORY),
-            source = { uri -> resolverSource(resolver, Uri.parse(uri), intent.type) },
+            source = { uri -> resolverSource(resolver, uri.toUri(), intent.type) },
             publish = { file ->
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file).toString()
             },

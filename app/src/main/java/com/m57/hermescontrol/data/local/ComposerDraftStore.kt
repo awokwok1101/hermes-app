@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.local
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -78,6 +79,8 @@ internal class ComposerDraftStore(
     private fun List<ComposerDraftRecord>.unexpired(): List<ComposerDraftRecord> =
         filter { now() - it.updatedAt < RETENTION_MS }
 
+    // Draft persistence reports a failed commit(); the KTX edit {} helper discards it.
+    @SuppressLint("UseKtx")
     private fun persist(records: List<ComposerDraftRecord>) {
         check(prefs.edit().putString(ROWS_KEY, json.encodeToString(records)).commit()) {
             "Could not save composer drafts"

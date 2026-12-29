@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import com.m57.hermescontrol.R
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -128,7 +129,7 @@ internal object AnalyticsWidgetViews {
         val radius = 6f
         val width = ceil(ACTIVITY_WEEKS * cellSize + (ACTIVITY_WEEKS - 1) * gap).toInt()
         val height = ceil(DAYS_PER_WEEK * cellSize + (DAYS_PER_WEEK - 1) * gap).toInt()
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -205,7 +206,7 @@ internal object AnalyticsWidgetViews {
         val radius = 4f
         val width = ceil(colors.size * cellSize + (colors.size - 1) * gap).toInt()
         val height = ceil(cellSize).toInt()
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         val rect = RectF()

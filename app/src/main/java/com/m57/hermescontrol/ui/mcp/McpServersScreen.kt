@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.ModalBottomSheet
@@ -211,7 +212,7 @@ fun McpServersBody(
                                             context.startActivity(
                                                 android.content.Intent(
                                                     android.content.Intent.ACTION_VIEW,
-                                                    android.net.Uri.parse(url),
+                                                    url.toUri(),
                                                 ),
                                             )
                                         } catch (_: Exception) {

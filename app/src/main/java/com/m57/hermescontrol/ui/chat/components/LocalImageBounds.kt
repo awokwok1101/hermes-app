@@ -2,8 +2,8 @@ package com.m57.hermescontrol.ui.chat.components
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
-import android.net.Uri
 
 /** Orientation-aware width/height of a local image, from its header only (no bitmap decode). Null if unknown. */
 internal fun readLocalImageRatio(
@@ -12,7 +12,7 @@ internal fun readLocalImageRatio(
 ): Float? {
     if (!uri.startsWith("file:", true) && !uri.startsWith("content:", true)) return null
     return runCatching {
-        val parsed = Uri.parse(uri)
+        val parsed = uri.toUri()
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(parsed)?.use { BitmapFactory.decodeStream(it, null, options) }
         if (options.outWidth <= 0 || options.outHeight <= 0) return@runCatching null

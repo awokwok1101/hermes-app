@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.wrapped
 
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -65,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Dialog
 import com.m57.hermescontrol.applock.ModalBottomSheet
@@ -154,7 +154,7 @@ fun Wrapped2026SheetHost() {
             onTipClick = {
                 Wrapped2026Notice.dismiss(markSeen = true)
                 runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KO_FI_URL)))
+                    context.startActivity(Intent(Intent.ACTION_VIEW, KO_FI_URL.toUri()))
                 }
             },
         )

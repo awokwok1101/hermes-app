@@ -55,7 +55,6 @@
     <string name="empty_action_connect_telegram">Telegram-Kanal verbinden</string>
     <string name="empty_action_configure_model">Modell konfigurieren</string>
     <string name="empty_action_start_chat">Neuen Chat starten</string>
-    <string name="empty_action_explore">Skills oder Cron-Jobs entdecken</string>
     <string name="empty_action_clear_search">Suche zurücksetzen</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="content_desc_clear_search">Suche zurücksetzen</string>
@@ -75,7 +74,6 @@
 
     <!-- Navigation & Drawer -->
     <string name="press_back_again_to_exit">Zum Beenden erneut zurück drücken</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">For Hermes Agent</string>
     <string name="nav_drawer_support">Projekt unterstützen</string>
     <string name="whats_new_title">Neu in %1$s</string>
@@ -304,11 +302,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Verbindung</string>
-    <string name="account_connectors_title">Konto-Konnektoren</string>
     <string name="account_connectors_unavailable_title">Konnektoren nicht verfügbar</string>
     <string name="account_connectors_unavailable_description">Konnektoren sind für dieses Konto nicht aktiviert. Nous Portal muss verwaltete Tools für dein Konto aktivieren, und das Gateway muss Konnektoren erlauben. Prüfe deinen Portal-Zugang oder den Rollout-Status; das ist kein Verbindungsfehler.</string>
     <string name="account_connectors_check_again">Erneut prüfen</string>
-    <string name="account_connectors_summary">Verwalte Kontoautorisierungen und Tool-Zugriff ohne Chat-Sitzung.</string>
     <string name="account_connectors_accounts">Autorisierte Konten</string>
     <string name="account_connectors_connect">Verbinden</string>
     <string name="account_connectors_tools">Tools</string>
@@ -328,7 +324,6 @@
     <string name="settings_notify_session_push_only_title">Nur UnifiedPush</string>
     <string name="settings_notify_session_push_only_desc">Sitzungsantworten über UnifiedPush zustellen, ohne eine WebSocket-Verbindung im Hintergrund offen zu halten. „Im Hintergrund verbunden bleiben“ und andere Funktionen halten sie weiterhin offen.</string>
     <string name="settings_notify_session_push_only_unregistered_desc">Kein registrierter UnifiedPush-Endpunkt für dieses Profil. Die Hintergrundverbindung bleibt offen, bis Push registriert ist.</string>
-    <string name="settings_sec_behavior">Verhalten</string>
     <string name="settings_item_auto_reconnect">Automatisch neu verbinden</string>
     <string name="settings_desc_auto_reconnect">Bei Verbindungsabbruch automatisch neu verbinden</string>
     <string name="settings_item_restore_session">Letzte Sitzung wiederherstellen</string>
@@ -393,17 +388,11 @@
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d gespeichert</string>
-    <string name="settings_summary_typing_on">Tippeffekt an</string>
-    <string name="settings_summary_typing_off">Tippeffekt aus</string>
-    <string name="settings_summary_on">An</string>
-    <string name="settings_summary_off">Aus</string>
     <string name="settings_summary_theme_system">System</string>
     <string name="settings_summary_theme_light">Hell</string>
     <string name="settings_summary_theme_dark">Dunkel</string>
     <string name="action_save">Speichern</string>
-    <string name="settings_action_add_profile">Profil hinzufügen</string>
     <string name="settings_action_edit_profile">Profil bearbeiten</string>
-    <string name="settings_title_add_profile">Verbindungsprofil hinzufügen</string>
     <string name="settings_title_edit_profile">Verbindungsprofil bearbeiten</string>
     <string name="settings_field_profile_name">Profilname</string>
     <string name="settings_delete_confirm_title">Profil löschen?</string>
@@ -966,8 +955,6 @@
     <string name="sessions_action_unarchive">Aus Archiv holen</string>
     <string name="sessions_archived_empty_title">Keine archivierten Sessions</string>
     <string name="sessions_archived_empty_desc">Von dir archivierte Sessions erscheinen hier.</string>
-    <string name="sessions_show_archived">Archivierte Sessions anzeigen</string>
-    <string name="sessions_hide_archived">Zurück zu aktiven Sessions</string>
     <string name="sessions_show_hidden">Ausgeblendete Sessions anzeigen</string>
     <string name="sessions_hide_hidden">Ausgeblendete Sessions verbergen</string>
     <string name="sessions_hidden_badge">Ausgeblendet</string>
@@ -1537,7 +1524,6 @@
     <string name="analytics_empty_title">Noch keine Analysen</string>
     <string name="analytics_empty_desc">Nutzungsstatistiken erscheinen hier, sobald der Agent aktiv war.</string>
     <string name="analytics_days">%1$d Tage</string>
-    <string name="analytics_estimated_cost">Gesch. Kosten</string>
     <string name="analytics_sessions">Sitzungen</string>
     <string name="analytics_api_calls">API-Aufrufe</string>
     <string name="analytics_input_tokens">Eingabe</string>
@@ -1548,8 +1534,6 @@
     <string name="reasoning_show_full">Alles anzeigen</string>
     <string name="reasoning_show_less">Weniger anzeigen</string>
     <string name="analytics_daily_cost">Geschätzte Tageskosten</string>
-    <string name="analytics_loading_usage">Nutzungsanalysen werden geladen…</string>
-    <string name="analytics_no_cost_data">In diesem Zeitraum wurden keine Kosten erfasst.</string>
     <string name="analytics_skill_uses">%1$d Nutzungen • %2$d%% der Gesamtzahl</string>
     <string name="analytics_tool_uses">%1$d Aufrufe • %2$d%% der Gesamtzahl</string>
     <string name="processes_kill_confirm">Beenden</string>
@@ -1576,11 +1560,9 @@
     <string name="memory_provider_bool_on">An</string>
     <string name="memory_provider_bool_off">Aus</string>
     <!-- hardcoded-UI string migration (de) -->
-    <string name="analytics_most_used_components">Meistgenutzte Komponenten</string>
     <string name="analytics_no_model_data">Keine Modelldaten verfügbar</string>
     <string name="analytics_no_skill_data">Keine Skill-Daten verfügbar</string>
     <string name="analytics_no_tool_data">Keine Tool-Daten verfügbar</string>
-    <string name="analytics_overview_desc">Übersicht deiner aktivsten Modelle, Skills und Tools.</string>
     <string name="channels_creds_path_format">Zugangsdaten werden nach %1$s geschrieben</string>
     <string name="channels_expiry_format">Läuft ab: %1$s</string>
     <string name="channels_search_placeholder">Kanäle suchen…</string>
@@ -1897,7 +1879,6 @@
     <string name="mcp_servers_catalog_installed">Installiert</string>
     <string name="settings_desc_theme_preset_dynamic">Wird für Statusfarben verwendet, während Material You die App-Farben liefert.</string>
     <string name="screen_connections">Verbindungen</string>
-    <string name="mtls_title">Konfiguration des mTLS-Clientzertifikats für HTTPS</string>
     <string name="mtls_add">Konfiguration hinzufügen</string>
     <string name="mtls_edit">Konfiguration bearbeiten</string>
     <string name="mtls_delete">Konfiguration löschen</string>
@@ -1911,7 +1892,6 @@
     <string name="mtls_select">Zertifikat auswählen</string>
     <string name="mtls_replace">Zertifikat ändern</string>
     <string name="mtls_choosing">Zertifikat wird ausgewählt…</string>
-    <string name="mtls_delete_help">%1$s löschen? Das kann nicht rückgängig gemacht werden.</string>
     <string name="mtls_duplicate">Für diese Serveradresse und diesen Port existiert bereits eine Konfiguration. Bearbeite stattdessen diese Konfiguration.</string>
     <string name="mtls_invalid_host">Gib einen gültigen Hostnamen oder eine gültige IP-Adresse ein.</string>
     <string name="mtls_invalid_port">Gib eine Portnummer zwischen 1 und 65535 ein.</string>
@@ -1947,7 +1927,6 @@
     <string name="chat_draft_storage_error">Auf gespeicherte Entwürfe konnte nicht zugegriffen werden. Behalte eine Kopie deiner unvollständigen Nachricht.</string>
     <string name="chat_export_failed">Chat konnte nicht exportiert werden: %1$s</string>
     <string name="chat_export_share_chooser">Chat-Verlauf teilen</string>
-    <string name="chat_export_title">Chat-Verlauf exportieren</string>
     <string name="chat_pending_offline_hint">Zum Senden erneut verbinden</string>
     <string name="chat_pending_sheet_hint">Wartet auf diesem Gerät. Jetzt senden oder verwerfen.</string>
     <string name="chat_undo_confirm_action">Zurückspulen</string>
@@ -2119,9 +2098,6 @@
     <string name="notif_cron_completed">Cron-Job abgeschlossen</string>
     <string name="notif_cron_failed">Cron-Job fehlgeschlagen</string>
     <string name="notif_cron_delivery_failed">Cron-Job abgeschlossen, aber Zustellung fehlgeschlagen</string>
-    <string name="chat_action_archive">Chat archivieren</string>
-    <string name="chat_archived">Chat archiviert</string>
-    <string name="chat_archive_failed">Chat konnte nicht archiviert werden: %1$s</string>
     <string name="settings_notify_cron_completions_title">Bei Abschluss eines Cron-Jobs benachrichtigen</string>
     <string name="settings_notify_cron_completions_desc">Benachrichtigt über die zuletzt beobachtete Ausführung jedes Jobs. Läufe zwischen Prüfungen können verpasst werden. Hält Hermes im Hintergrund verbunden.</string>
     <string name="settings_notify_cron_across_connections_title">Andere Gateways einbeziehen</string>
@@ -2246,7 +2222,6 @@
     <string name="analytics_models_unavailable">Detaillierte Modellanalysen konnten nicht geladen werden.</string>
     <string name="analytics_models_stale">Modellanalysen konnten nicht aktualisiert werden. Es wird das letzte erfolgreiche Ergebnis für diesen Zeitraum angezeigt.</string>
     <string name="artifact_preview">Vorschau</string>
-    <string name="artifact_preview_diagram">Diagrammvorschau</string>
     <string name="artifact_preview_html_title">HTML-Vorschau</string>
     <string name="artifact_preview_svg_title">SVG-Vorschau</string>
     <string name="artifact_preview_mermaid_title">Diagrammvorschau</string>
@@ -2362,7 +2337,6 @@
     <string name="hosted_deny">Ablehnen</string>
     <string name="hosted_send_uncertain">Senden nicht bestätigt. Verbinde dich neu und aktualisiere, bevor du es erneut versuchst.</string>
     <string name="hosted_resend_same">Dieselbe Nachricht erneut senden</string>
-    <string name="hosted_message">Nachricht</string>
     <string name="hosted_send">Senden</string>
     <string name="hosted_stop">Raum stoppen</string>
     <string name="hosted_leave_title">Gehostete Räume verlassen?</string>

@@ -38,8 +38,8 @@ private val windowUsedPattern =
 fun ProviderUsageChip(
     accountUsage: AccountUsageResponse?,
     sessionUsage: UsageSnapshotResponse?,
-    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val text = providerUsageChipText(accountUsage, sessionUsage) ?: return
     val chipModifier =

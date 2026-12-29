@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -151,7 +152,7 @@ object ReferenceImageEncoder {
                 val (targetW, targetH) = computeScaledSize(oriented.width, oriented.height, MAX_LONG_EDGE_PX)
                 val scaled =
                     if (oriented.width != targetW || oriented.height != targetH) {
-                        Bitmap.createScaledBitmap(oriented, targetW, targetH, true)
+                        oriented.scale(targetW, targetH)
                     } else {
                         oriented
                     }

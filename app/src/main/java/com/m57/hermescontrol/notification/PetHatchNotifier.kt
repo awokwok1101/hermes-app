@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
@@ -170,18 +169,16 @@ class AndroidPetHatchNotifier(
     }
 
     private fun ensureServiceChannel(manager: NotificationManager) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (manager.getNotificationChannel(ChatNotificationService.SERVICE_CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(
-                        ChatNotificationService.SERVICE_CHANNEL_ID,
-                        appContext.getString(R.string.notif_channel_service_name),
-                        NotificationManager.IMPORTANCE_LOW,
-                    ).apply {
-                        setShowBadge(false)
-                    },
-                )
-            }
+        if (manager.getNotificationChannel(ChatNotificationService.SERVICE_CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    ChatNotificationService.SERVICE_CHANNEL_ID,
+                    appContext.getString(R.string.notif_channel_service_name),
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply {
+                    setShowBadge(false)
+                },
+            )
         }
     }
 

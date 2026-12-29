@@ -167,8 +167,8 @@ internal fun AgentSwitcherMenu(
     activeProfileId: String,
     connectionProfileId: String?,
     onSelect: (String) -> Unit,
-    onManageProfiles: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onManageProfiles: (() -> Unit)? = null,
 ) {
     val label = stringResource(R.string.agent_switcher_label)
     val noProfilesLabel = stringResource(R.string.agent_switcher_no_profiles)

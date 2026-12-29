@@ -12,15 +12,15 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.remember
-import com.m57.hermescontrol.theme.fonts.buildHermesTypography
-import com.m57.hermescontrol.theme.fonts.LocalCustomFontsState
-import com.m57.hermescontrol.theme.fonts.CustomFontsState
-import com.m57.hermescontrol.data.local.CustomFontStore
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.m57.hermescontrol.data.local.CustomFontStore
+import com.m57.hermescontrol.theme.fonts.CustomFontsState
+import com.m57.hermescontrol.theme.fonts.LocalCustomFontsState
+import com.m57.hermescontrol.theme.fonts.buildHermesTypography
 import com.m57.hermescontrol.theme.presets.DefaultTheme
 import kotlinx.serialization.Serializable
 

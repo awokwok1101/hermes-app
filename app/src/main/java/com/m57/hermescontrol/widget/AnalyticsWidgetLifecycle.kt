@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.text.format.DateUtils
+import androidx.core.content.edit
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockStore
@@ -74,14 +75,14 @@ internal object AnalyticsWidgetSettings {
         id: Int,
         range: TokenWidgetRange,
     ) {
-        prefs(context).edit().putString(id.toString(), range.name).apply()
+        prefs(context).edit { putString(id.toString(), range.name) }
     }
 
     fun remove(
         context: Context,
         id: Int,
     ) {
-        prefs(context).edit().remove(id.toString()).apply()
+        prefs(context).edit { remove(id.toString()) }
     }
 }
 

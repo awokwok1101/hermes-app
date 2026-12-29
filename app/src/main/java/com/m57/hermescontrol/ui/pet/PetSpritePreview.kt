@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import com.m57.hermescontrol.data.pet.PetUiInfo
 import com.m57.hermescontrol.theme.HermesControlTheme
 
@@ -32,7 +33,7 @@ internal fun createPreviewPetBitmap(
     cols: Int = 6,
     rows: Int = 9,
 ): ImageBitmap {
-    val bmp = Bitmap.createBitmap(frameW * cols, frameH * rows, Bitmap.Config.ARGB_8888)
+    val bmp = createBitmap(frameW * cols, frameH * rows, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
     val rowColors =
         intArrayOf(

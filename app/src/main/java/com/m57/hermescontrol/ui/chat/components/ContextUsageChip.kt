@@ -61,11 +61,11 @@ import kotlin.math.min
 fun ContextUsageChip(
     usedTokens: Long?,
     fullTokens: Long?,
-    compressionCount: Int? = null,
+    modifier: Modifier = Modifier,
     promptCacheMiss: PromptCacheMiss? = null,
     promptCacheWarmUntil: Double? = null,
     onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
+    compressionCount: Int? = null,
 ) {
     val full = fullTokens
     if (full == null || full <= 0L) return

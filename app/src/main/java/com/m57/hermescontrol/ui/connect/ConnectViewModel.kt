@@ -14,6 +14,7 @@ import com.m57.hermescontrol.data.config.resolveBaseUrl
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.HealthStatus
 import com.m57.hermescontrol.data.model.StatusResponse
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.ApiClient
 import com.m57.hermescontrol.data.remote.NetworkError
 import com.m57.hermescontrol.data.remote.NetworkResult
@@ -171,7 +172,7 @@ class ConnectViewModel(
             requiresLocalNetworkPermission(sdkVersion, baseUrl) &&
                 ContextCompat.checkSelfPermission(
                     context,
-                    android.Manifest.permission.ACCESS_LOCAL_NETWORK,
+                    ACCESS_LOCAL_NETWORK_PERMISSION,
                 ) != PackageManager.PERMISSION_GRANTED
         if (needsPermission) {
             _uiState.update { it.copy(lanPermissionNeeded = true, errorMessage = null) }

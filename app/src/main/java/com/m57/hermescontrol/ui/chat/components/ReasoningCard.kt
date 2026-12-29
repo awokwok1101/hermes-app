@@ -96,8 +96,8 @@ internal fun countReasoningSteps(reasoningText: String): Int {
 @Composable
 fun ReasoningCard(
     reasoningText: String,
-    isStreaming: Boolean = false,
     modifier: Modifier = Modifier,
+    isStreaming: Boolean = false,
     searchQuery: String = "",
     isCurrentMatch: Boolean = false,
     searchOffset: Int = 0,

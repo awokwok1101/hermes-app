@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
+import android.annotation.SuppressLint
 import android.content.Context
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -12,6 +13,8 @@ internal object ServerCaRestrictions {
     val state get() = registry.state
     val store = AndroidCaStore()
 
+    // Persist is transactional: a failed commit() must roll back the in-memory bindings.
+    @SuppressLint("UseKtx", "ApplySharedPref")
     fun initialize(context: Context) {
         val preferences =
             context.applicationContext.getSharedPreferences(
