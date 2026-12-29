@@ -2103,30 +2103,8 @@
     <string name="profile_lock_disabled_toast">O bloqueio do perfil está desativado</string>
     <string name="profile_lock_connection_blocked">O bloqueio de perfil está ativado. Esta solicitação precisa de credenciais, portanto o proprietário deve primeiro desativar o bloqueio.</string>
     <string name="profile_lock_landing_body">As conexões de login e do servidor estão bloqueadas. O proprietário pode desativar o bloqueio para fazer login novamente.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">Chamada de ferramenta  %1$d</item>
-        <item quantity="many">Chamadas de ferramenta  %1$d</item>
-        <item quantity="other">Chamadas de ferramenta  %1$d</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d em execução</item>
-        <item quantity="many">%1$d em execução</item>
-        <item quantity="other">%1$d em execução</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d falhou</item>
-        <item quantity="many">%1$d falhou</item>
-        <item quantity="other">%1$d falhou</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d concluído</item>
-        <item quantity="many">%1$d concluído</item>
-        <item quantity="other">%1$d concluído</item>
-    </plurals>
     <string name="chat_tool_group_expand">Expandir</string>
     <string name="chat_tool_group_collapse">Colapso</string>
-    <string name="settings_item_group_consecutive_tools">Chamadas de ferramenta consecutivas do grupo</string>
-    <string name="settings_desc_group_consecutive_tools">Recolha execuções consecutivas de ferramentas em um cabeçalho expansível</string>
     <string name="db_unavailable_title">Dados locais indisponíveis</string>
     <string name="db_unavailable_message">O banco de dados de bate-papo local não pôde ser aberto. Seus dados não foram excluídos. Tente novamente ou coloque-o de lado para começar do zero.</string>
     <string name="db_unavailable_retry">Tentar novamente</string>

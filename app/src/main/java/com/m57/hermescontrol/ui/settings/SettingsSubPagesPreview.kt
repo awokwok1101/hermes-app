@@ -378,8 +378,6 @@ private fun SettingsChatSubPagePreview() {
                     onTokensPerSecondChange = {},
                     showModelProvider = true,
                     onShowModelProviderChange = {},
-                    groupConsecutiveTools = true,
-                    onGroupConsecutiveToolsChange = {},
                 )
             }
         }

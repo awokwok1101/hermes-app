@@ -2031,24 +2031,6 @@
     <!-- Tool group strings -->
     <string name="chat_tool_group_collapse">Einklappen</string>
     <string name="chat_tool_group_expand">Ausklappen</string>
-    <string name="settings_desc_group_consecutive_tools">Direkt aufeinanderfolgende Tool-Ausführungen in einer einklappbaren Kopfzeile zusammenfassen</string>
-    <string name="settings_item_group_consecutive_tools">Aufeinanderfolgende Tool-Aufrufe gruppieren</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d Tool-Aufruf</item>
-        <item quantity="other">%1$d Tool-Aufrufe</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d abgeschlossen</item>
-        <item quantity="other">%1$d abgeschlossen</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d fehlgeschlagen</item>
-        <item quantity="other">%1$d fehlgeschlagen</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d wird ausgeführt</item>
-        <item quantity="other">%1$d werden ausgeführt</item>
-    </plurals>
     <string name="db_unavailable_title">Lokale Daten nicht verfügbar</string>
     <string name="db_unavailable_message">Die lokale Chat-Datenbank konnte nicht geöffnet werden. Deine Daten wurden nicht gelöscht. Erneut versuchen oder beiseite verschieben und neu beginnen.</string>
     <string name="db_unavailable_retry">Erneut versuchen</string>

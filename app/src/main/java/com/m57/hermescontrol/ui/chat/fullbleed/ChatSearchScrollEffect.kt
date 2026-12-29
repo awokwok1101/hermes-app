@@ -17,7 +17,6 @@ internal fun ChatSearchScrollEffect(
     messages: List<ChatMessage>,
     renderedFirstId: String?,
     turns: List<ChatTurn>,
-    expandedToolGroupIds: Set<String>,
     listState: LazyListState,
     scrollController: ChatScrollController,
 ) {
@@ -30,7 +29,6 @@ internal fun ChatSearchScrollEffect(
         searchState.currentMatchId,
         messages,
         renderedFirstId,
-        expandedToolGroupIds,
     ) {
         val index = searchState.currentIndex
         if (!searchState.isActive || index !in searchState.matchIndices.indices) return@LaunchedEffect
@@ -46,9 +44,9 @@ internal fun ChatSearchScrollEffect(
                 target = target,
             )
         // A hit in a staged history prefix is retried when the prefix enters layout.
-        val keys = fullBleedItemKeys(turns, expandedToolGroupIds)
-        val lazyIndex = searchMatchToLazyIndex(turns, messages, match, expandedToolGroupIds) ?: return@LaunchedEffect
-        // Search may have just expanded an offscreen group. Wait for the new item provider.
+        val keys = fullBleedItemKeys(turns)
+        val lazyIndex = searchMatchToLazyIndex(turns, messages, match) ?: return@LaunchedEffect
+        // A staged history prefix only enters layout at idle; wait for the full item provider.
         snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it >= keys.size }
         scrollController.scrollToSearchMatch(lazyIndex, match.contentOffset, searchTextFor(message, target).length)
     }

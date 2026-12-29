@@ -2071,22 +2071,8 @@
     <string name="profile_lock_disabled_toast">設定檔鎖已關閉</string>
     <string name="profile_lock_connection_blocked">設定檔鎖已開啟。此請求需要憑證，因此所有者必須先關閉鎖。</string>
     <string name="profile_lock_landing_body">登入和伺服器連線被鎖定。業主可以關閉鎖以重新登入。</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="other">%1$d 工具調用</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="other">%1$d 運行中</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="other">%1$d 失敗</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="other">%1$d 已完成</item>
-    </plurals>
     <string name="chat_tool_group_expand">展開</string>
     <string name="chat_tool_group_collapse">折疊</string>
-    <string name="settings_item_group_consecutive_tools">組連續工具調用</string>
-    <string name="settings_desc_group_consecutive_tools">將連續的工具執行折疊到可擴展的標頭中</string>
     <string name="db_unavailable_title">本地資料不可用</string>
     <string name="db_unavailable_message">無法開啟本機聊天資料庫。您的資料尚未被刪除。重試，或將其移到一邊重新開始。</string>
     <string name="db_unavailable_retry">重試</string>

@@ -242,8 +242,6 @@ internal fun ChatSection(
     onTokensPerSecondChange: (Boolean) -> Unit = {},
     showModelProvider: Boolean = false,
     onShowModelProviderChange: (Boolean) -> Unit = {},
-    groupConsecutiveTools: Boolean = false,
-    onGroupConsecutiveToolsChange: (Boolean) -> Unit = {},
     busySendMode: BusySendMode = BusySendMode.CORRECT,
     onBusySendModeChange: (BusySendMode) -> Unit = {},
     voiceInputMode: VoiceInputMode = VoiceInputMode.GATEWAY,
@@ -706,18 +704,8 @@ internal fun ChatSection(
                     checked = showModelProvider,
                     onCheckedChange = onShowModelProviderChange,
                     index = 1,
-                    count = 3,
+                    count = 2,
                     modifier = Modifier.testTag("settings_show_model_provider"),
-                )
-
-                SettingsSegmentedSwitchItem(
-                    title = stringResource(R.string.settings_item_group_consecutive_tools),
-                    subtitle = stringResource(R.string.settings_desc_group_consecutive_tools),
-                    checked = groupConsecutiveTools,
-                    onCheckedChange = onGroupConsecutiveToolsChange,
-                    index = 2,
-                    count = 3,
-                    modifier = Modifier.testTag("settings_group_consecutive_tools"),
                 )
             }
         }

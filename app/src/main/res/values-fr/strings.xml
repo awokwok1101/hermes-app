@@ -2103,30 +2103,8 @@
     <string name="profile_lock_disabled_toast">Le verrouillage du profil est désactivé</string>
     <string name="profile_lock_connection_blocked">Le verrouillage du profil est activé. Cette demande nécessite des informations d\'identification, le propriétaire doit donc d\'abord désactiver le verrou.</string>
     <string name="profile_lock_landing_body">La connexion et les connexions au serveur sont verrouillées. Le propriétaire peut désactiver le verrouillage pour se reconnecter.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d appel d\'outil</item>
-        <item quantity="many">%1$d appels d\'outils</item>
-        <item quantity="other">%1$d appels d\'outils</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d en cours d\'exécution</item>
-        <item quantity="many">%1$d en cours d\'exécution</item>
-        <item quantity="other">%1$d en cours d\'exécution</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d a échoué</item>
-        <item quantity="many">%1$d a échoué</item>
-        <item quantity="other">%1$d a échoué</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d terminé</item>
-        <item quantity="many">%1$d terminé</item>
-        <item quantity="other">%1$d terminé</item>
-    </plurals>
     <string name="chat_tool_group_expand">Agrandir</string>
     <string name="chat_tool_group_collapse">Réduire</string>
-    <string name="settings_item_group_consecutive_tools">Appels d\'outils consécutifs de groupe</string>
-    <string name="settings_desc_group_consecutive_tools">Réduire les exécutions d\'outils consécutives dans un en-tête extensible</string>
     <string name="db_unavailable_title">Données locales indisponibles</string>
     <string name="db_unavailable_message">La base de données de discussion locale n\'a pas pu être ouverte. Vos données n\'ont pas été supprimées. Réessayez ou mettez-le de côté pour repartir à zéro.</string>
     <string name="db_unavailable_retry">Réessayer</string>

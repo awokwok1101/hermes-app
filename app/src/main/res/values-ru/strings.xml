@@ -2068,34 +2068,8 @@
     <string name="profile_lock_disabled_toast">Блокировка профиля выключена</string>
     <string name="profile_lock_connection_blocked">Блокировка профиля включена. Этому запросу нужны учётные данные, поэтому владелец сначала должен выключить блокировку.</string>
     <string name="profile_lock_landing_body">Вход и подключения к серверам заблокированы. Владелец может выключить блокировку, чтобы войти снова.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d вызов инструмента</item>
-        <item quantity="few">%1$d вызова инструментов</item>
-        <item quantity="many">%1$d вызовов инструментов</item>
-        <item quantity="other">%1$d вызова инструментов</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d выполняется</item>
-        <item quantity="few">%1$d выполняются</item>
-        <item quantity="many">%1$d выполняются</item>
-        <item quantity="other">%1$d выполняются</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d с ошибкой</item>
-        <item quantity="few">%1$d с ошибкой</item>
-        <item quantity="many">%1$d с ошибкой</item>
-        <item quantity="other">%1$d с ошибкой</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d завершён</item>
-        <item quantity="few">%1$d завершено</item>
-        <item quantity="many">%1$d завершено</item>
-        <item quantity="other">%1$d завершено</item>
-    </plurals>
     <string name="chat_tool_group_expand">Развернуть</string>
     <string name="chat_tool_group_collapse">Свернуть</string>
-    <string name="settings_item_group_consecutive_tools">Группировать подряд идущие вызовы инструментов</string>
-    <string name="settings_desc_group_consecutive_tools">Сворачивать подряд идущие запуски инструментов в заголовок, который можно развернуть</string>
     <string name="db_unavailable_title">Локальные данные недоступны</string>
     <string name="db_unavailable_message">Не удалось открыть локальную базу чатов. Ваши данные не удалены. Повторите попытку или переместите базу в сторону, чтобы начать с нуля.</string>
     <string name="db_unavailable_retry">Повторить</string>

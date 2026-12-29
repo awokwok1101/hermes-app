@@ -112,15 +112,6 @@ internal fun buildTimelineDisplayItems(
                 pendingSteps.add(step)
             }
 
-            is AgentEntry.ToolGroup -> {
-                if (pendingId == null) pendingId = entry.id
-                for (row in entry.entries) {
-                    val step = row.message.toTimelineToolStep()
-                    if (step.isRunning) pendingLive = true
-                    pendingSteps.add(step)
-                }
-            }
-
             is AgentEntry.SystemEvent -> {
                 flushPending()
                 result.add(AgentDisplayItem.SystemEvent(entry.message))

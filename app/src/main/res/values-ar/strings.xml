@@ -2015,40 +2015,6 @@
     <!-- Tool group strings -->
     <string name="chat_tool_group_collapse">طي</string>
     <string name="chat_tool_group_expand">توسيع</string>
-    <string name="settings_desc_group_consecutive_tools">طي عمليات تنفيذ الأدوات المتتالية في عنوان قابل للتوسيع</string>
-    <string name="settings_item_group_consecutive_tools">تجميع استدعاءات الأدوات المتتالية</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="zero">لا توجد استدعاءات أدوات</item>
-        <item quantity="one">استدعاء أداة واحد (%1$d)</item>
-        <item quantity="two">استدعاءا أداتين (%1$d)</item>
-        <item quantity="few">%1$d استدعاءات أدوات</item>
-        <item quantity="many">%1$d استدعاء أداة</item>
-        <item quantity="other">%1$d استدعاء أداة</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="zero">لم تكتمل أي عملية</item>
-        <item quantity="one">اكتملت عملية واحدة (%1$d)</item>
-        <item quantity="two">اكتملت عمليتان (%1$d)</item>
-        <item quantity="few">اكتملت %1$d عمليات</item>
-        <item quantity="many">اكتملت %1$d عملية</item>
-        <item quantity="other">اكتملت %1$d عملية</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="zero">لم تفشل أي عملية</item>
-        <item quantity="one">فشلت عملية واحدة (%1$d)</item>
-        <item quantity="two">فشلت عمليتان (%1$d)</item>
-        <item quantity="few">فشلت %1$d عمليات</item>
-        <item quantity="many">فشلت %1$d عملية</item>
-        <item quantity="other">فشلت %1$d عملية</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="zero">لا توجد عمليات قيد التشغيل</item>
-        <item quantity="one">عملية واحدة قيد التشغيل (%1$d)</item>
-        <item quantity="two">عمليتان قيد التشغيل (%1$d)</item>
-        <item quantity="few">%1$d قيد التشغيل</item>
-        <item quantity="many">%1$d قيد التشغيل</item>
-        <item quantity="other">%1$d قيد التشغيل</item>
-    </plurals>
     <string name="db_unavailable_title">البيانات المحلية غير متاحة</string>
     <string name="db_unavailable_message">تعذّر فتح قاعدة بيانات المحادثات المحلية. لم يتم حذف بياناتك. أعد المحاولة أو انقلها جانباً للبدء من جديد.</string>
     <string name="db_unavailable_retry">إعادة المحاولة</string>
