@@ -3,7 +3,7 @@
 Tanggal: 29 Desember 2026
 Basis: `hermes-app-feat-chat-typography-v9-fixed.zip` → modifikasi v10 `hermes-app-feat-chat-typography-v10-smart-tools.zip`, diaudit dan diverifikasi di VPS `vps2`.
 
-**Status push:** v9 sudah ter-push ke GitHub branch `feat/chat-typography` (commit `76cb039`). Perubahan v10 saat ini **hanya commit lokal** (`48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, `c82497f` refactor dead code, `50e7510` i18n, + commit docs ini) — **belum di-push, menunggu arahan**.
+**Status push:** v9 sudah ter-push ke GitHub branch `feat/chat-typography` (commit `76cb039`). Perubahan v10 saat ini **hanya commit lokal** (`48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, `c82497f` refactor dead code, `50e7510` i18n, `f7beb4d` fix error streams, `2afef13` perf autoboxing, `ca6d7c5` chore resources, + commit docs ini) — **belum di-push, menunggu arahan**.
 
 ## Hasil verifikasi v10 (VPS `vps2`)
 
@@ -12,12 +12,12 @@ Basis: `hermes-app-feat-chat-typography-v9-fixed.zip` → modifikasi v10 `hermes
 | `testDebugUnitTest` | ✅ **3775 tes lulus, 0 gagal** (3769 lama + 6 baru `ToolKindDetectorTest`) |
 | `ktlintCheck` (ktlint 1.8.0) | ✅ lulus (setelah `ktlintFormat` + perbaikan manual, lihat §3) |
 | `checkColorLiterals` (color guard #622) | ✅ lulus (setelah pemindahan token, lihat §3) |
-| `lintDebug` | ✅ 0 error, 386 warning (kategori sama seperti v9; delta +6 dari kode v10 baru) |
+| `lintDebug` | ✅ 0 error, 342 warning (setelah audit lanjutan §7; kategori tersisa i18n/kosmetik) |
 | `assembleDebug` | ✅ sukses |
 | `:app:compileReleaseKotlin` | ✅ sukses |
 | `:app:compileDebugAndroidTestKotlin` | ✅ sukses |
 
-APK v10: `hermescontrol-feat-chat-typography-v10-fixed-debug.apk` (Downloads), SHA-256 `5e54244efa0381c5d6fe5021cd5cdb4aeb6eaa4e08b804127959561c25f5a7cd` (termasuk terjemahan §2 dan tanpa `ToolSchemaRegistry`).
+APK v10: `hermescontrol-feat-chat-typography-v10-fixed-debug.apk` (Downloads), SHA-256 `e88c0275dad05839cc2cbd79f7f3af44b50bd69360f55178a415df02d23bc0b1` (termasuk terjemahan §2, tanpa `ToolSchemaRegistry`, resource audit §7).
 
 Catatan: zip v10 kembali menghilangkan `scripts/push-relay/relay.py` + `test_relay.py` saat export (tertahan `.gitignore` `*.py`). File tersebut **tidak dihapus** dari worktree — diverifikasi hash sama dengan versi repo.
 
@@ -47,7 +47,7 @@ Catatan audit (bukan error, perilaku disengaja penulis — tidak diubah):
 
 1. **`ToolSchemaRegistry`** (`ui/chat/ToolSchemaRegistry.kt`): **dihapus** (commit lokal `c82497f`) setelah verifikasi ulang 0 referensi di `main/`, `test/`, `androidTest/` (hanya deklarasinya sendiri) dan tidak ada pemakaian `getIdentifier`/refleksi di codebase. Compile+test hijau sesudah penghapusan.
 2. **`ToolBubblePreview.kt`**: hanya `@Preview` — bukan dead code fungsional, dibiarkan.
-3. **`UnusedResources`** (39 warning): **belum dihapus** — belum diaudit menyeluruh untuk pemakaian dinamis/refleksi.
+3. **`UnusedResources`** (39 warning): **dihapus setelah audit** (commit lokal `ca6d7c5`, detail §7) — verifikasi repo-wide termasuk cek nama persis (kunci `mtls_title`/`mtls_delete_help` berbeda dari yang terpakai `tls_mtls_*`) dan tidak adanya `getIdentifier` di codebase.
 4. **Terjemahan 19 string renderer**: **selesai** (commit lokal `50e7510`) — ditambahkan ke `values-de`, `values-es`, `values-it`, `values-lt`, `values-ru`, `values-zh`, `values-ko`, `values-ar` (19/19 per locale, placeholder `%1$d` dipertahankan, XML tervalidasi; `StringFormatCount` tetap 0). Locale lain (mis. `values-b+zh+Hant`) tetap fallback ke English default.
 
 ## 3. Perbaikan oleh auditor selama pemeriksaan v10
@@ -76,6 +76,40 @@ Diubah: `ToolView.kt`, `ToolViewBuilder.kt`, `ToolResultParser.kt`, `ExpandedToo
 
 ## 6. Belum dikerjakan / menunggu arahan
 
-- **Push ke GitHub belum dilakukan** untuk v10 (commit lokal `48e3e4d`, `6ded3fb`, `853ad1d`, `c82497f`, `50e7510`, docs) — menunggu instruksi.
-- Keputusan UX cabang ERROR (stdout pada terminal gagal) menunggu keputusan pemilik fitur.
-- Penghapusan `UnusedResources` dan penanganan 386 warning historis (kategori i18n/kosmetik) menunggu keputusan terpisah.
+- **Push ke GitHub belum dilakukan** untuk v10 (commit lokal `48e3e4d`…`ca6d7c5`, docs) — menunggu instruksi.
+- Keputusan UX cabang ERROR (stdout pada terminal gagal) ditangani interim di `f7beb4d` (§7).
+- Penanganan 342 warning historis tersisa (kategori i18n/kosmetik, §7) menunggu keputusan terpisah.
+
+## 7. Audit lanjutan (29 Des 2026, sebelum push)
+
+### 7.1 UnusedResources — 39 item diaudit dan dihapus (`ca6d7c5`)
+
+Metode: daftar dari lint SARIF, lalu grep nama persis di seluruh repo (kode, XML, docs, scripts, fastlane, `.github`) di luar definisi locale, plus cek `getIdentifier` (0 pemakaian di `main/`). Hasil: 37 string + 1 color (`widget_accent_on`) + `xml/backup_rules.xml` (legacy pre-API31; manifest kini memakai `data_extraction_rules` + `full_backup_content`) terbukti tak terpakai — termasuk `chat_tool_execution_error` dan `tool_duration` yang menjadi yatim akibat redesign v10. Nuansa penting: kunci `mtls_title`/`mtls_delete_help` memang tak terpakai karena kode memakai varian bernama `tls_mtls_title`/`tls_mtls_delete_help`. Penghapusan: 401 baris di 18 file locale + 1 file dihapus; semua XML tervalidasi parse; lint sesudahnya `UnusedResources` = 0.
+
+### 7.2 Cabang ERROR menyembunyikan stdout — diperbaiki (`f7beb4d`)
+
+Audit jalur data: `detail` ToolView sudah menggabungkan error + body (`renderer.detail` terminal = output/stdout, `TerminalRenderers.detail`), tetapi cabang ERROR lama memakai `details = view.stderr ?: detail`. Karena extras stream-split mengisi `stderr = ""` (bukan null) saat hanya stdout/merged-output yang ada, detail berujung string kosong → stdout tak terlihat; saat stdout+stderr keduanya ada, stdout juga tertutup. UI lama menampilkan keduanya. Perbaikan aditif: details = gabungan `stdout` + `stderr` yang non-blank (fallback ke `detail` lama bila keduanya kosong) — tidak ada informasi yang hilang dari perilaku v10 awal, dan error text tidak terduplikasi. Keputusan UX final tetap milik pemilik fitur.
+
+### 7.3 AutoboxingStateValueProperty — diperbaiki (`2afef13`)
+
+`recordingAmplitude` (`ChatMediaLaunchers`) dan `voiceSlideProgress` (`ChatComposer`) adalah `MutableFloatState` yang diakses via `.value` (boxing per akses di jalur rekaman suara). Diganti ke `.floatValue` (API non-boxing resmi) di 5 site. Semantik identik.
+
+### 7.4 Daftar 342 warning tersisa (0 error) + rekomendasi
+
+| Warning | Jumlah | Rekomendasi |
+|---|---|---|
+| MissingQuantity | 96 | Tambah bentuk jamak per locale — butuh terjemahan benar per bahasa |
+| UseKtx | 73 | Saran convenience API; churn besar, manfaat nol — abaikan/suppress per file bila diinginkan |
+| PluralsCandidate | 55 | Konversi string→plurals butuh ubah kode + terjemahan |
+| ModifierParameter | 30 | Reorder parameter composable — churn API internal |
+| UnusedQuantity | 27 | Hapus item jamak tak relevan per CLDR locale (aman, mekanis) — kandidat batch berikut |
+| UnusedAttribute | 17 | Atribut hanya-API-baru pada layout lama — tidak berbahaya |
+| InlinedApi | 9 | Referensi konstanta API baru di kode lama (sudah ter-guard runtime) |
+| ObsoleteSdkInt | 7 | Cek `SDK_INT` yang selalu benar — hapus cabang mati per site |
+| InconsistentArrays | 6 | Array lokal tak sebanding default (`pet_bubble_*`, ar 2 vs en 3) — butuh terjemahan |
+| ApplySharedPref | 5 | `commit()` disengaja untuk persistensi sinkron penulisan keamanan — jangan diubah ke `apply()` |
+| ConfigurationScreenWidthHeight | 4 | Ganti ke `LocalWindowInfo` — kosmetik |
+| SmallSp | 4 | Ukuran teks widget 10sp → 11sp — kosmetik |
+| Lainnya (@1) | 9 | AppBundleLocaleChanges, InflateParams, VisibleForTests, LocalContextResourcesRead, UseCompoundDrawables, FrequentlyChangingValue, ButtonCase, ReportShortcutUsage, ContentDescription — kosmetik/informasional |
+
+Verifikasi sesudah audit lanjutan: `ktlintCheck` ✅, `checkColorLiterals` ✅, `lintDebug` 0 error (342 warning), `assembleDebug` ✅, compile release + androidTest ✅, unit test penuh 3775 ✅.
