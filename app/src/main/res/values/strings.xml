@@ -65,7 +65,6 @@
     <string name="empty_action_connect_telegram">Connect a Telegram channel</string>
     <string name="empty_action_configure_model">Configure model</string>
     <string name="empty_action_start_chat">Start a new chat</string>
-    <string name="empty_action_explore">Explore Skills or Cron jobs</string>
     <string name="empty_action_clear_search">Clear search</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
@@ -86,7 +85,6 @@
 
     <!-- Navigation & Drawer -->
     <string name="press_back_again_to_exit">Press back again to exit</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">AI Agent Control</string>
     <string name="nav_drawer_support">Support the project</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
@@ -305,15 +303,11 @@
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Search</string>
     <string name="chat_action_export">Export chat</string>
-    <string name="chat_action_archive">Archive chat</string>
-    <string name="chat_archived">Chat archived</string>
-    <string name="chat_archive_failed">Could not archive chat: %1$s</string>
     <string name="chat_session_actions_open">Manage chat</string>
     <string name="chat_session_actions_loading">Loading chat actions…</string>
     <string name="chat_session_actions_updating">Updating chat…</string>
     <string name="chat_session_actions_unavailable">Couldn’t load chat actions.</string>
     <string name="chat_session_actions_turn_busy">Wait for the current reply before archiving or deleting.</string>
-    <string name="chat_export_title">Export chat transcript</string>
     <string name="chat_export_failed">Could not export chat: %1$s</string>
     <string name="chat_export_share_chooser">Share chat transcript</string>
     <string name="chat_action_close_search">Close search</string>
@@ -408,7 +402,6 @@
     <string name="chat_pending_send_now">Send now</string>
     <string name="chat_pending_send_now_warning">Sending a pending message now may interrupt active work and stop child agents.</string>
     <string name="chat_pending_send_again">Send again</string>
-    <string name="chat_tool_execution_error">Execution Error: %1$s</string>
     <string name="chat_tool_exit_code">Exit Code: %1$d</string>
     <string name="chat_tool_output_omitted">%1$d characters omitted from process output</string>
     <string name="chat_tool_fallback">Tool</string>
@@ -463,11 +456,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Connection</string>
-    <string name="account_connectors_title">Account connectors</string>
     <string name="account_connectors_unavailable_title">Connectors unavailable</string>
     <string name="account_connectors_unavailable_description">Connectors are not enabled for this account. Nous Portal must enable managed tools for your account, and the gateway must allow connectors. Check your Portal access or rollout status; this is not a connection error.</string>
     <string name="account_connectors_check_again">Check again</string>
-    <string name="account_connectors_summary">Manage account authorizations and tool access without a chat session.</string>
     <string name="account_connectors_accounts">Authorized accounts</string>
     <string name="account_connectors_connect">Connect</string>
     <string name="account_connectors_tools">Tools</string>
@@ -491,7 +482,6 @@
     <string name="settings_notify_cron_completions_desc">Alert for the latest observed run of each job. Runs between checks may be missed. Keeps Hermes connected in the background.</string>
     <string name="settings_notify_cron_across_connections_title">Include other gateways</string>
     <string name="settings_notify_cron_across_connections_desc">Check the default agent on other signed-in gateways while Hermes Mobile is in the background.</string>
-    <string name="settings_sec_behavior">Behavior</string>
     <string name="settings_item_auto_reconnect">Auto-Reconnect</string>
     <string name="settings_desc_auto_reconnect">Automatically reconnect on disconnect</string>
     <string name="settings_notification_android_blocked">Android is blocking Hermes Mobile notifications.</string>
@@ -568,17 +558,11 @@
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d saved</string>
-    <string name="settings_summary_typing_on">Typing effect on</string>
-    <string name="settings_summary_typing_off">Typing effect off</string>
-    <string name="settings_summary_on">On</string>
-    <string name="settings_summary_off">Off</string>
     <string name="settings_summary_theme_system">System</string>
     <string name="settings_summary_theme_light">Light</string>
     <string name="settings_summary_theme_dark">Dark</string>
     <string name="action_save">Save</string>
-    <string name="settings_action_add_profile">Add Profile</string>
     <string name="settings_action_edit_profile">Edit Profile</string>
-    <string name="settings_title_add_profile">Add Connection Profile</string>
     <string name="settings_title_edit_profile">Edit Connection Profile</string>
     <string name="settings_field_profile_name">Profile Name</string>
     <string name="settings_delete_confirm_title">Delete Profile?</string>
@@ -1186,8 +1170,6 @@
     <string name="sessions_project_selected">Selected</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
-    <string name="sessions_show_archived">Show archived sessions</string>
-    <string name="sessions_hide_archived">Back to active sessions</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>
     <string name="sessions_hide_hidden">Hide hidden sessions</string>
     <string name="sessions_hidden_badge">Hidden</string>
@@ -1596,10 +1578,6 @@
     <string name="cron_discard_message">You have unsaved changes. Discard them?</string>
     <string name="cron_delete_title">Delete job?</string>
     <string name="cron_delete_message">Delete \"%1$s\"? This can\'t be undone.</string>
-    <string name="cron_tab_jobs">Jobs</string>
-    <string name="cron_tab_inbox">Inbox</string>
-    <string name="cron_inbox_empty_title">No inbox results yet</string>
-    <string name="cron_inbox_empty_desc">Scheduled jobs that deliver to Inbox will show their run results here.</string>
     <string name="cron_inbox_action_mark_read">Mark read</string>
     <string name="cron_inbox_action_mark_unread">Mark unread</string>
     <string name="cron_inbox_unread_cd">Unread</string>
@@ -1863,7 +1841,6 @@
     <string name="analytics_empty_desc">Usage stats will appear here once the agent has been active.</string>
     <string name="analytics_days">%1$d days</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Est. cost</string>
     <string name="analytics_sessions">Sessions</string>
     <string name="analytics_api_calls">API calls</string>
     <string name="analytics_input_tokens">Input</string>
@@ -1924,14 +1901,12 @@
     <string name="analytics_models_unavailable">Detailed model analytics couldn’t load.</string>
     <string name="analytics_models_stale">Model analytics couldn’t refresh. Showing the last successful result for this range.</string>
     <string name="analytics_daily_cost">Daily estimated cost</string>
-    <string name="analytics_loading_usage">Loading usage analytics…</string>
     <string name="analytics_scope_active_profile">Active profile</string>
     <string name="analytics_scope_all_profiles">All profiles (%1$d)</string>
     <string name="analytics_scope_all_profiles_desc">Combined analytics across %1$d profiles</string>
     <string name="analytics_scope_active_profile_desc">Analytics for profile %1$s</string>
     <string name="analytics_partial_profiles_loaded">Showing %1$d of %2$d profiles. Some profiles failed to load.</string>
     <string name="analytics_partial_profiles_loading">Loading %1$d of %2$d profiles…</string>
-    <string name="analytics_no_cost_data">No cost recorded in this period.</string>
     <string name="analytics_skill_uses">%1$d uses \u2022 %2$d%% of total</string>
     <string name="analytics_tool_uses">%1$d calls \u2022 %2$d%% of total</string>
     <string name="processes_kill_confirm">Kill</string>
@@ -1944,7 +1919,6 @@
     <string name="image_viewer_share">Share</string>
     <!-- Artifact preview (HTML / SVG / Mermaid code blocks) -->
     <string name="artifact_preview">Preview</string>
-    <string name="artifact_preview_diagram">Preview diagram</string>
     <string name="artifact_preview_html_title">HTML preview</string>
     <string name="artifact_preview_svg_title">SVG preview</string>
     <string name="artifact_preview_mermaid_title">Diagram preview</string>
@@ -2009,11 +1983,9 @@
     <string name="memory_provider_bool_on">On</string>
     <string name="memory_provider_bool_off">Off</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">Most Used Components</string>
     <string name="analytics_no_model_data">No model data available</string>
     <string name="analytics_no_skill_data">No skill data available</string>
     <string name="analytics_no_tool_data">No tool data available</string>
-    <string name="analytics_overview_desc">Overview of your most active models, skills, and tools.</string>
     <string name="channels_creds_path_format">Credentials are written to %1$s</string>
     <string name="channels_expiry_format">Expires: %1$s</string>
     <string name="channels_search_placeholder">Search channels…</string>
@@ -2127,7 +2099,6 @@
     <string name="moa_set_default">Set default</string>
     <string name="moa_title">Mixture of Agents</string>
     <string name="model_aux_auto_use_main">auto (use main model)</string>
-    <string name="model_aux_change_model">Change model</string>
     <string name="model_aux_clear_model">Reset to auto</string>
     <string name="model_aux_description">Auxiliary tasks handle side-jobs like vision, compression, and review. \"auto\" uses the main model.</string>
     <string name="model_aux_edit_action">Edit</string>
@@ -2272,7 +2243,6 @@
         <item quantity="other">%1$d processes</item>
     </plurals>
     <string name="task_progress_open_details">Open task details</string>
-    <string name="tool_duration">Duration: %1$s</string>
     <string name="tool_redacted">· redacted</string>
     <string name="toolsets_search_placeholder">Search toolsets…</string>
     <string name="webhooks_delete_subscription">Delete subscription</string>
@@ -2597,7 +2567,6 @@
     <string name="mcp_servers_catalog_installed">Installed</string>
     <string name="settings_desc_theme_preset_dynamic">Used for status colors while Material You supplies the app colors.</string>
     <string name="screen_connections">Connections</string>
-    <string name="mtls_title">HTTPS mTLS client certificate configuration</string>
     <string name="mtls_add">Add Configuration</string>
     <string name="mtls_edit">Edit Configuration</string>
     <string name="mtls_delete">Delete Configuration</string>
@@ -2611,7 +2580,6 @@
     <string name="mtls_select">Select Certificate</string>
     <string name="mtls_replace">Change Certificate</string>
     <string name="mtls_choosing">Selecting certificate…</string>
-    <string name="mtls_delete_help">Delete %1$s? This cannot be undone.</string>
     <string name="mtls_duplicate">A configuration already exists for this server address and port. Edit that configuration instead.</string>
     <string name="mtls_invalid_host">Enter a valid hostname or IP address.</string>
     <string name="mtls_invalid_port">Enter a port number between 1 and 65535.</string>
@@ -2773,7 +2741,6 @@
     <string name="hosted_deny">Deny</string>
     <string name="hosted_send_uncertain">Send not confirmed. Reconnect and refresh before retrying.</string>
     <string name="hosted_resend_same">Retry same message</string>
-    <string name="hosted_message">Message</string>
     <string name="hosted_send">Send</string>
     <string name="hosted_stop">Stop room</string>
     <string name="hosted_continue_title">Discussion paused at round limit</string>
@@ -2994,7 +2961,6 @@
     <string name="bots_avatar_back_to_shape">Back to shape</string>
     <string name="bots_avatar_pet_picker_title">Pick a pet avatar</string>
     <string name="bots_avatar_pet_search_placeholder">Search pets…</string>
-    <string name="bots_avatar_pet_load_failed">Could not load pet</string>
     <string name="bots_avatar_pet_empty">No pets match</string>
     <string-array name="pet_bubble_run">
         <item>working…</item>

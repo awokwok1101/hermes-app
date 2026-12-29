@@ -53,7 +53,6 @@
     <string name="empty_action_connect_telegram">Telegramチャンネルを接続</string>
     <string name="empty_action_configure_model">モデルの設定</string>
     <string name="empty_action_start_chat">新しいチャットを開始する</string>
-    <string name="empty_action_explore">スキルやクロンジョブの探索</string>
     <string name="empty_action_clear_search">検索をクリア</string>
     <string name="common_cancel">キャンセル</string>
     <string name="content_desc_clear_search">検索をクリア</string>
@@ -71,7 +70,6 @@
     <string name="billing_topup">チャージ</string>
     <!-- Navigation & Drawer -->
     <string name="press_back_again_to_exit">もう一度戻ると終了します</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">AIエージェント管理</string>
     <string name="nav_drawer_section_converse">会話</string>
     <string name="nav_drawer_section_automate">自動化</string>
@@ -257,7 +255,6 @@
     <string name="chat_pending_send_now">今すぐ送信</string>
     <string name="chat_pending_send_now_warning">今すぐ送信すると、進行中の作業が中断され、サブエージェントも停止する場合があります。</string>
     <string name="chat_pending_send_again">再送信</string>
-    <string name="chat_tool_execution_error">実行エラー：%1$s</string>
     <string name="chat_tool_exit_code">終了コード：%1$d</string>
     <string name="chat_tool_output_omitted">実行結果のうち%1$d文字を省略しました</string>
     <string name="chat_tool_fallback">ツール</string>
@@ -282,11 +279,9 @@
     <string name="chat_camera_error">写真を撮影できませんでした</string>
     <!-- Settings Screen -->
     <string name="settings_sec_connection">接続</string>
-    <string name="account_connectors_title">アカウントコネクタ</string>
     <string name="account_connectors_unavailable_title">コネクタは利用できません</string>
     <string name="account_connectors_unavailable_description">このアカウントではコネクタを利用できません。Nous Portal側で対象ツールが有効になり、ゲートウェイ側でもコネクタが許可されている必要があります。ポータルの権限や提供状況を確認してください。接続エラーとは限りません。</string>
     <string name="account_connectors_check_again">再確認</string>
-    <string name="account_connectors_summary">チャットを開かずにアカウントの認証とツールの利用権限を管理します。</string>
     <string name="account_connectors_accounts">認証アカウント</string>
     <string name="account_connectors_connect">接続</string>
     <string name="account_connectors_tools">ツール</string>
@@ -306,7 +301,6 @@
     <string name="settings_notify_session_push_only_title">UnifiedPush のみ</string>
     <string name="settings_notify_session_push_only_desc">バックグラウンドの WebSocket を開いたままにせず、UnifiedPush 経由でセッションの応答を配信します。「バックグラウンドでも接続を維持」やその他の機能は引き続き接続を維持します。</string>
     <string name="settings_notify_session_push_only_unregistered_desc">このプロファイルには登録済みの UnifiedPush エンドポイントがありません。プッシュが登録されるまでバックグラウンド接続を開いたままにします。</string>
-    <string name="settings_sec_behavior">動作</string>
     <string name="settings_item_auto_reconnect">自動再接続</string>
     <string name="settings_desc_auto_reconnect">切断時に自動的に再接続します</string>
     <string name="settings_item_restore_session">最後のセッションを復元</string>
@@ -370,17 +364,11 @@
     <string name="settings_support_action">Ko-fiで支援</string>
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d件保存済み</string>
-    <string name="settings_summary_typing_on">文字送り効果：オン</string>
-    <string name="settings_summary_typing_off">文字送り効果：オフ</string>
-    <string name="settings_summary_on">オン</string>
-    <string name="settings_summary_off">オフ</string>
     <string name="settings_summary_theme_system">端末の設定に合わせる</string>
     <string name="settings_summary_theme_light">ライト</string>
     <string name="settings_summary_theme_dark">ダーク</string>
     <string name="action_save">保存</string>
-    <string name="settings_action_add_profile">プロフィールを追加</string>
     <string name="settings_action_edit_profile">プロフィールを編集</string>
-    <string name="settings_title_add_profile">接続プロフィールを追加</string>
     <string name="settings_title_edit_profile">接続プロフィールを編集</string>
     <string name="settings_field_profile_name">プロフィール名</string>
     <string name="settings_delete_confirm_title">プロフィールを削除しますか?</string>
@@ -915,8 +903,6 @@
     <string name="sessions_action_unarchive">アーカイブを解除</string>
     <string name="sessions_archived_empty_title">アーカイブ済みのセッションはありません</string>
     <string name="sessions_archived_empty_desc">アーカイブしたセッションがここに表示されます。</string>
-    <string name="sessions_show_archived">アーカイブ済みを表示</string>
-    <string name="sessions_hide_archived">通常のセッションに戻る</string>
     <string name="sessions_show_hidden">非表示のセッションを表示</string>
     <string name="sessions_hide_hidden">非表示のセッションを隠す</string>
     <string name="sessions_hidden_badge">非表示</string>
@@ -1450,7 +1436,6 @@
     <string name="analytics_empty_title">まだ利用データがありません</string>
     <string name="analytics_empty_desc">エージェントの利用履歴が増えると、ここに統計が表示されます。</string>
     <string name="analytics_days">%1$d日間</string>
-    <string name="analytics_estimated_cost">推定料金</string>
     <string name="analytics_sessions">セッション</string>
     <string name="analytics_api_calls">API 呼び出し</string>
     <string name="analytics_input_tokens">入力トークン</string>
@@ -1461,8 +1446,6 @@
     <string name="reasoning_show_full">すべて表示</string>
     <string name="reasoning_show_less">折りたたむ</string>
     <string name="analytics_daily_cost">1日あたりの推定費用</string>
-    <string name="analytics_loading_usage">利用状況を読み込み中…</string>
-    <string name="analytics_no_cost_data">この期間の費用は記録されていません。</string>
     <string name="analytics_skill_uses">%1$d回使用・全体の%2$d%%</string>
     <string name="analytics_tool_uses">%1$d回実行・全体の%2$d%%</string>
     <string name="processes_kill_confirm">強制終了</string>
@@ -1488,11 +1471,9 @@
     <string name="memory_provider_bool_on">オン</string>
     <string name="memory_provider_bool_off">オフ</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">よく使うモデル・スキル・ツール</string>
     <string name="analytics_no_model_data">モデルの利用履歴がありません</string>
     <string name="analytics_no_skill_data">スキルの利用履歴がありません</string>
     <string name="analytics_no_tool_data">ツールの利用履歴がありません</string>
-    <string name="analytics_overview_desc">よく使うモデル、スキル、ツールの利用状況を確認できます。</string>
     <string name="channels_creds_path_format">認証情報の保存先：%1$s</string>
     <string name="channels_expiry_format">有効期限：%1$s</string>
     <string name="channels_search_placeholder">チャンネルを検索…</string>
@@ -1636,7 +1617,6 @@
         <item quantity="other">%1$dプロセス</item>
     </plurals>
     <string name="task_progress_open_details">タスクの詳細を開く</string>
-    <string name="tool_duration">所要時間：%1$s</string>
     <string name="tool_redacted">・伏せ字</string>
     <string name="toolsets_search_placeholder">ツールセットを検索…</string>
     <string name="webhooks_delete_subscription">サブスクリプション削除</string>
@@ -1804,7 +1784,6 @@
     <string name="mcp_servers_catalog_installed">インストール済み</string>
     <string name="settings_desc_theme_preset_dynamic">アプリの配色にはMaterial Youを使い、ステータスの色には選択したテーマを使います。</string>
     <string name="screen_connections">接続先</string>
-    <string name="mtls_title">mTLSクライアント証明書</string>
     <string name="mtls_add">証明書の設定を追加</string>
     <string name="mtls_edit">設定を編集</string>
     <string name="mtls_delete">証明書の設定を削除</string>
@@ -1818,7 +1797,6 @@
     <string name="mtls_select">証明書を選択</string>
     <string name="mtls_replace">証明書を変更</string>
     <string name="mtls_choosing">証明書を選択中…</string>
-    <string name="mtls_delete_help">%1$sを削除しますか？ この操作は元に戻せません。</string>
     <string name="mtls_duplicate">このサーバーとポートにはすでに設定があります。既存の設定を編集してください。</string>
     <string name="mtls_invalid_host">有効なホスト名またはIPアドレスを入力してください。</string>
     <string name="mtls_invalid_port">1〜65535の間にポート番号を入力してください。</string>
@@ -1937,10 +1915,6 @@
     <string name="notif_cron_failed">cronが失敗</string>
     <string name="notif_cron_delivery_failed">cronは完了したが、配信が失敗</string>
     <string name="chat_action_export">チャットをエクスポート</string>
-    <string name="chat_action_archive">チャットをアーカイブ</string>
-    <string name="chat_archived">チャットをアーカイブしました</string>
-    <string name="chat_archive_failed">チャットをアーカイブできなかった: %1$s</string>
-    <string name="chat_export_title">チャット履歴をエクスポート</string>
     <string name="chat_export_failed">チャットをエクスポートできなかった: %1$s</string>
     <string name="chat_export_share_chooser">チャット履歴を共有</string>
     <string name="chat_pending_sheet_hint">この端末で送信待ちです。今すぐ送信するか、送信待ちから取り除いてください。</string>
