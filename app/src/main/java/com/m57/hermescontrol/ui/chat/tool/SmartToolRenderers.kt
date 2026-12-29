@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +57,8 @@ import com.m57.hermescontrol.theme.CodeTerminalBorder
 import com.m57.hermescontrol.theme.CodeTerminalMuted
 import com.m57.hermescontrol.theme.CodeTerminalText
 import com.m57.hermescontrol.theme.HermesStatusColors
+import com.m57.hermescontrol.theme.fonts.CustomFontTarget
+import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
 import com.m57.hermescontrol.ui.chat.components.CodeTerminalCard
 import com.m57.hermescontrol.ui.chat.components.rememberHighlightedCode
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +75,16 @@ private const val INITIAL_PREVIEW_CHARS = 4_000
 private const val MAX_JSON_TREE_NODES = 300
 
 private val SEARCH_CODE_LINE_REGEX = Regex("""^(.+?):(\d+|\?):\s?(.*)$""")
+
+/** `Tool Input & Output` custom-font mapping for tool IO text (Settings → Chat). */
+@Composable
+private fun toolIoTextStyle(base: TextStyle): TextStyle =
+    rememberCustomTextStyle(CustomFontTarget.TOOL_IO, base)
+
+/** `Code Block` custom-font mapping; base monospace is the untouched-settings fallback. */
+@Composable
+private fun codeBlockTextStyle(base: TextStyle): TextStyle =
+    rememberCustomTextStyle(CustomFontTarget.CODE_BLOCK, base)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -152,11 +165,13 @@ private fun MetadataBadge(
             text = text,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             style =
-                MaterialTheme.typography.labelSmall.copy(
-                    color = color,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
+                toolIoTextStyle(
+                    MaterialTheme.typography.labelSmall.copy(
+                        color = color,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                 ),
             maxLines = 1,
             softWrap = false,
@@ -254,10 +269,12 @@ internal fun ErrorPanel(
                 Text(
                     text = errorMessage,
                     style =
-                        MaterialTheme.typography.bodySmall.copy(
-                            color = statusColors.error,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
+                        toolIoTextStyle(
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = statusColors.error,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                            ),
                         ),
                 )
             }
@@ -362,10 +379,12 @@ internal fun TerminalToolSection(
                         text = "$ $command",
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         style =
-                            MaterialTheme.typography.bodySmall.copy(
-                                color = CodeKeyword,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 11.5.sp,
+                            toolIoTextStyle(
+                                MaterialTheme.typography.bodySmall.copy(
+                                    color = CodeKeyword,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.5.sp,
+                                ),
                             ),
                         softWrap = false,
                     )
@@ -386,11 +405,13 @@ internal fun TerminalToolSection(
                     Text(
                         text = stringResource(R.string.chat_tool_stderr_label),
                         style =
-                            MaterialTheme.typography.labelSmall.copy(
-                                color = statusColors.warning,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
+                            toolIoTextStyle(
+                                MaterialTheme.typography.labelSmall.copy(
+                                    color = statusColors.warning,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                ),
                             ),
                     )
                     ProgressiveTextBlock(
@@ -406,10 +427,12 @@ internal fun TerminalToolSection(
                 Text(
                     text = stringResource(R.string.chat_tool_no_output),
                     style =
-                        MaterialTheme.typography.bodySmall.copy(
-                            color = CodeTerminalMuted,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
+                        toolIoTextStyle(
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = CodeTerminalMuted,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                            ),
                         ),
                 )
             }
@@ -464,9 +487,14 @@ internal fun CodeToolSection(
                 Text(
                     text = highlighted,
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.5.sp,
-                    color = CodeTerminalText,
+                    style =
+                        codeBlockTextStyle(
+                            MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.5.sp,
+                                color = CodeTerminalText,
+                            ),
+                        ),
                     softWrap = false,
                 )
             }
@@ -574,9 +602,14 @@ internal fun StructuredJsonViewer(
                 SelectionContainer {
                     Text(
                         text = displayText,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.5.sp,
-                        color = CodeTerminalText,
+                        style =
+                            toolIoTextStyle(
+                                MaterialTheme.typography.bodySmall.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.5.sp,
+                                    color = CodeTerminalText,
+                                ),
+                            ),
                         softWrap = true,
                     )
                 }
@@ -616,9 +649,14 @@ private fun JsonTreeNode(
     if (!budget.tryConsume()) {
         Text(
             text = "…",
-            color = CodeTerminalMuted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
+            style =
+                toolIoTextStyle(
+                    MaterialTheme.typography.bodySmall.copy(
+                        color = CodeTerminalMuted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                    ),
+                ),
             modifier = Modifier.padding(start = (depth * 12).dp),
         )
         return
@@ -644,8 +682,13 @@ private fun JsonTreeNode(
                     Modifier
                         .padding(start = indent)
                         .clickable(role = Role.Button) { expanded = !expanded },
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.5.sp,
+                style =
+                    toolIoTextStyle(
+                        MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
+                        ),
+                    ),
             )
             if (expanded) {
                 element.entries.forEach { (childKey, childValue) ->
@@ -659,9 +702,14 @@ private fun JsonTreeNode(
                 }
                 Text(
                     text = "}",
-                    color = CodePunctuation,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.5.sp,
+                    style =
+                        toolIoTextStyle(
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = CodePunctuation,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.5.sp,
+                            ),
+                        ),
                     modifier = Modifier.padding(start = indent),
                 )
             }
@@ -687,8 +735,13 @@ private fun JsonTreeNode(
                     Modifier
                         .padding(start = indent)
                         .clickable(role = Role.Button) { expanded = !expanded },
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.5.sp,
+                style =
+                    toolIoTextStyle(
+                        MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
+                        ),
+                    ),
             )
             if (expanded) {
                 element.forEachIndexed { index, childValue ->
@@ -702,9 +755,14 @@ private fun JsonTreeNode(
                 }
                 Text(
                     text = "]",
-                    color = CodePunctuation,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 11.5.sp,
+                    style =
+                        toolIoTextStyle(
+                            MaterialTheme.typography.bodySmall.copy(
+                                color = CodePunctuation,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.5.sp,
+                            ),
+                        ),
                     modifier = Modifier.padding(start = indent),
                 )
             }
@@ -746,8 +804,13 @@ private fun JsonLeafText(
         Text(
             text = line,
             modifier = Modifier.padding(start = indent),
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.5.sp,
+            style =
+                toolIoTextStyle(
+                    MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.5.sp,
+                    ),
+                ),
             softWrap = true,
         )
     }
@@ -864,8 +927,13 @@ internal fun SearchResultViewer(
                                             withStyle(SpanStyle(color = CodeNumber)) { append(":$lineNum: ") }
                                             withStyle(SpanStyle(color = CodeTerminalText)) { append(content) }
                                         },
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 11.sp,
+                                    style =
+                                        toolIoTextStyle(
+                                            MaterialTheme.typography.bodySmall.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 11.sp,
+                                            ),
+                                        ),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -873,9 +941,14 @@ internal fun SearchResultViewer(
                         } else {
                             Text(
                                 text = line,
-                                color = CodeTerminalText,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
+                                style =
+                                    toolIoTextStyle(
+                                        MaterialTheme.typography.bodySmall.copy(
+                                            color = CodeTerminalText,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 11.sp,
+                                        ),
+                                    ),
                             )
                         }
                     }
@@ -962,10 +1035,12 @@ private fun ProgressiveTextBlock(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
                     },
                 style =
-                    MaterialTheme.typography.bodySmall.copy(
-                        color = textColor,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.5.sp,
+                    toolIoTextStyle(
+                        MaterialTheme.typography.bodySmall.copy(
+                            color = textColor,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
+                        ),
                     ),
                 softWrap = softWrap,
             )
