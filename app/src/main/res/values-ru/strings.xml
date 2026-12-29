@@ -2473,4 +2473,23 @@
     <string name="chat_reasoning_section">РАССУЖДЕНИЕ</string>
     <string name="chat_reasoning_always_on">рассуждение всегда включено</string>
     <string name="chat_reasoning_unsupported">нет параметра рассуждения для этой модели</string>
+    <string name="chat_tool_show_more">Показать ещё</string>
+    <string name="chat_tool_show_less">Показать меньше</string>
+    <string name="chat_tool_show_more_count">Показать ещё (%1$d строк)</string>
+    <string name="chat_tool_show_input">Показать вход (args)</string>
+    <string name="chat_tool_hide_input">Скрыть вход (args)</string>
+    <string name="chat_tool_input_title">ВХОД</string>
+    <string name="chat_tool_terminal_title">ТЕРМИНАЛ</string>
+    <string name="chat_tool_code_title">КОД</string>
+    <string name="chat_tool_raw_text_title">ТЕКСТ</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(нет вывода)</string>
+    <string name="chat_tool_error_title">Ошибка инструмента</string>
+    <string name="chat_tool_show_details">Показать детали</string>
+    <string name="chat_tool_hide_details">Скрыть детали</string>
+    <string name="chat_tool_error_details_title">ДЕТАЛИ</string>
+    <string name="tool_status_running">ВЫПОЛНЯЕТСЯ</string>
+    <string name="tool_status_success">УСПЕШНО</string>
+    <string name="tool_status_warning">ПРЕДУПРЕЖДЕНИЕ</string>
+    <string name="tool_status_error">ОШИБКА</string>
 </resources>

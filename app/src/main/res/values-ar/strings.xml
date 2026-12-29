@@ -2584,4 +2584,23 @@
     <string name="settings_custom_theme_background_summary">%1$s · الخلفية %2$s</string>
     <string name="settings_custom_background_picker">لون الخلفية</string>
     <string name="settings_custom_background_reset">إعادة ضبط الخلفية</string>
+    <string name="chat_tool_show_more">عرض المزيد</string>
+    <string name="chat_tool_show_less">عرض أقل</string>
+    <string name="chat_tool_show_more_count">عرض المزيد (%1$d أسطر أخرى)</string>
+    <string name="chat_tool_show_input">إظهار الإدخال (Args)</string>
+    <string name="chat_tool_hide_input">إخفاء الإدخال (Args)</string>
+    <string name="chat_tool_input_title">الإدخال</string>
+    <string name="chat_tool_terminal_title">الطرفية</string>
+    <string name="chat_tool_code_title">الكود</string>
+    <string name="chat_tool_raw_text_title">نص</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(لا يوجد إخراج)</string>
+    <string name="chat_tool_error_title">خطأ الأداة</string>
+    <string name="chat_tool_show_details">إظهار التفاصيل</string>
+    <string name="chat_tool_hide_details">إخفاء التفاصيل</string>
+    <string name="chat_tool_error_details_title">التفاصيل</string>
+    <string name="tool_status_running">قيد التشغيل</string>
+    <string name="tool_status_success">نجاح</string>
+    <string name="tool_status_warning">تحذير</string>
+    <string name="tool_status_error">خطأ</string>
 </resources>

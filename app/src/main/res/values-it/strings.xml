@@ -2292,4 +2292,23 @@
     <string name="chat_reasoning_section">RAGIONAMENTO</string>
     <string name="chat_reasoning_always_on">ragionamento sempre attivo</string>
     <string name="chat_reasoning_unsupported">nessun parametro di ragionamento per questo modello</string>
+    <string name="chat_tool_show_more">Mostra altro</string>
+    <string name="chat_tool_show_less">Mostra meno</string>
+    <string name="chat_tool_show_more_count">Mostra altro (%1$d righe in più)</string>
+    <string name="chat_tool_show_input">Mostra input (args)</string>
+    <string name="chat_tool_hide_input">Nascondi input (args)</string>
+    <string name="chat_tool_input_title">INPUT</string>
+    <string name="chat_tool_terminal_title">TERMINAL</string>
+    <string name="chat_tool_code_title">CODICE</string>
+    <string name="chat_tool_raw_text_title">TESTO</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(nessun output)</string>
+    <string name="chat_tool_error_title">Errore strumento</string>
+    <string name="chat_tool_show_details">Mostra dettagli</string>
+    <string name="chat_tool_hide_details">Nascondi dettagli</string>
+    <string name="chat_tool_error_details_title">DETTAGLI</string>
+    <string name="tool_status_running">IN ESECUZIONE</string>
+    <string name="tool_status_success">RIUSCITO</string>
+    <string name="tool_status_warning">AVVISO</string>
+    <string name="tool_status_error">ERRORE</string>
 </resources>

@@ -2370,4 +2370,23 @@
     <string name="chat_reasoning_section">추론</string>
     <string name="chat_reasoning_always_on">추론 항상 켜짐</string>
     <string name="chat_reasoning_unsupported">이 모델에는 추론 매개변수가 없습니다</string>
+    <string name="chat_tool_show_more">더 보기</string>
+    <string name="chat_tool_show_less">간략히 보기</string>
+    <string name="chat_tool_show_more_count">더 보기 (%1$d줄 더)</string>
+    <string name="chat_tool_show_input">입력 (Args) 표시</string>
+    <string name="chat_tool_hide_input">입력 (Args) 숨기기</string>
+    <string name="chat_tool_input_title">입력</string>
+    <string name="chat_tool_terminal_title">터미널</string>
+    <string name="chat_tool_code_title">코드</string>
+    <string name="chat_tool_raw_text_title">텍스트</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(출력 없음)</string>
+    <string name="chat_tool_error_title">도구 오류</string>
+    <string name="chat_tool_show_details">자세히 보기</string>
+    <string name="chat_tool_hide_details">자세히 숨기기</string>
+    <string name="chat_tool_error_details_title">자세히</string>
+    <string name="tool_status_running">실행 중</string>
+    <string name="tool_status_success">성공</string>
+    <string name="tool_status_warning">경고</string>
+    <string name="tool_status_error">오류</string>
 </resources>

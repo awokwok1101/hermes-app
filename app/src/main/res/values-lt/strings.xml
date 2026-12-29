@@ -2336,4 +2336,23 @@
     <string name="settings_connection_group_transport">Transportas</string>
     <string name="settings_appearance_group_theme">Tema</string>
     <string name="settings_appearance_group_preset">Spalvų rinkinys</string>
+    <string name="chat_tool_show_more">Rodyti daugiau</string>
+    <string name="chat_tool_show_less">Rodyti mažiau</string>
+    <string name="chat_tool_show_more_count">Rodyti daugiau (%1$d eilučių)</string>
+    <string name="chat_tool_show_input">Rodyti įvestį (args)</string>
+    <string name="chat_tool_hide_input">Slėpti įvestį (args)</string>
+    <string name="chat_tool_input_title">ĮVESTIS</string>
+    <string name="chat_tool_terminal_title">TERMINALAS</string>
+    <string name="chat_tool_code_title">KODAS</string>
+    <string name="chat_tool_raw_text_title">TEKSTAS</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(nėra išvesties)</string>
+    <string name="chat_tool_error_title">Įrankio klaida</string>
+    <string name="chat_tool_show_details">Rodyti detales</string>
+    <string name="chat_tool_hide_details">Slėpti detales</string>
+    <string name="chat_tool_error_details_title">DETALĖS</string>
+    <string name="tool_status_running">VYKDOMA</string>
+    <string name="tool_status_success">SĖKMĖ</string>
+    <string name="tool_status_warning">ĮSPĖJIMAS</string>
+    <string name="tool_status_error">KLAIDA</string>
 </resources>
