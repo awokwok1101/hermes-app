@@ -3,31 +3,53 @@ hermes-control-release.keystore.jks
 
 # Android / Gradle
 build/
+app/build/
 .gradle/
+.gradle-home/
 local.properties
 *.iml
+captures/
+.cxx/
+.kotlin/
 
-# IDE
+# IDE & OS
 .idea/
 .vscode/
+.DS_Store
+Thumbs.db
 *.swp
 *.swo
 
-# Nix / Gradle user home (per-repo GRADLE_USER_HOME from flake.nix)
-.gradle-home/
+# Build outputs and local archives
+*.apk
+*.aab
+*.zip
+*.tar.gz
+*.hprof
+*.log
 
-ktlint
-.hermes/plans/
+# Local temp files, reports, secrets
+*.tmp
+*.bak
+*.orig
+.rej
+.env
+.env.*
+!.env.example
 
 # Local workspace artifacts and logs
 *.py
-!.github/scripts/*.py
-!scripts/*.py
-.kotlin/
+!.github/scripts/**/*.py
+!scripts/**/*.py
 *.db
-
 
 # direnv
 .direnv/
 hermes-chat-redesign.html
-app-debug-835.apk
+
+# ktlint standalone binary installed next to the sources
+ktlint
+.hermes/plans/
+
+# Agent workspace memory
+.openhands/
