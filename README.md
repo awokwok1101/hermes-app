@@ -60,6 +60,7 @@ The app connects to the Hermes dashboard over its REST API and WebSocket gateway
 ## Features
 
 - Chat with your agent (including an animated in-chat Petdex companion synced with your gateway). History is stored locally in Room, and notifications support inline replies.
+- Tool calls render by detected content kind: terminal output with separate stdout/stderr, syntax-highlighted code, a collapsible JSON tree viewer, structured search results, and error panels — with copy, expand/collapse, an optional input-args disclosure, and progressive Show More paging for long output.
 - Enable **Notify when a cron job completes** for cron results on the selected profile while the app stays connected in the background. The cron API exposes each job’s latest result, so quick successive runs can appear as one alert.
 - Manage profiles, skills, plugins, toolsets, and model/provider selections.
 - Stream and filter live logs, manage cron jobs, edit environment keys, test webhooks, and monitor processes.
