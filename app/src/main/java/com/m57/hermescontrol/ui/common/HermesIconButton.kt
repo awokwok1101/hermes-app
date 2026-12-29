@@ -69,3 +69,27 @@ fun HermesIconButton(
         }
     }
 }
+
+/**
+ * [HermesIconButton] for actions whose glyph is custom-drawn (Canvas) rather
+ * than an [ImageVector]. [label] is the tooltip; the [content] keeps its own
+ * accessibility description, as with raw icon buttons (#1651).
+ */
+@Composable
+fun HermesIconButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    HermesTooltip(label) {
+        IconButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+        ) {
+            content()
+        }
+    }
+}

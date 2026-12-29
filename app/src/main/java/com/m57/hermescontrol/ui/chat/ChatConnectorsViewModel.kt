@@ -89,7 +89,6 @@ class ChatConnectorsViewModel(
     fun clearError() = delegateInstance.clearError()
 
     override fun onCleared() {
-        super.onCleared()
         delegateInstance.destroy()
     }
 }

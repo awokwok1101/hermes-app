@@ -632,7 +632,7 @@
     <string name="kanban_task_actions">Ações da tarefa</string>
     <string name="kanban_reclaim_task">Tarefa de recuperação</string>
     <string name="kanban_no_comments">Ainda não há comentários.</string>
-    <string name="kanban_write_comment">Escreva um comentário...</string>
+    <string name="kanban_write_comment">Escreva um comentário…</string>
     <string name="kanban_note_requeue">Nota e Reenfileiramento</string>
     <string name="kanban_comment">Comentário</string>
     <string name="kanban_worker_log">Saída de registro do trabalhador</string>
@@ -1207,7 +1207,7 @@
     <string name="plugins_hide_from_sidebar">Ocultar da barra lateral</string>
     <string name="plugins_tab_installed">instalado</string>
     <string name="plugins_tab_catalog">Catálogo</string>
-    <string name="plugins_catalog_search_placeholder">Plug-ins de catálogo de pesquisa...</string>
+    <string name="plugins_catalog_search_placeholder">Plug-ins de catálogo de pesquisa…</string>
     <string name="plugins_catalog_empty_title">Nenhum plug-in de catálogo encontrado</string>
     <string name="plugins_catalog_empty_desc">Nenhum plug-in corresponde ao seu filtro ou consulta de pesquisa</string>
     <string name="plugins_catalog_update">Atualização</string>
@@ -1427,7 +1427,7 @@
     <string name="keys_status_configured">configurado</string>
     <string name="keys_status_not_set">não definido</string>
     <string name="keys_add_key_placeholder">, por exemplo. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">, por exemplo. sk-...</string>
+    <string name="keys_add_value_placeholder">, por exemplo. sk-…</string>
     <string name="keys_action_open_url">Abrir documentação do provedor</string>
     <string name="keys_filter_all">Todos</string>
     <string name="files_root_label">Raiz de arquivos gerenciados</string>
@@ -1700,9 +1700,9 @@
     <string name="gif_play">Reproduzir GIF</string>
     <string name="kanban_filter_placeholder">Filtrar tarefas…</string>
     <string name="logs_clipboard_label">Hermes Registros</string>
-    <string name="logs_search_placeholder">Registros de pesquisa...</string>
+    <string name="logs_search_placeholder">Registros de pesquisa…</string>
     <string name="mcp_no_match">Nenhum servidor corresponde a \"%1$s\"</string>
-    <string name="mcp_search_placeholder">Pesquisar servidores MCP...</string>
+    <string name="mcp_search_placeholder">Pesquisar servidores MCP…</string>
     <string name="memory_learned_skills">Habilidades aprendidas</string>
     <string name="memory_memories_facts">Memórias e fatos</string>
     <string name="memory_recent_events">Eventos recentes de autoaperfeiçoamento do agente</string>
@@ -1725,7 +1725,7 @@
     <string name="moa_preset_label">Predefinição :</string>
     <string name="moa_presets_note">As predefinições  aparecem como modelos no provedor Mistura de Agentes.</string>
     <string name="moa_reference_models">Modelos de referência</string>
-    <string name="moa_search_providers">Provedores de pesquisa...</string>
+    <string name="moa_search_providers">Provedores de pesquisa…</string>
     <string name="moa_set_default">Definir padrão</string>
     <string name="moa_title">Mistura de Agentes</string>
     <string name="model_aux_tasks_label">Tarefas auxiliares</string>
@@ -1740,10 +1740,10 @@
     <string name="model_new_sessions">aplica-se a novas sessões</string>
     <string name="model_picker_loading">Carregando modelos…</string>
     <string name="model_picker_no_models">Nenhum modelo disponível.</string>
-    <string name="model_picker_search">Pesquisar modelos e fornecedores...</string>
+    <string name="model_picker_search">Pesquisar modelos e fornecedores…</string>
     <string name="model_picker_use_default">Usar modelo padrão</string>
     <string name="model_reset_all_auto">Redefinir tudo para automático</string>
-    <string name="model_search_placeholder">Pesquisar modelos...</string>
+    <string name="model_search_placeholder">Pesquisar modelos…</string>
     <string name="model_set_aux">Definir Aux: %1$s</string>
     <string name="model_set_main">Modelo principal do conjunto</string>
     <string name="model_settings">Configurações do modelo</string>
@@ -1751,8 +1751,8 @@
     <string name="platform_disconnect_confirm_title">Desconectar %1$s?</string>
     <string name="platform_disconnect_desc">Plataforma de desconexão</string>
     <string name="platform_setup_qr">Configurar com QR</string>
-    <string name="plugins_repo_placeholder">proprietário/repo, proprietário/repo/subdiretório ou https://...</string>
-    <string name="plugins_search_placeholder">Plug-ins de pesquisa...</string>
+    <string name="plugins_repo_placeholder">proprietário/repo, proprietário/repo/subdiretório ou https://…</string>
+    <string name="plugins_search_placeholder">Plug-ins de pesquisa…</string>
     <string name="profile_builder_placeholder">Descreva a finalidade deste perfil</string>
     <string name="profile_command">Comando : %1$s</string>
     <string name="profile_remove_server">Remover Servidor</string>
@@ -1795,7 +1795,7 @@
     <string name="system_checkpoint_prune">Poda do ponto de verificação</string>
     <string name="system_config_migrate">Migração de configuração</string>
     <string name="system_curator_run">Execução do curador</string>
-    <string name="system_more_lines">... %1$d mais linha(s)</string>
+    <string name="system_more_lines">… %1$d mais linha(s)</string>
     <string name="system_prompt_size_check">Solicitação de verificação de tamanho</string>
     <string name="system_security_audit">Auditoria de segurança</string>
     <string name="system_skills_update">Atualização de habilidades</string>
@@ -1823,9 +1823,9 @@
     <string name="task_progress_open_details">Detalhes da tarefa aberta</string>
     <string name="tool_duration">Duração : %1$s</string>
     <string name="tool_redacted">· redigido</string>
-    <string name="toolsets_search_placeholder">Conjuntos de ferramentas de pesquisa...</string>
+    <string name="toolsets_search_placeholder">Conjuntos de ferramentas de pesquisa…</string>
     <string name="webhooks_delete_subscription">Excluir assinatura</string>
-    <string name="webhooks_placeholder">O que este webhook faz...</string>
+    <string name="webhooks_placeholder">O que este webhook faz…</string>
     <string name="webhooks_receiver_url">URL do receptor : %1$s</string>
     <string name="webhooks_secret_configured">Segredo  configurado</string>
     <string name="system_dump">Despejo</string>

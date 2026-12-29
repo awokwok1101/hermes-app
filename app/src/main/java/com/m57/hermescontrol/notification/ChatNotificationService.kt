@@ -943,7 +943,7 @@ class ChatNotificationService : Service() {
     override fun onDestroy() {
         if (activeServiceInstance === this) {
             activeServiceInstance = null
-            retireRequestNotifications(this)
+            retireRequestNotifications(applicationContext)
         }
         lifecycle.onDestroyed(this)
         eventCollector?.cancel()

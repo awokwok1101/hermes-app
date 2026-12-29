@@ -1025,7 +1025,6 @@ class KanbanViewModel(
         eventsLoadGen = 0
         latestBoardCursor = null
         eventsClient?.disconnect()
-        super.onCleared()
     }
 
     // ── Live events (issue #775) ─────────────────────────────────────────

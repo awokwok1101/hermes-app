@@ -1001,7 +1001,6 @@ class McpServersViewModel(
                 oauthScope.cancel()
             }
         }
-        super.onCleared()
     }
 
     private companion object {

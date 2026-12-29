@@ -396,7 +396,7 @@
     <string name="settings_item_auto_reconnect">Автоматическое переподключение</string>
     <string name="settings_desc_auto_reconnect">Автоматически переподключаться при обрыве связи</string>
     <string name="settings_notify_kanban_alerts_title">Оповещения Канбана</string>
-    <string name="settings_notify_kanban_alerts_desc">Показывать уведомления, когда задачи Канбана завершены или требуют внимания</string>
+    <string name="settings_notify_kanban_alerts_desc">Показывать уведомления, когда задачи Канбана завершены или требуют внимания на не более чем %1$d активных досках</string>
     <string name="settings_item_restore_session">Восстанавливать последнюю сессию</string>
     <string name="settings_desc_restore_session">Открывать последнюю сессию чата при запуске</string>
     <string name="settings_sec_appearance">Внешний вид</string>
@@ -652,7 +652,7 @@
     <string name="kanban_task_actions">Действия с задачей</string>
     <string name="kanban_reclaim_task">Вернуть задачу</string>
     <string name="kanban_no_comments">Комментариев пока нет.</string>
-    <string name="kanban_write_comment">Напишите комментарий...</string>
+    <string name="kanban_write_comment">Напишите комментарий…</string>
     <string name="kanban_note_requeue">Заметка &amp; возврат в очередь</string>
     <string name="kanban_comment">Комментарий</string>
     <string name="kanban_worker_log">Журнал исполнителя</string>
@@ -1286,7 +1286,7 @@
     <string name="plugins_hide_from_sidebar">Скрыть из боковой панели</string>
     <string name="plugins_tab_installed">Установленные</string>
     <string name="plugins_tab_catalog">Каталог</string>
-    <string name="plugins_catalog_search_placeholder">Поиск плагинов в каталоге...</string>
+    <string name="plugins_catalog_search_placeholder">Поиск плагинов в каталоге…</string>
     <string name="plugins_catalog_empty_title">Плагины в каталоге не найдены</string>
     <string name="plugins_catalog_empty_desc">Нет плагинов, подходящих под фильтр или запрос</string>
     <string name="plugins_catalog_update">Обновить</string>
@@ -1499,7 +1499,7 @@
     <string name="keys_status_configured">Задан</string>
     <string name="keys_status_not_set">Не задан</string>
     <string name="keys_add_key_placeholder">например, OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">например, sk-...</string>
+    <string name="keys_add_value_placeholder">например, sk-…</string>
     <string name="keys_action_open_url">Открыть документацию провайдера</string>
     <string name="keys_filter_all">Все</string>
 
@@ -1701,9 +1701,9 @@
     <string name="gif_play">Воспроизвести GIF</string>
     <string name="kanban_filter_placeholder">Фильтр задач…</string>
     <string name="logs_clipboard_label">Логи Hermes</string>
-    <string name="logs_search_placeholder">Поиск в логах...</string>
+    <string name="logs_search_placeholder">Поиск в логах…</string>
     <string name="mcp_no_match">Нет серверов по запросу &quot;%1$s&quot;</string>
-    <string name="mcp_search_placeholder">Поиск MCP-серверов...</string>
+    <string name="mcp_search_placeholder">Поиск MCP-серверов…</string>
     <string name="memory_learned_skills">Изученные навыки</string>
     <string name="memory_memories_facts">Воспоминания и факты</string>
     <string name="memory_recent_events">Недавние события самосовершенствования агента</string>
@@ -1728,7 +1728,7 @@
     <string name="moa_preset_label">Пресет:</string>
     <string name="moa_presets_note">Пресеты отображаются как модели у провайдера Mixture of Agents.</string>
     <string name="moa_reference_models">Референсные модели</string>
-    <string name="moa_search_providers">Поиск провайдеров...</string>
+    <string name="moa_search_providers">Поиск провайдеров…</string>
     <string name="moa_set_default">Сделать по умолчанию</string>
     <string name="moa_title">Mixture of Agents</string>
     <string name="model_aux_tasks_label">Вспомогательные задачи</string>
@@ -1743,9 +1743,9 @@
     <string name="model_new_sessions">применяется к новым сессиям</string>
     <string name="model_picker_loading">Загрузка моделей…</string>
     <string name="model_picker_no_models">Модели недоступны.</string>
-    <string name="model_picker_search">Поиск моделей и провайдеров...</string>
+    <string name="model_picker_search">Поиск моделей и провайдеров…</string>
     <string name="model_reset_all_auto">Сбросить всё на авто</string>
-    <string name="model_search_placeholder">Поиск моделей...</string>
+    <string name="model_search_placeholder">Поиск моделей…</string>
     <string name="model_set_aux">Задать вспомогательную: %1$s</string>
     <string name="model_set_main">Назначить основную модель</string>
     <string name="model_settings">Настройки модели</string>
@@ -1753,8 +1753,8 @@
     <string name="platform_disconnect_confirm_title">Отключить %1$s?</string>
     <string name="platform_disconnect_desc">Отключить платформу</string>
     <string name="platform_setup_qr">Настроить по QR-коду</string>
-    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir или https://...</string>
-    <string name="plugins_search_placeholder">Поиск плагинов...</string>
+    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir или https://…</string>
+    <string name="plugins_search_placeholder">Поиск плагинов…</string>
     <string name="profile_builder_placeholder">Опишите назначение этого профиля</string>
     <string name="profile_command">Команда: %1$s</string>
     <string name="profile_remove_server">Удалить сервер</string>
@@ -1797,7 +1797,7 @@
     <string name="system_checkpoint_prune">Очистка контрольных точек</string>
     <string name="system_config_migrate">Миграция конфигурации</string>
     <string name="system_curator_run">Запуск куратора</string>
-    <string name="system_more_lines">... ещё строк: %1$d</string>
+    <string name="system_more_lines">… ещё строк: %1$d</string>
     <string name="system_prompt_size_check">Проверка размера промпта</string>
     <string name="system_security_audit">Аудит безопасности</string>
     <string name="system_skills_update">Обновление навыков</string>
@@ -1831,9 +1831,9 @@
     <string name="task_progress_open_details">Открыть детали задачи</string>
     <string name="tool_duration">Длительность: %1$s</string>
     <string name="tool_redacted">· скрыто</string>
-    <string name="toolsets_search_placeholder">Поиск наборов инструментов...</string>
+    <string name="toolsets_search_placeholder">Поиск наборов инструментов…</string>
     <string name="webhooks_delete_subscription">Удалить подписку</string>
-    <string name="webhooks_placeholder">Что делает этот вебхук...</string>
+    <string name="webhooks_placeholder">Что делает этот вебхук…</string>
     <string name="webhooks_receiver_url">URL получателя: %1$s</string>
     <string name="webhooks_secret_configured">Секрет настроен</string>
     <string name="system_dump">Дамп</string>

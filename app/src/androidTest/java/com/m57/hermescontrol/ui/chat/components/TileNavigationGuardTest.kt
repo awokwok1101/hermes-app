@@ -25,7 +25,7 @@ class TileNavigationGuardTest {
         var cancelled = false
         compose.setContent {
             allowed =
-                TileNavigationGuard(PendingNewChatNavigation(1, fromTile = true), true, false, {}) {
+                tileNavigationGuard(PendingNewChatNavigation(1, fromTile = true), true, false, {}) {
                     cancelled = true
                 }
         }
@@ -45,7 +45,7 @@ class TileNavigationGuardTest {
         var allowed = true
         restoration.setContent {
             allowed =
-                TileNavigationGuard(request.value, true, false, {
+                tileNavigationGuard(request.value, true, false, {
                     confirmed = true
                     request.value = null
                 }) {}
@@ -70,7 +70,7 @@ class TileNavigationGuardTest {
         val deferred = mutableStateOf(true)
         var allowed = true
         compose.setContent {
-            allowed = TileNavigationGuard(PendingNewChatNavigation(1, fromTile = true), false, deferred.value, {}) {}
+            allowed = tileNavigationGuard(PendingNewChatNavigation(1, fromTile = true), false, deferred.value, {}) {}
         }
         compose.runOnIdle {
             assertFalse(allowed)

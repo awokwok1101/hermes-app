@@ -512,7 +512,7 @@
     <string name="kanban_task_actions">Azioni attività</string>
     <string name="kanban_reclaim_task">Rivendica attività</string>
     <string name="kanban_no_comments">Ancora nessun commento.</string>
-    <string name="kanban_write_comment">Scrivi un commento...</string>
+    <string name="kanban_write_comment">Scrivi un commento…</string>
     <string name="kanban_note_requeue">Nota e rimetti in coda</string>
     <string name="kanban_comment">Commenta</string>
     <string name="kanban_worker_log">Output log del worker</string>
@@ -1057,7 +1057,7 @@
     <string name="plugins_hide_from_sidebar">Nascondi dalla barra laterale</string>
     <string name="plugins_tab_installed">Installati</string>
     <string name="plugins_tab_catalog">Catalogo</string>
-    <string name="plugins_catalog_search_placeholder">Cerca plugin nel catalogo...</string>
+    <string name="plugins_catalog_search_placeholder">Cerca plugin nel catalogo…</string>
     <string name="plugins_catalog_empty_title">Nessun plugin trovato nel catalogo</string>
     <string name="plugins_catalog_empty_desc">Nessun plugin corrisponde al filtro o alla ricerca</string>
     <string name="plugins_catalog_update">Aggiorna</string>
@@ -1257,7 +1257,7 @@
     <string name="keys_status_configured">Configurato</string>
     <string name="keys_status_not_set">Non impostato</string>
     <string name="keys_add_key_placeholder">es. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">es. sk-...</string>
+    <string name="keys_add_value_placeholder">es. sk-…</string>
     <string name="keys_action_open_url">Apri documentazione del provider</string>
     <string name="keys_filter_all">Tutti</string>
     <string name="files_root_label">Radice file gestiti</string>
@@ -1426,9 +1426,9 @@
     <string name="gif_play">Riproduci GIF</string>
     <string name="kanban_filter_placeholder">Filtra attività…</string>
     <string name="logs_clipboard_label">Log di Hermes</string>
-    <string name="logs_search_placeholder">Cerca nei log...</string>
+    <string name="logs_search_placeholder">Cerca nei log…</string>
     <string name="mcp_no_match">Nessun server corrisponde a "%1$s"</string>
-    <string name="mcp_search_placeholder">Cerca server MCP...</string>
+    <string name="mcp_search_placeholder">Cerca server MCP…</string>
     <string name="memory_learned_skills">Skill apprese</string>
     <string name="memory_memories_facts">Memorie e fatti</string>
     <string name="memory_recent_events">Eventi recenti di auto-miglioramento dell\'agente</string>
@@ -1451,7 +1451,7 @@
     <string name="moa_preset_label">Preset:</string>
     <string name="moa_presets_note">I preset appaiono come modelli sotto il provider Mixture of Agents.</string>
     <string name="moa_reference_models">Modelli di riferimento</string>
-    <string name="moa_search_providers">Cerca provider...</string>
+    <string name="moa_search_providers">Cerca provider…</string>
     <string name="moa_set_default">Imposta come predefinito</string>
     <string name="moa_title">Mixture of Agents</string>
     <string name="model_aux_tasks_label">Attività ausiliarie</string>
@@ -1879,7 +1879,7 @@
     <string name="sessions_undo_failed">Annullamento non riuscito. Aggiorna la cronologia per verificare lo stato corrente.</string>
     <string name="settings_keep_screen_awake_desc">Impedisci lo spegnimento dello schermo mentre la chat è visibile. Consuma più batteria.</string>
     <string name="settings_keep_screen_awake_title">Mantieni schermo attivo</string>
-    <string name="settings_notify_kanban_alerts_desc">Mostra notifiche al completamento delle attività Kanban o quando richiedono attenzione</string>
+    <string name="settings_notify_kanban_alerts_desc">Mostra notifiche al completamento delle attività Kanban o quando richiedono attenzione su fino a %1$d bacheche attive</string>
     <string name="settings_notify_kanban_alerts_title">Avvisi Kanban</string>
     <string name="subagent_control_error">Impossibile confermare l\'azione. Controlla la connessione e riprova.</string>
     <string name="subagent_control_not_found">Il subagente è già terminato o non è disponibile.</string>

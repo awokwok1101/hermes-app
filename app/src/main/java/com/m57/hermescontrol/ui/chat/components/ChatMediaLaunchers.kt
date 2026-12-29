@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -360,7 +361,7 @@ fun rememberChatMediaLaunchers(
     // maxAmplitude is the PEAK since the last read, so this poller must stay
     // the ONLY caller while recording. sqrt compression spreads speech
     // dynamics the way Telegram's RMS/1800 normalization does.
-    val recordingAmplitude = remember { mutableStateOf(0f) }
+    val recordingAmplitude = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(isRecordingVoice) {
         if (isRecordingVoice) {
             while (isRecordingVoice) {
@@ -377,8 +378,9 @@ fun rememberChatMediaLaunchers(
         try {
             val timeStamp =
                 SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
             val photoFile =
-                File.createTempFile("camera_${timeStamp}_", ".jpg", context.cacheDir)
+                File.createTempFile("camera_${timeStamp}_", ".jpg", sharedDir)
             val uri =
                 FileProvider.getUriForFile(
                     context,

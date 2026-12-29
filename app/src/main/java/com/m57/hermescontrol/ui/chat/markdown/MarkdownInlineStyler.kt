@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -24,6 +25,53 @@ object MarkdownInlineStyler {
             """https?://[^\s<>'"\)\],;]+(?<![.\),;])""",
             RegexOption.IGNORE_CASE,
         )
+
+    private val AUTOLINK_PATTERN =
+        Regex(
+            """<(https?://[^\s<>]+|mailto:[^\s<>]+)>""",
+            RegexOption.IGNORE_CASE,
+        )
+
+    private val HTML_ENTITY_PATTERN =
+        Regex("""&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);""")
+
+    private val NAMED_ENTITIES =
+        mapOf(
+            "amp" to "&",
+            "lt" to "<",
+            "gt" to ">",
+            "quot" to "\"",
+            "apos" to "'",
+            "nbsp" to "\u00A0",
+            "copy" to "©",
+            "reg" to "®",
+            "trade" to "™",
+            "mdash" to "—",
+            "ndash" to "–",
+            "hellip" to "…",
+            "rarr" to "→",
+            "larr" to "←",
+            "uarr" to "↑",
+            "darr" to "↓",
+        )
+
+    private fun isEscapablePunctuation(ch: Char): Boolean =
+        ch in "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+
+    private fun decodeHtmlEntity(match: MatchResult): String? {
+        val body = match.groupValues[1]
+        return when {
+            body.startsWith("#x", ignoreCase = true) ->
+                body.substring(2).toIntOrNull(16)?.let { code ->
+                    if (code in 0..0x10FFFF) String(Character.toChars(code)) else null
+                }
+            body.startsWith("#") ->
+                body.substring(1).toIntOrNull(10)?.let { code ->
+                    if (code in 0..0x10FFFF) String(Character.toChars(code)) else null
+                }
+            else -> NAMED_ENTITIES[body] ?: NAMED_ENTITIES[body.lowercase()]
+        }
+    }
 
     fun parseInline(
         text: String,
@@ -71,10 +119,20 @@ object MarkdownInlineStyler {
             val src = text
 
             while (i < src.length) {
-                // Cheap prefix gate: URL_PATTERN only matches at "http(s)://", so skip the regex elsewhere.
+                // Cheap prefix gates so regexes only run where a match can start.
                 val urlMatch =
                     if (src.startsWith("http", i, ignoreCase = true)) URL_PATTERN.matchAt(src, i) else null
+                val autolinkMatch =
+                    if (src[i] == '<') AUTOLINK_PATTERN.matchAt(src, i) else null
+                val entityMatch =
+                    if (src[i] == '&') HTML_ENTITY_PATTERN.matchAt(src, i) else null
                 when {
+                    // CommonMark backslash escape for ASCII punctuation: \* \_ \` \[ \# etc.
+                    src[i] == '\\' && i + 1 < src.length && isEscapablePunctuation(src[i + 1]) -> {
+                        append(src[i + 1])
+                        i += 2
+                    }
+
                     // Inline code is opaque to emphasis parsing, and delimiters must match by run length.
                     src[i] == '`' -> {
                         var runEnd = i
@@ -101,8 +159,8 @@ object MarkdownInlineStyler {
                             withStyle(
                                 SpanStyle(
                                     fontFamily = FontFamily.Monospace,
-                                    fontSize = 14.sp,
-                                    background = textColor.copy(alpha = 0.16f),
+                                    fontSize = 13.5.sp,
+                                    background = textColor.copy(alpha = 0.12f),
                                 ),
                             ) {
                                 appendSearchable(content, searchQuery, searchHighlightColor)
@@ -197,6 +255,58 @@ object MarkdownInlineStyler {
                         }
                     }
 
+                    // _italic_ (only at non-alphanumeric boundaries so snake_case_var stays intact)
+                    src[i] == '_' &&
+                        (i == 0 || !src[i - 1].isLetterOrDigit()) &&
+                        i + 1 < src.length && !src[i + 1].isWhitespace() -> {
+                        val close = src.indexOf('_', i + 1)
+                        val validClose =
+                            close > i + 1 &&
+                                !src[close - 1].isWhitespace() &&
+                                (close + 1 >= src.length || !src[close + 1].isLetterOrDigit())
+                        if (validClose) {
+                            val raw = src.substring(i + 1, close)
+                            val nested =
+                                parseInlineSource(
+                                    raw,
+                                    textColor,
+                                    searchQuery,
+                                    isCurrentMatch,
+                                    linkColor,
+                                    highlights,
+                                    isRtl,
+                                )
+                            withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(nested) }
+                            i = close + 1
+                        } else {
+                            append(src[i])
+                            i++
+                        }
+                    }
+
+                    // <u>underline</u>
+                    src.startsWith("<u>", i, ignoreCase = true) -> {
+                        val end = src.indexOf("</u>", i + 3, ignoreCase = true)
+                        if (end != -1) {
+                            val raw = src.substring(i + 3, end)
+                            val nested =
+                                parseInlineSource(
+                                    raw,
+                                    textColor,
+                                    searchQuery,
+                                    isCurrentMatch,
+                                    linkColor,
+                                    highlights,
+                                    isRtl,
+                                )
+                            withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append(nested) }
+                            i = end + 4
+                        } else {
+                            append(src[i])
+                            i++
+                        }
+                    }
+
                     // ==highlight==
                     src.startsWith("==", i) -> {
                         val end = src.indexOf("==", i + 2)
@@ -270,8 +380,9 @@ object MarkdownInlineStyler {
                             withStyle(
                                 SpanStyle(
                                     baselineShift = BaselineShift.Superscript,
-                                    color = linkColor,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                    color = linkColor.copy(alpha = 0.8f),
+                                    fontWeight = FontWeight.Medium,
                                 ),
                             ) {
                                 append("[$id]")
@@ -291,7 +402,7 @@ object MarkdownInlineStyler {
                             if (urlEnd != -1) {
                                 val label = src.substring(i + 1, close)
                                 val url = src.substring(close + 2, urlEnd)
-                                pushLink(LinkAnnotation.Url(url))
+                                pushLink(LinkAnnotation.Url(url, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
                                 pushStringAnnotation(LINK_ANNOTATION_TAG, url)
                                 val labelText =
                                     parseInlineSource(
@@ -319,11 +430,32 @@ object MarkdownInlineStyler {
                         }
                     }
 
+                    // Angle-bracket autolink: <https://example.com> or <mailto:a@b.com>
+                    autolinkMatch != null -> {
+                        val rawUrl = autolinkMatch.groupValues[1]
+                        val display = rawUrl.removePrefix("mailto:")
+                        val displayText = if (isRtl) BidiUtils.wrapLtrIsolate(display) else display
+                        pushLink(LinkAnnotation.Url(rawUrl, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
+                        pushStringAnnotation(LINK_ANNOTATION_TAG, rawUrl)
+                        withStyle(SpanStyle(color = linkColor)) {
+                            append(displayText)
+                        }
+                        pop()
+                        pop()
+                        i = autolinkMatch.range.last + 1
+                    }
+
+                    // HTML entity: &amp; &lt; &gt; &quot; etc.
+                    entityMatch != null && decodeHtmlEntity(entityMatch) != null -> {
+                        append(decodeHtmlEntity(entityMatch)!!)
+                        i = entityMatch.range.last + 1
+                    }
+
                     // bare URL
                     urlMatch != null -> {
                         val url = urlMatch.value
                         val urlToAppend = if (isRtl) BidiUtils.wrapLtrIsolate(url) else url
-                        pushLink(LinkAnnotation.Url(url))
+                        pushLink(LinkAnnotation.Url(url, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
                         pushStringAnnotation(LINK_ANNOTATION_TAG, url)
                         withStyle(SpanStyle(color = linkColor)) {
                             append(urlToAppend)

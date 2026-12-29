@@ -10506,7 +10506,6 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         voiceLiveDelegate.endCall("viewmodel_cleared")
         subagentsDelegate.closeSubagentTranscript()
         sessionControlDelegate.reset()

@@ -17,7 +17,7 @@
     <string name="tls_ca_fingerprint">SHA-256：%1$s</string>
     <string name="tls_ca_empty">此來源中沒有 CA 憑證。</string>
     <string name="tls_ca_load_error">無法讀取 Android CA 儲存。重新開啟選擇器並重試。</string>
-    <string name="tls_ca_loading">正在讀取 Android CA 商店...</string>
+    <string name="tls_ca_loading">正在讀取 Android CA 商店…</string>
     <string name="tls_type_tls">TLS：伺服器 CA 限制</string>
     <string name="tls_type_mtls">mTLS：客戶端身份</string>
 </resources>

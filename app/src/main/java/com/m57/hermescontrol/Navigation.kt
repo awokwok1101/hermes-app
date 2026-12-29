@@ -1,5 +1,12 @@
 package com.m57.hermescontrol
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+
 import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
@@ -484,6 +491,14 @@ fun MainNavigation(sessionId: String? = null) {
                     onBack = { NavigationController.goBack() },
                     entryProvider =
                         appEntryProvider(sessionId, openDrawer),
+                    transitionSpec = {
+                        (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 16 }) togetherWith
+                            fadeOut(tween(160))
+                    },
+                    popTransitionSpec = {
+                        fadeIn(tween(200)) togetherWith
+                            (fadeOut(tween(160)) + slideOutHorizontally(tween(180)) { it / 16 })
+                    },
                     modifier =
                         Modifier
                             .padding(paddingValues)

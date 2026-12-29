@@ -33,7 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -255,6 +260,7 @@ fun MarkdownText(
                 highlights = highlights,
                 onImageClick = onImageClick,
                 onArtifactClick = onArtifactClick,
+                animateEntrance = isStreaming,
             )
         }
     }
@@ -272,8 +278,19 @@ private fun MarkdownBlockList(
     highlights: SearchHighlightColors,
     onImageClick: (ImageViewerModel) -> Unit,
     onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)?,
+    animateEntrance: Boolean = false,
 ) {
-    for (block in blocks) {
+    for ((blockIndex, block) in blocks.withIndex()) {
+        val blockAlpha = remember(blockIndex, animateEntrance) { Animatable(if (animateEntrance) 0f else 1f) }
+        if (animateEntrance) {
+            LaunchedEffect(blockIndex) {
+                blockAlpha.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                )
+            }
+        }
+        Box(modifier = Modifier.graphicsLayer { alpha = blockAlpha.value }) {
         when (block) {
             is MdBlock.Code -> {
                 com.m57.hermescontrol.ui.chat.components.CodeBlockCard(
@@ -289,14 +306,17 @@ private fun MarkdownBlockList(
             }
 
             is MdBlock.Math -> {
-                LatexAutoWrap(
-                    latex = block.latex,
-                    config =
+                val mathConfig =
+                    remember(textColor) {
                         LatexConfig(
                             fontSize = 18.sp,
                             theme = LatexTheme.light(color = textColor, backgroundColor = Color.Transparent),
                             accessibilityEnabled = true,
-                        ),
+                        )
+                    }
+                LatexAutoWrap(
+                    latex = block.latex,
+                    config = mathConfig,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 )
             }
@@ -480,7 +500,7 @@ private fun MarkdownBlockList(
                                         alpha = 0.6f,
                                     )
                                 },
-                            modifier = Modifier.size(20.dp).padding(top = 2.dp, end = 10.dp),
+                            modifier = Modifier.padding(top = 3.dp, end = 10.dp).size(18.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             MarkdownInlineText(
@@ -531,8 +551,8 @@ private fun MarkdownBlockList(
                         Text(
                             text = "${block.index}.",
                             color = textColor,
-                            style = bodyStyle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
-                            modifier = Modifier.width(36.dp).padding(end = 6.dp),
+                            style = bodyStyle.copy(fontWeight = FontWeight.Normal),
+                            modifier = Modifier.width(26.dp).padding(end = 6.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             MarkdownInlineText(
@@ -582,10 +602,10 @@ private fun MarkdownBlockList(
                         Box(
                             modifier =
                                 Modifier
-                                    .width(3.dp)
+                                    .width(2.dp)
                                     .fillMaxHeight()
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(MaterialTheme.colorScheme.onSurfaceVariant),
+                                    .clip(RoundedCornerShape(1.dp))
+                                    .background(textColor.copy(alpha = 0.28f)),
                         )
                         Spacer(modifier = Modifier.width(14.dp))
                         val nestedBlocks = remember(block.text) { parseBlocks(block.text) }
@@ -793,6 +813,7 @@ private fun MarkdownBlockList(
                     )
                 }
             }
+        }
         }
     }
 }

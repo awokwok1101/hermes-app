@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.data.remote
 
 import android.app.Activity
+import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -34,7 +35,7 @@ object ClientCertificates {
     val state get() = registry.state
     private val chooserBusy = AtomicBoolean()
     private val main by lazy { Handler(Looper.getMainLooper()) }
-    private lateinit var app: Context
+    private lateinit var app: Application
     private val trust get() = ServerTrust.manager
     private val sockets by lazy {
         CertificateSocketFactory(
@@ -46,7 +47,7 @@ object ClientCertificates {
     }
 
     fun initialize(context: Context) {
-        app = context.applicationContext
+        app = context.applicationContext as Application
         val values = preferences().all
         val initial =
             values

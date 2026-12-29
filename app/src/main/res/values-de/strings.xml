@@ -2034,7 +2034,7 @@
     <string name="sessions_undo_failed">Rückgängig fehlgeschlagen. Aktualisiere den Verlauf, um den aktuellen Status zu prüfen.</string>
     <string name="settings_keep_screen_awake_desc">Display-Timeout verhindern, solange der Chat sichtbar ist. Verbraucht mehr Akku.</string>
     <string name="settings_keep_screen_awake_title">Bildschirm eingeschaltet lassen</string>
-    <string name="settings_notify_kanban_alerts_desc">Benachrichtigungen anzeigen, wenn Kanban-Aufgaben abgeschlossen werden oder Aufmerksamkeit erfordern</string>
+    <string name="settings_notify_kanban_alerts_desc">Benachrichtigungen anzeigen, wenn Aufgaben auf bis zu %1$d aktiven Boards abgeschlossen werden oder Aufmerksamkeit erfordern</string>
     <string name="settings_notify_kanban_alerts_title">Kanban-Benachrichtigungen</string>
     <string name="subagent_control_error">Aktion konnte nicht bestätigt werden. Verbindung prüfen und erneut versuchen.</string>
     <string name="subagent_control_not_found">Der Subagent ist bereits beendet oder nicht verfügbar.</string>

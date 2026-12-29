@@ -62,8 +62,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -75,6 +75,8 @@ import com.m57.hermescontrol.theme.CodeTerminalMuted
 import com.m57.hermescontrol.theme.CodeTerminalText
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.SearchHighlightColors
+import com.m57.hermescontrol.theme.fonts.CustomFontTarget
+import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
 import com.m57.hermescontrol.theme.searchHighlightColors
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactKind
 import com.m57.hermescontrol.ui.chat.artifacts.ArtifactModel
@@ -84,7 +86,6 @@ import com.m57.hermescontrol.ui.chat.artifacts.detectArtifact
 import com.m57.hermescontrol.ui.common.HermesTooltip
 import kotlinx.coroutines.delay
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
-import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
 /**
  * Dedicated fenced-code-block presentation (ChatGPT-style): a rounded elevated
@@ -161,79 +162,86 @@ fun CodeBlockCard(
         color = CodeBlockBg,
         border = cardBorder,
     ) {
+        val showHeaderRow = isPreviewable || headerLabel != null
+        val triggerCopy: () -> Unit = {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
+            copied = true
+            onCopy(code)
+        }
         Column {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (headerLabel != null) {
-                        Icon(
-                            imageVector = Icons.Filled.Code,
-                            contentDescription = null,
-                            tint = CodeTerminalMuted,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = headerLabel,
-                            style =
-                                MaterialTheme.typography.labelLarge.copy(
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = CodeTerminalMuted,
-                                ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (artifact != null && onPreview != null) {
-                        Row(
-                            modifier =
-                                Modifier
-                                    .clip(pillShape)
-                                    .background(pillBackground)
-                                    .padding(3.dp)
-                                    .testTagForArtifactKind(artifact.kind),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            PillToggleButton(
-                                selected = !showingPreview,
-                                onClick = { showingPreview = false },
-                                icon = Icons.Filled.Code,
-                                label = stringResource(R.string.artifact_tab_source),
+            if (showHeaderRow) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 4.dp, bottom = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (headerLabel != null) {
+                            Icon(
+                                imageVector = Icons.Filled.Code,
+                                contentDescription = null,
+                                tint = CodeTerminalMuted,
+                                modifier = Modifier.size(15.dp),
                             )
-                            PillToggleButton(
-                                selected = showingPreview,
-                                onClick = { showingPreview = true },
-                                icon = Icons.Filled.PlayArrow,
-                                label = stringResource(R.string.artifact_tab_preview),
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = headerLabel,
+                                style =
+                                    MaterialTheme.typography.labelMedium.copy(
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = CodeTerminalMuted,
+                                    ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    // Previewable cards keep Copy in the fullscreen toolbar only.
-                    if (!isPreviewable) {
-                        TextButton(
-                            onClick = {
-                                val clipboard =
-                                    context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                clipboard?.setPrimaryClip(ClipData.newPlainText(null, code))
-                                copied = true
-                                onCopy(code)
-                            },
-                        ) {
-                            Icon(
-                                imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                                contentDescription =
-                                    stringResource(
-                                        if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
-                                    ),
-                                tint = CodeTerminalMuted,
-                                modifier = Modifier.size(18.dp),
-                            )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (artifact != null && onPreview != null) {
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .clip(pillShape)
+                                        .background(pillBackground)
+                                        .padding(3.dp)
+                                        .testTagForArtifactKind(artifact.kind),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                PillToggleButton(
+                                    selected = !showingPreview,
+                                    onClick = { showingPreview = false },
+                                    icon = Icons.Filled.Code,
+                                    label = stringResource(R.string.artifact_tab_source),
+                                )
+                                PillToggleButton(
+                                    selected = showingPreview,
+                                    onClick = { showingPreview = true },
+                                    icon = Icons.Filled.PlayArrow,
+                                    label = stringResource(R.string.artifact_tab_preview),
+                                )
+                            }
+                        }
+                        if (!isPreviewable) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .clickable(onClick = triggerCopy),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                                    contentDescription =
+                                        stringResource(
+                                            if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
+                                        ),
+                                    tint = CodeTerminalMuted,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -299,16 +307,52 @@ fun CodeBlockCard(
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Text(
                                 text = displayCode,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = codeFontSize,
-                                lineHeight = 20.sp,
-                                color = CodeTerminalText,
+                                style =
+                                    rememberCustomTextStyle(
+                                        target = CustomFontTarget.CODE_BLOCK,
+                                        base =
+                                            MaterialTheme.typography.bodySmall.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = codeFontSize,
+                                                lineHeight = 17.5.sp,
+                                                color = CodeTerminalText,
+                                                lineBreak = LineBreak.Simple,
+                                            ),
+                                    ),
                                 softWrap = true,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
+                                        .padding(
+                                            start = 16.dp,
+                                            end = if (showHeaderRow) 16.dp else 44.dp,
+                                            top = if (showHeaderRow) 6.dp else 12.dp,
+                                            bottom = 14.dp,
+                                        ),
                             )
+                        }
+                        if (!showHeaderRow && !isPreviewable) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 6.dp, end = 6.dp)
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .background(CodeBlockBg.copy(alpha = 0.85f))
+                                        .clickable(onClick = triggerCopy),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                                    contentDescription =
+                                        stringResource(
+                                            if (copied) R.string.content_desc_copied else R.string.content_desc_copy,
+                                        ),
+                                    tint = CodeTerminalMuted,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
                         if (isPreviewable) {
                             // Bottom fade: hints the source continues below the

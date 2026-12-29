@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -38,11 +39,11 @@ class ChatSearchState {
     var matchTargets by mutableStateOf(emptyList<SearchTarget>())
         internal set
 
-    var currentIndex by mutableStateOf(-1)
+    var currentIndex by mutableIntStateOf(-1)
         internal set
 
     /** Exact total before the cap; [matchCapped] renders the counter as `N+`. */
-    var matchTotal by mutableStateOf(0)
+    var matchTotal by mutableIntStateOf(0)
         internal set
 
     var matchCapped by mutableStateOf(false)

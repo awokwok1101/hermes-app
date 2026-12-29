@@ -12,7 +12,10 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenuItem
@@ -54,10 +57,14 @@ internal fun ChatOverflowMenuContent(
     isHistoricalTimeline: Boolean,
     canManageSession: Boolean,
     artifactsCount: Int = 0,
+    activityBadgeCount: Int = 0,
+    showContextBar: Boolean = true,
     keepScreenAwake: Boolean,
     keepConnectedInBackground: Boolean,
     onOpenConnectionSwitcher: () -> Unit,
     onOpenArtifacts: () -> Unit = {},
+    onOpenActivity: () -> Unit = {},
+    onToggleContextBar: () -> Unit = {},
     onOpenMcpToggle: () -> Unit,
     onOpenTimeline: () -> Unit,
     onToggleSearch: () -> Unit,
@@ -129,6 +136,26 @@ internal fun ChatOverflowMenuContent(
         enabled = hasCurrentSession || artifactsCount > 0,
         onClick = onOpenArtifacts,
         modifier = Modifier.testTag("chat_menu_artifacts"),
+    )
+
+    DropdownMenuItem(
+        text = {
+            Text(
+                if (activityBadgeCount > 0) {
+                    "${stringResource(R.string.chat_activity_title)} ($activityBadgeCount)"
+                } else {
+                    stringResource(R.string.chat_activity_title)
+                },
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Filled.Notifications,
+                contentDescription = null,
+            )
+        },
+        onClick = onOpenActivity,
+        modifier = Modifier.testTag("chat_menu_activity"),
     )
 
     DropdownMenuItem(
@@ -223,6 +250,22 @@ internal fun ChatOverflowMenuContent(
     }
 
     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+    DropdownMenuItem(
+        text = {
+            Text(
+                if (showContextBar) "Hide context bar" else "Show context bar",
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = if (showContextBar) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                contentDescription = null,
+            )
+        },
+        onClick = onToggleContextBar,
+        modifier = Modifier.testTag("chat_menu_toggle_context_bar"),
+    )
 
     ChatKeepScreenAwakeMenuItem(
         checked = keepScreenAwake,

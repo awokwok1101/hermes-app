@@ -5,7 +5,6 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -13,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -29,54 +26,74 @@ import com.hrm.latex.renderer.model.LatexTheme
 import com.m57.hermescontrol.theme.SearchHighlightColors
 import com.m57.hermescontrol.util.BidiUtils
 
+private data class DottedUnderlineSegment(
+    val xStart: Float,
+    val xEnd: Float,
+    val baseline: Float,
+)
+
+private fun computeLinkUnderlineSegments(
+    annotated: AnnotatedString,
+    layout: TextLayoutResult,
+): List<DottedUnderlineSegment> {
+    val ranges = annotated.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotated.length)
+    if (ranges.isEmpty()) return emptyList()
+    val segments = mutableListOf<DottedUnderlineSegment>()
+    for (range in ranges) {
+        if (range.end <= range.start || range.end > annotated.length) continue
+        try {
+            val firstLine = layout.getLineForOffset(range.start)
+            val lastLine = layout.getLineForOffset(range.end - 1)
+            for (line in firstLine..lastLine) {
+                val xStart =
+                    if (line == firstLine) {
+                        layout.horizontalPositionFor(range.start, line)
+                    } else {
+                        layout.getLineLeft(line)
+                    }
+                val xEnd =
+                    if (line == lastLine) {
+                        layout.horizontalPositionFor(range.end, line)
+                    } else {
+                        layout.getLineRight(line)
+                    }
+                if (xEnd > xStart) {
+                    segments.add(DottedUnderlineSegment(xStart, xEnd, layout.getLineBaseline(line)))
+                }
+            }
+        } catch (_: Exception) {
+            // Stale layout during streaming update; next layout pass recomputes.
+        }
+    }
+    return segments
+}
+
 /**
- * Dotted underline under every link range, drawn from the live text layout so
- * wrapped links get one dotted segment per line. Compose's [androidx.compose.ui.text.style.TextDecoration]
- * only offers a solid underline, hence the dashed drawBehind pass.
+ * Dotted underline under every link range using cached per-line coordinates and
+ * crisp circular dots so wrapped links stay dotted across all Android GPUs
+ * without running binary search on every scroll frame.
  */
 private fun Modifier.dottedLinkUnderline(
-    annotated: AnnotatedString,
-    layoutState: MutableState<TextLayoutResult?>,
+    segmentsState: MutableState<List<DottedUnderlineSegment>>,
     color: Color,
 ): Modifier =
     drawBehind {
-        val layout = layoutState.value ?: return@drawBehind
-        val ranges = annotated.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotated.length)
-        if (ranges.isEmpty()) return@drawBehind
-        val effect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.dp.toPx()))
-        val strokeWidth = 1.dp.toPx()
-        val dropBelowBaseline = 2.dp.toPx()
-        for (range in ranges) {
-            if (range.end <= range.start) continue
-            try {
-                val firstLine = layout.getLineForOffset(range.start)
-                val lastLine = layout.getLineForOffset(range.end - 1)
-                for (line in firstLine..lastLine) {
-                    val xStart =
-                        if (line == firstLine) {
-                            layout.horizontalPositionFor(range.start, line)
-                        } else {
-                            layout.getLineLeft(line)
-                        }
-                    val xEnd =
-                        if (line == lastLine) {
-                            layout.horizontalPositionFor(range.end, line)
-                        } else {
-                            layout.getLineRight(line)
-                        }
-                    val y = layout.getLineBaseline(line) + dropBelowBaseline
-                    drawLine(
-                        color = color,
-                        start = Offset(xStart, y),
-                        end = Offset(xEnd, y),
-                        strokeWidth = strokeWidth,
-                        pathEffect = effect,
-                        cap = StrokeCap.Round,
-                    )
-                }
-            } catch (e: Exception) {
-                // Stale layout from the previous text during a streaming
-                // update; the next layout pass redraws with fresh metrics.
+        val segments = segmentsState.value
+        if (segments.isEmpty()) return@drawBehind
+        val dotRadius = 0.85.dp.toPx()
+        val dotSpacing = 3.2.dp.toPx()
+        val dropBelowBaseline = 2.8.dp.toPx()
+        val dotColor = color.copy(alpha = 0.78f)
+        for (segment in segments) {
+            val y = segment.baseline + dropBelowBaseline
+            var x = segment.xStart + dotRadius
+            while (x <= segment.xEnd) {
+                drawCircle(
+                    color = dotColor,
+                    radius = dotRadius,
+                    center = Offset(x, y),
+                )
+                x += dotSpacing
             }
         }
     }
@@ -127,8 +144,7 @@ fun MarkdownInlineText(
         remember(text, isRtl) {
             if (isRtl) BidiUtils.anchorTrailingRtl(text) else text
         }
-    val linkLayoutState = remember { mutableStateOf<TextLayoutResult?>(null) }
-    LaunchedEffect(processedText) { linkLayoutState.value = null }
+    val linkSegmentsState = remember { mutableStateOf<List<DottedUnderlineSegment>>(emptyList()) }
 
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         val segments = remember(processedText) { splitInlineMath(processedText) }
@@ -145,12 +161,19 @@ fun MarkdownInlineText(
                         isRtl = isRtl,
                     )
                 }
+            val hasLinks =
+                remember(annotatedText) {
+                    annotatedText.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotatedText.length).isNotEmpty()
+                }
             Text(
                 text = annotatedText,
                 color = textColor,
                 style = resolvedStyle,
-                modifier = modifier.dottedLinkUnderline(annotatedText, linkLayoutState, linkColor),
-                onTextLayout = { linkLayoutState.value = it },
+                modifier = if (hasLinks) modifier.dottedLinkUnderline(linkSegmentsState, linkColor) else modifier,
+                onTextLayout = { layout ->
+                    linkSegmentsState.value =
+                        if (hasLinks) computeLinkUnderlineSegments(annotatedText, layout) else emptyList()
+                },
             )
             return@CompositionLocalProvider
         }
@@ -210,13 +233,20 @@ fun MarkdownInlineText(
                     }
                 }
             }
+        val hasLinks =
+            remember(annotated) {
+                annotated.getStringAnnotations(MarkdownInlineStyler.LINK_ANNOTATION_TAG, 0, annotated.length).isNotEmpty()
+            }
         Text(
             text = annotated,
             inlineContent = inlineContent,
             color = textColor,
             style = resolvedStyle,
-            modifier = modifier.dottedLinkUnderline(annotated, linkLayoutState, linkColor),
-            onTextLayout = { linkLayoutState.value = it },
+            modifier = if (hasLinks) modifier.dottedLinkUnderline(linkSegmentsState, linkColor) else modifier,
+            onTextLayout = { layout ->
+                linkSegmentsState.value =
+                    if (hasLinks) computeLinkUnderlineSegments(annotated, layout) else emptyList()
+            },
         )
     }
 }

@@ -519,7 +519,8 @@ private fun openManagedFile(
                         entry.name
                             .replace(Regex("[^A-Za-z0-9._-]"), "_")
                             .takeIf { it.isNotBlank() } ?: "file"
-                    val file = File(context.cacheDir, "hermes_files_$safeName")
+                    val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
+                    val file = File(sharedDir, "hermes_files_$safeName")
                     file.writeBytes(bytes)
                     val uri =
                         FileProvider.getUriForFile(

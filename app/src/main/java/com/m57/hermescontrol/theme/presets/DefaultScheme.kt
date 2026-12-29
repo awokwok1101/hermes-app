@@ -14,9 +14,9 @@ private val SlateDarkBg1 = Color(0xFF171C1E)
 private val SlateDarkBg2 = Color(0xFF1B2022)
 private val SlateDarkBg3 = Color(0xFF252B2D)
 private val SlateDarkBg4 = Color(0xFF303638)
-private val SlateDarkFg1 = Color(0xFFDEE3E5)
+private val SlateDarkFg1 = Color(0xFFECEEEF)
 private val SlateDarkFg2 = Color(0xFFCEE7EC)
-private val SlateDarkFg3 = Color(0xFFBEC8CA)
+private val SlateDarkFg3 = Color(0xFFC8D0D2)
 private val SlateGray = Color(0xFF889294) // same neutral gray in both modes
 
 // "Bright" accents — high-visibility variants against dark surfaces.

@@ -152,6 +152,8 @@ fun HermesScaffold(
     pinTopBar: Boolean = false,
     /** Show the app-wide connection-lost banner (issue #1686). Chat opts out; it has its own. */
     showConnectionBanner: Boolean = true,
+    overlayTopBar: Boolean = false,
+    customTopBar: (@Composable () -> Unit)? = null,
     snackbarHost: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -177,6 +179,12 @@ fun HermesScaffold(
                 ActionFeedbackSnackbarHost(feedbackHostState)
             },
             topBar = {
+                if (overlayTopBar) {
+                    // Overlay headers draw above the content with their own gradient scrim
+                    // instead of shifting TopAppBar background color on scroll.
+                } else if (customTopBar != null) {
+                    customTopBar()
+                } else {
                 TopAppBar(
                     title = title,
                     navigationIcon = {
@@ -222,6 +230,7 @@ fun HermesScaffold(
                         ),
                     scrollBehavior = scrollBehavior,
                 )
+                }
             },
             containerColor = MaterialTheme.colorScheme.background,
         ) { paddingValues ->
@@ -235,7 +244,13 @@ fun HermesScaffold(
                                 start = paddingValues.calculateStartPadding(layoutDirection),
                                 end = paddingValues.calculateEndPadding(layoutDirection),
                                 bottom = paddingValues.calculateBottomPadding(),
-                            ).dynamicTopBarPadding(scrollBehavior, paddingValues.calculateTopPadding()),
+                            ).then(
+                                if (overlayTopBar) {
+                                    Modifier
+                                } else {
+                                    Modifier.dynamicTopBarPadding(scrollBehavior, paddingValues.calculateTopPadding())
+                                },
+                            ),
                 ) {
                     Column {
                         if (showConnectionBanner) {
@@ -244,6 +259,9 @@ fun HermesScaffold(
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             content(paddingValues)
+                            if (overlayTopBar && customTopBar != null) {
+                                customTopBar()
+                            }
                         }
                     }
                 }

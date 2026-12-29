@@ -23,6 +23,8 @@ sealed interface AppUpdateState {
         val apkUrl: String,
         val sizeBytes: Long,
         val releaseNotes: String = "",
+        /** Expected SHA-256 of the APK asset ("sha256:<hex>"), blank when unknown. */
+        val apkDigest: String = "",
     ) : AppUpdateState
 
     /** APK download in progress; [progress] is 0..1. */

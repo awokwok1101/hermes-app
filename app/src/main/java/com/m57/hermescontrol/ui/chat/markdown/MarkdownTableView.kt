@@ -122,7 +122,7 @@ fun MarkdownTable(
                         )
                     }
                 }
-                HorizontalDivider(color = textColor.copy(alpha = 0.15f))
+                HorizontalDivider(thickness = 0.8.dp, color = textColor.copy(alpha = 0.28f))
                 // Body rows
                 block.rows.forEachIndexed { rowIndex, row ->
                     Row(verticalAlignment = Alignment.Top) {
@@ -148,7 +148,7 @@ fun MarkdownTable(
                         }
                     }
                     if (rowIndex < block.rows.lastIndex) {
-                        HorizontalDivider(color = textColor.copy(alpha = 0.12f))
+                        HorizontalDivider(thickness = 0.6.dp, color = textColor.copy(alpha = 0.18f))
                     }
                 }
             }

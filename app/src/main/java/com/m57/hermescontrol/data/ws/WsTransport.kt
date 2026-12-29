@@ -685,7 +685,7 @@ internal class WsTransport(
                 if (!isCurrentGeneration(generation) || AuthManager.currentDataScope() != owner) return@launch
                 val url = AuthManager.wsUrl()
                 val backendKey = normalizeWsBackendKey(url)
-                val safeUrl = url.replace(Regex("token=[^&]+"), "token=REDACTED")
+                val safeUrl = ServerEndpoint.redactWebSocketUrlForLog(url)
                 if (BuildConfig.DEBUG) Log.d(TAG, "Connecting to $safeUrl")
 
                 val request = Request.Builder().url(url).build()

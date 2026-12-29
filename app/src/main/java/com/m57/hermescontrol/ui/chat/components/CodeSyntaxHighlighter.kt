@@ -19,6 +19,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // Hoisted token patterns for syntax highlighting — compiled once.
+private val HASH_COMMENT_LANGUAGES =
+    setOf(
+        "python", "py", "bash", "sh", "shell", "zsh",
+        "yaml", "yml", "toml", "ruby", "rb", "r", "perl",
+        "dockerfile", "makefile", "ini", "conf",
+    )
+
+private val HASH_COMMENT_PATTERN = TokenPattern(Regex("""#[^\n]*"""), CodeComment)
+
 private val HIGHLIGHT_TOKENS =
     listOf(
         TokenPattern(Regex("""//[^\n]*"""), CodeComment),
@@ -34,12 +43,13 @@ private val HIGHLIGHT_TOKENS =
         TokenPattern(Regex("""\b\d+\.?\d*(?:[eE][+-]?\d+)?\b"""), CodeNumber),
         TokenPattern(
             Regex(
-                """\b(?:val|var|fun|class|object|interface|enum|data|sealed|open|abstract|""" +
-                    """override|private|protected|public|internal|import|package|""" +
-                    """if|else|when|for|while|do|return|throw|try|catch|finally|""" +
-                    """true|false|null|this|super|is|in|as|typealias|companion|""" +
-                    """init|constructor|by|get|set|field|value|suspend|inline|""" +
-                    """infix|operator|tailrec|external|annotation)\b""",
+                """\b(?:val|var|fun|def|class|object|interface|enum|data|sealed|open|abstract|""" +
+                    """override|private|protected|public|internal|import|from|export|default|package|""" +
+                    """if|elif|else|when|switch|case|for|while|do|return|yield|pass|break|continue|""" +
+                    """throw|try|catch|except|finally|with|lambda|function|const|let|async|await|""" +
+                    """true|false|True|False|null|None|undefined|this|self|super|is|in|not|and|or|as|""" +
+                    """typealias|companion|init|constructor|by|get|set|field|value|suspend|inline|""" +
+                    """infix|operator|tailrec|external|annotation|range|print|echo)\b""",
             ),
             CodeKeyword,
         ),
@@ -51,9 +61,13 @@ private val HIGHLIGHT_TOKENS =
  * applied via token regexes. Covers keywords, strings, comments, numbers,
  * and punctuation — everything else remains the default light-grey.
  */
-internal fun highlightSyntax(code: String): AnnotatedString =
+internal fun highlightSyntax(
+    code: String,
+    language: String? = null,
+): AnnotatedString =
     buildAnnotatedString {
-        val tokens = HIGHLIGHT_TOKENS
+        val useHashComment = language?.trim()?.lowercase() in HASH_COMMENT_LANGUAGES
+        val tokens = if (useHashComment) listOf(HASH_COMMENT_PATTERN) + HIGHLIGHT_TOKENS else HIGHLIGHT_TOKENS
         var lastIndex = 0
         val matches = mutableListOf<Pair<IntRange, Color>>()
 
@@ -112,7 +126,7 @@ private data class TokenPattern(
     val color: Color,
 )
 
-private const val HIGHLIGHT_CACHE_MAX_ENTRIES = 16
+private const val HIGHLIGHT_CACHE_MAX_ENTRIES = 64
 private const val HIGHLIGHT_CACHE_MAX_CODE_CHARS = 200_000
 
 // Small LRU of finished highlights. Chat rows leave the composition when
@@ -125,14 +139,23 @@ private val highlightCache =
             size > HIGHLIGHT_CACHE_MAX_ENTRIES
     }
 
-private fun cachedHighlight(code: String): AnnotatedString? = synchronized(highlightCache) { highlightCache[code] }
+private fun cacheKey(
+    code: String,
+    language: String?,
+): String = "${language.orEmpty()}:$code"
+
+private fun cachedHighlight(
+    code: String,
+    language: String?,
+): AnnotatedString? = synchronized(highlightCache) { highlightCache[cacheKey(code, language)] }
 
 private fun storeHighlight(
     code: String,
+    language: String?,
     highlighted: AnnotatedString,
 ) {
     if (code.length > HIGHLIGHT_CACHE_MAX_CODE_CHARS) return
-    synchronized(highlightCache) { highlightCache[code] = highlighted }
+    synchronized(highlightCache) { highlightCache[cacheKey(code, language)] = highlighted }
 }
 
 /**
@@ -146,7 +169,7 @@ internal fun rememberHighlightedCode(
     code: String,
     language: String? = null,
 ): State<AnnotatedString> {
-    val cached = remember(code, language) { cachedHighlight(code) }
+    val cached = remember(code, language) { cachedHighlight(code, language) }
     return produceState(
         initialValue = cached ?: AnnotatedString(code),
         key1 = code,
@@ -154,7 +177,7 @@ internal fun rememberHighlightedCode(
     ) {
         value =
             cached ?: withContext(Dispatchers.Default) {
-                highlightSyntax(code).also { storeHighlight(code, it) }
+                highlightSyntax(code, language).also { storeHighlight(code, language, it) }
             }
     }
 }
