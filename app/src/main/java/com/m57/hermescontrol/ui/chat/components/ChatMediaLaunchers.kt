@@ -365,12 +365,12 @@ fun rememberChatMediaLaunchers(
     LaunchedEffect(isRecordingVoice) {
         if (isRecordingVoice) {
             while (isRecordingVoice) {
-                recordingAmplitude.value =
+                recordingAmplitude.floatValue =
                     sqrt(voiceNoteRecorder.currentAmplitude().coerceAtLeast(0) / 32767f)
                 delay(AMPLITUDE_POLL_MS)
             }
         } else {
-            recordingAmplitude.value = 0f
+            recordingAmplitude.floatValue = 0f
         }
     }
 
@@ -421,7 +421,7 @@ fun rememberChatMediaLaunchers(
             onMicHoldEnd = onMicHoldEnd,
             onMicHoldCancel = onMicHoldCancel,
             onMicLock = onMicLock,
-            amplitudeProvider = { recordingAmplitude.value },
+            amplitudeProvider = { recordingAmplitude.floatValue },
         )
     }
 }

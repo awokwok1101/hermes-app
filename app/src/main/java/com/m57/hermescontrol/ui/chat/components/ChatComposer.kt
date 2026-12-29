@@ -729,7 +729,7 @@ fun ChatInputBar(
                         onMicHoldCancel = handleMicHoldCancel,
                         onMicLock = onMicLock,
                         isVoiceNoteLocked = isVoiceNoteLocked,
-                        onSlideProgress = { voiceSlideProgress.value = it },
+                        onSlideProgress = { voiceSlideProgress.floatValue = it },
                         modifier = Modifier.testTag("chat_composer_toolbar"),
                         canDisableReasoning = canDisableReasoning,
                         supportsReasoning = supportsReasoning,
@@ -762,7 +762,7 @@ fun ChatInputBar(
         Box(modifier = Modifier.fillMaxWidth().height(0.dp)) {
             VoiceNoteLockHintOverlay(
                 visible = isRecordingVoice && !isVoiceNoteLocked,
-                showTextHint = !voiceLockHintDone && voiceSlideProgress.value >= 0.8f,
+                showTextHint = !voiceLockHintDone && voiceSlideProgress.floatValue >= 0.8f,
                 modifier =
                     Modifier
                         .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
