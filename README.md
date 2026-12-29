@@ -68,6 +68,7 @@ The app connects to the Hermes dashboard over its REST API and WebSocket gateway
 - Long-press the app icon for New Chat, History, and recent conversations (launcher support required).
 - See usage analytics and manage billing or subscriptions.
 - Pick one of seven theme presets (Default, Monochrome, Gruvbox, Catppuccin, AMOLED, Nord, Garnet) or Material You dynamic colors on supported devices.
+- Read the interface in English plus 13 translations (Arabic, Chinese Simplified and Traditional, French, German, Indonesian, Italian, Japanese, Korean, Lithuanian, Portuguese (Brazil), Russian), picked in **Settings → Language** or inherited from the system.
 
 ---
 
@@ -119,6 +120,15 @@ git clone https://github.com/Hy4ri/hermes-mobile.git
 cd hermes-mobile
 ./gradlew assembleDebug
 ```
+
+Before opening a pull request, run the same gates CI runs:
+
+```bash
+./gradlew checkColorLiterals ktlintCheck testDebugUnitTest lintDebug assembleDebug
+```
+
+`./gradlew ktlintFormat` fixes style violations automatically. Hardcoded colors outside
+the theme package, and any `Color(0x…)` literal in app code, fail `checkColorLiterals`.
 
 [Building from source](https://github.com/Hy4ri/hermes-mobile/wiki/Building-from-Source) covers release signing, the Nix emulator, and the project layout.
 
