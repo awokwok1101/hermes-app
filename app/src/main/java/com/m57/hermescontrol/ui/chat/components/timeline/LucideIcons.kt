@@ -1,13 +1,12 @@
 package com.m57.hermescontrol.ui.chat.components.timeline
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.theme.LucideStrokeBrush
 
 /**
  * Lightweight Lucide-style 24x24 stroke icons (https://lucide.dev/icons/)
@@ -16,7 +15,6 @@ import androidx.compose.ui.unit.dp
  */
 internal object LucideIcons {
     private const val STROKE = 1.85f
-    private val STROKE_BRUSH = SolidColor(Color.Black)
 
     private fun lucide(
         name: String,
@@ -32,7 +30,7 @@ internal object LucideIcons {
                 viewportHeight = 24f,
             ).path(
                 fill = null,
-                stroke = STROKE_BRUSH,
+                stroke = LucideStrokeBrush,
                 strokeLineWidth = strokeWidth,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
@@ -50,7 +48,7 @@ internal object LucideIcons {
                 viewportHeight = 24f,
             ).path(
                 fill = null,
-                stroke = STROKE_BRUSH,
+                stroke = LucideStrokeBrush,
                 strokeLineWidth = STROKE,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
@@ -63,7 +61,7 @@ internal object LucideIcons {
                 lineTo(12f, 12f)
                 lineTo(15.5f, 14f)
             }.path(
-                fill = STROKE_BRUSH,
+                fill = LucideStrokeBrush,
                 stroke = null,
             ) {
                 // Dotted segment along the top-left arc
