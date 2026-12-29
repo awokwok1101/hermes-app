@@ -7,11 +7,11 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
+import androidx.core.net.toUri
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.local.AgentDisplayName
@@ -749,7 +749,7 @@ class ChatNotificationService : Service() {
                             NotificationReplyReceiver::class.java,
                         )
                     setPackage(packageName)
-                    data = android.net.Uri.parse(actionAddress)
+                    data = actionAddress.toUri()
                 }
 
             val replyPendingIntent =
@@ -841,7 +841,7 @@ class ChatNotificationService : Service() {
         val intent =
             Intent(this, MainActivity::class.java).apply {
                 action = MainActivity.ACTION_OPEN_SCOPED_CHAT_FROM_NOTIFICATION
-                data = android.net.Uri.parse("hermes-chat://open/" + java.util.UUID.randomUUID())
+                data = ("hermes-chat://open/" + java.util.UUID.randomUUID()).toUri()
                 putExtra(ReplyNotificationTracker.EXTRA_SCOPE_ID, scopeId)
                 component = android.content.ComponentName(this@ChatNotificationService, MainActivity::class.java)
                 setPackage(packageName)
@@ -902,20 +902,18 @@ class ChatNotificationService : Service() {
     }
 
     private fun createNotificationChannels() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val serviceChannel =
-                NotificationChannel(
-                    SERVICE_CHANNEL_ID,
-                    getString(R.string.notif_channel_service_name),
-                    NotificationManager.IMPORTANCE_MIN,
-                ).apply {
-                    description = getString(R.string.notif_channel_service_desc)
-                }
+        val serviceChannel =
+            NotificationChannel(
+                SERVICE_CHANNEL_ID,
+                getString(R.string.notif_channel_service_name),
+                NotificationManager.IMPORTANCE_MIN,
+            ).apply {
+                description = getString(R.string.notif_channel_service_desc)
+            }
 
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(serviceChannel)
-            ensureChatNotificationChannel(this, manager)
-        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.createNotificationChannel(serviceChannel)
+        ensureChatNotificationChannel(this, manager)
     }
 
     override fun onStartCommand(
@@ -998,11 +996,7 @@ object NotificationHelper {
     fun start(context: Context) {
         val intent = Intent(context, ChatNotificationService::class.java)
         BackgroundConnectionController.default.onAppPause {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            context.startForegroundService(intent)
         }
     }
 

@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.chat.components
 
-import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -168,7 +168,7 @@ private fun MediaViewerContent(
                 .setMediaSourceFactory(mediaSourceFactory)
                 .build()
                 .apply {
-                    setMediaItem(MediaItem.fromUri(Uri.parse(mediaUri)))
+                    setMediaItem(MediaItem.fromUri(mediaUri.toUri()))
                 }
         }
 

@@ -2,6 +2,7 @@ package com.m57.hermescontrol.widget
 
 import android.content.res.Configuration
 import android.view.LayoutInflater
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +32,8 @@ private fun NewChatWidgetLayoutPreview(
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
-            (LayoutInflater.from(context).inflate(R.layout.widget_new_chat, null) as TextView).apply { setText(label) }
+            (LayoutInflater.from(context).inflate(R.layout.widget_new_chat, FrameLayout(context), false) as TextView)
+                .apply { setText(label) }
         },
     )
 }

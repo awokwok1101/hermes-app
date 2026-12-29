@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.settings
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.m57.hermescontrol.AchievementsScreen
@@ -73,10 +73,10 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
-    onOpenDrawer: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     onNavigateToLogin: () -> Unit = {},
     onLogout: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    onOpenDrawer: (() -> Unit)? = null,
     viewModel: SettingsViewModel = viewModel { SettingsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,7 +100,7 @@ fun SettingsScreen(
             appLockEnabled = appLockEnabled,
             onSupportClick = {
                 runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KO_FI_URL)))
+                    context.startActivity(Intent(Intent.ACTION_VIEW, KO_FI_URL.toUri()))
                 }
             },
             onRecapClick = { Wrapped2026Notice.openManually() },

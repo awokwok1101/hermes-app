@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
 import com.m57.hermescontrol.data.tunnel.AddGatewayTunnel
 import com.m57.hermescontrol.data.tunnel.SshAuthMode
@@ -195,12 +196,12 @@ private fun SshTunnelDialog(
                 }
             if (requiresLan && ContextCompat.checkSelfPermission(
                     context,
-                    android.Manifest.permission.ACCESS_LOCAL_NETWORK,
+                    ACCESS_LOCAL_NETWORK_PERMISSION,
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
                 pendingSaveConfig = toSave
                 saving = false
-                lanPermissionLauncher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+                lanPermissionLauncher.launch(ACCESS_LOCAL_NETWORK_PERMISSION)
                 return@launch
             }
             saveConfig(toSave)

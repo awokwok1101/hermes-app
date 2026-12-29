@@ -39,7 +39,6 @@
     <string name="empty_action_connect_telegram">连接 Telegram 渠道</string>
     <string name="empty_action_configure_model">配置模型</string>
     <string name="empty_action_start_chat">开始新对话</string>
-    <string name="empty_action_explore">浏览技能或定时任务</string>
     <string name="empty_action_clear_search">清除搜索</string>
     <string name="common_cancel">取消</string>
     <string name="content_desc_clear_search">清除搜索</string>
@@ -55,7 +54,6 @@
     <string name="billing_plan">套餐</string>
     <string name="billing_topup">充值</string>
     <string name="press_back_again_to_exit">再次返回以退出应用</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">AI Agent 控制台</string>
     <string name="nav_drawer_support">支持本项目</string>
     <string name="whats_new_title">%1$s 更新内容</string>
@@ -190,7 +188,6 @@
     <string name="settings_field_token">认证令牌</string>
     <string name="settings_keep_connected_in_background_title">在后台保持连接</string>
     <string name="settings_keep_connected_in_background_desc">在使用其他应用时保持 Hermes 连接。会显示常驻通知，并可能消耗更多电量。</string>
-    <string name="settings_sec_behavior">行为</string>
     <string name="settings_item_auto_reconnect">自动重连</string>
     <string name="settings_desc_auto_reconnect">断开后自动重新连接</string>
     <string name="settings_item_restore_session">恢复上次会话</string>
@@ -253,17 +250,11 @@
     <string name="settings_about_rc_updates_title">检查候选版本更新</string>
     <string name="settings_about_rc_updates_desc">安装预发布候选版本 (RC)。稳定性可能较低。</string>
     <string name="settings_summary_profiles">已保存 %1$d 个</string>
-    <string name="settings_summary_typing_on">打字效果已开启</string>
-    <string name="settings_summary_typing_off">打字效果已关闭</string>
-    <string name="settings_summary_on">开</string>
-    <string name="settings_summary_off">关</string>
     <string name="settings_summary_theme_system">跟随系统</string>
     <string name="settings_summary_theme_light">浅色</string>
     <string name="settings_summary_theme_dark">深色</string>
     <string name="action_save">保存</string>
-    <string name="settings_action_add_profile">添加配置</string>
     <string name="settings_action_edit_profile">编辑配置</string>
-    <string name="settings_title_add_profile">添加连接配置</string>
     <string name="settings_title_edit_profile">编辑连接配置</string>
     <string name="settings_field_profile_name">配置名称</string>
     <string name="settings_delete_confirm_title">删除配置？</string>
@@ -697,7 +688,6 @@
     <string name="content_desc_unpin_model">取消固定模型</string>
     <string name="content_desc_pinned_section_toggle">切换固定区显示</string>
     <plurals name="model_provider_count">
-        <item quantity="one">%1$d 个模型</item>
         <item quantity="other">%1$d 个模型</item>
     </plurals>
     <string name="model_provider_limited">已达速率限制</string>
@@ -708,7 +698,6 @@
     <string name="history_empty_desc">之前的 Hermes 对话会话将显示在这里。</string>
     <string name="history_untitled">未命名</string>
     <plurals name="sessions_card_message_count">
-        <item quantity="one">%1$d 条消息</item>
         <item quantity="other">%1$d 条消息</item>
     </plurals>
     <string name="sessions_project_home">主页</string>
@@ -718,15 +707,12 @@
     <string name="session_age_days">%1$d天</string>
     <string name="session_age_now_desc">刚刚活跃</string>
     <plurals name="session_age_minutes_desc">
-        <item quantity="one">%1$d 分钟前活跃</item>
         <item quantity="other">%1$d 分钟前活跃</item>
     </plurals>
     <plurals name="session_age_hours_desc">
-        <item quantity="one">%1$d 小时前活跃</item>
         <item quantity="other">%1$d 小时前活跃</item>
     </plurals>
     <plurals name="session_age_days_desc">
-        <item quantity="one">%1$d 天前活跃</item>
         <item quantity="other">%1$d 天前活跃</item>
     </plurals>
     <string name="session_age_date_desc">%1$s 活跃</string>
@@ -857,7 +843,6 @@
     <string name="profiles_shared_gateway_title">共享网关</string>
     <string name="profiles_shared_gateway_badge">共享</string>
     <plurals name="profiles_shared_gateway_count">
-        <item quantity="one">%1$d 个配置文件共同服务</item>
         <item quantity="other">%1$d 个配置文件共同服务</item>
     </plurals>
     <string name="profiles_all_hidden_desc">所有配置文件当前均已隐藏。点击下方以显示已隐藏的配置文件。</string>
@@ -1219,7 +1204,6 @@
     <string name="analytics_empty_title">暂无分析数据</string>
     <string name="analytics_empty_desc">Agent 开始活动后，用量统计将显示在这里。</string>
     <string name="analytics_days">%1$d 天</string>
-    <string name="analytics_estimated_cost">预估费用</string>
     <string name="analytics_sessions">会话</string>
     <string name="analytics_api_calls">API 调用</string>
     <string name="analytics_input_tokens">输入</string>
@@ -1230,8 +1214,6 @@
     <string name="reasoning_show_full">显示全部</string>
     <string name="reasoning_show_less">收起</string>
     <string name="analytics_daily_cost">每日预估费用</string>
-    <string name="analytics_loading_usage">加载用量分析…</string>
-    <string name="analytics_no_cost_data">此期间没有费用记录。</string>
     <string name="analytics_skill_uses">%1$d 次使用 · 占总量的 %2$d%%</string>
     <string name="analytics_tool_uses">%1$d 次调用 · 占总量的 %2$d%%</string>
     <string name="processes_kill_confirm">结束</string>
@@ -1256,15 +1238,12 @@
     <string name="memory_provider_bool_on">开</string>
     <string name="memory_provider_bool_off">关</string>
     <plurals name="skills_hub_scan_findings_count">
-        <item quantity="one">%1$d 处发现</item>
         <item quantity="other">%1$d 处发现</item>
     </plurals>
     <!-- hardcoded-UI string migration (zh) -->
-    <string name="analytics_most_used_components">最常用组件</string>
     <string name="analytics_no_model_data">暂无模型数据</string>
     <string name="analytics_no_skill_data">暂无技能数据</string>
     <string name="analytics_no_tool_data">暂无工具数据</string>
-    <string name="analytics_overview_desc">你最常用的模型、技能和工具概览。</string>
     <string name="channels_creds_path_format">凭据将写入 %1$s</string>
     <string name="channels_expiry_format">过期时间：%1$s</string>
     <string name="channels_search_placeholder">搜索渠道…</string>
@@ -1615,7 +1594,6 @@
     <string name="vault_unlock_password_label">主密码</string>
     <string name="vault_unlock_title">解锁 %1$s</string>
     <string name="screen_connections">连接</string>
-    <string name="mtls_title">HTTPS mTLS客户端证书配置</string>
     <string name="mtls_add">添加配置</string>
     <string name="mtls_edit">编辑配置</string>
     <string name="mtls_delete">删除配置</string>
@@ -1629,7 +1607,6 @@
     <string name="mtls_select">选择证书</string>
     <string name="mtls_replace">更换证书</string>
     <string name="mtls_choosing">正在选择证书…</string>
-    <string name="mtls_delete_help">确定要删除 %1$s 吗？此操作无法撤销。</string>
     <string name="mtls_duplicate">此服务器地址和端口已有配置，请编辑现有配置。</string>
     <string name="mtls_invalid_host">请输入有效的域名或 IP 地址。</string>
     <string name="mtls_invalid_port">请输入 1 – 65535 之间的端口号。</string>
@@ -1657,11 +1634,9 @@
     <string name="content_desc_stop_speaking">停止朗读</string>
     <string name="tts_preparing">正在生成音频</string>
     <string name="tts_error_synthesis">无法合成消息音频</string>
-    <string name="account_connectors_title">账号连接器</string>
     <string name="account_connectors_unavailable_title">连接器不可用</string>
     <string name="account_connectors_unavailable_description">此账号未启用连接器。Nous Portal 必须为你的账号启用托管工具，且网关必须允许连接器。请检查你的 Portal 权限或发布状态；这并非连接错误。</string>
     <string name="account_connectors_check_again">再次检查</string>
-    <string name="account_connectors_summary">无需会话即可管理账号授权与工具访问权限。</string>
     <string name="account_connectors_accounts">已授权账号</string>
     <string name="account_connectors_connect">连接</string>
     <string name="account_connectors_tools">工具</string>
@@ -1768,7 +1743,6 @@
     <string name="chat_draft_storage_error">无法访问保存的草稿。请妥善保存未完成消息的副本。</string>
     <string name="chat_export_failed">无法导出聊天：%1$s</string>
     <string name="chat_export_share_chooser">分享聊天记录</string>
-    <string name="chat_export_title">导出聊天记录</string>
     <string name="chat_pending_offline_hint">重新连接以发送</string>
     <string name="chat_pending_sheet_hint">在此设备上等待中。现在发送或忽略。</string>
     <string name="chat_project_default">默认工作区</string>
@@ -1883,7 +1857,6 @@
     <string name="sessions_feedback_unarchived">会话已取消归档</string>
     <string name="sessions_feedback_unpinned">会话已取消置顶</string>
     <string name="sessions_group_by_project">按项目分组</string>
-    <string name="sessions_hide_archived">返回活跃会话</string>
     <string name="sessions_project_group_collapse">折叠 %1$s</string>
     <string name="sessions_project_group_expand">展开 %1$s</string>
     <string name="sessions_project_new_chat">在 %1$s 中新建聊天</string>
@@ -1894,7 +1867,6 @@
     <string name="sessions_prune_preview_loading">正在统计匹配项…</string>
     <string name="sessions_prune_preview_none">没有符合这些过滤条件的会话</string>
     <string name="sessions_prune_progress">正在删除第 %1$d 个，共 %2$d 个…</string>
-    <string name="sessions_show_archived">显示已归档会话</string>
     <string name="sessions_tab_archived">已归档</string>
     <string name="sessions_undo_action">撤销</string>
     <string name="sessions_undo_changed">会话已更改。撤销功能已不再可用。</string>
@@ -1972,9 +1944,6 @@
     <string name="notif_cron_completed">定时任务已完成</string>
     <string name="notif_cron_failed">定时任务失败</string>
     <string name="notif_cron_delivery_failed">定时任务已完成，但投递失败</string>
-    <string name="chat_action_archive">归档对话</string>
-    <string name="chat_archived">对话已归档</string>
-    <string name="chat_archive_failed">无法归档对话：%1$s</string>
     <string name="settings_notify_cron_completions_title">定时任务完成时通知</string>
     <string name="settings_notify_cron_completions_desc">针对每个任务最新观测到的运行发送提醒。两次检查之间的运行可能会遗漏。使 Hermes 在后台保持连接。</string>
     <string name="settings_notify_cron_across_connections_title">包含其他网关</string>
@@ -2099,7 +2068,6 @@
     <string name="analytics_models_unavailable">无法加载详细模型分析。</string>
     <string name="analytics_models_stale">模型分析无法刷新。当前显示此时间范围内上次成功获取的结果。</string>
     <string name="artifact_preview">预览</string>
-    <string name="artifact_preview_diagram">预览图表</string>
     <string name="artifact_preview_html_title">HTML 预览</string>
     <string name="artifact_preview_svg_title">SVG 预览</string>
     <string name="artifact_preview_mermaid_title">图表预览</string>
@@ -2215,7 +2183,6 @@
     <string name="hosted_deny">拒绝</string>
     <string name="hosted_send_uncertain">发送未确认。请重新连接并刷新后再重试。</string>
     <string name="hosted_resend_same">重试相同消息</string>
-    <string name="hosted_message">消息</string>
     <string name="hosted_send">发送</string>
     <string name="hosted_stop">停止房间</string>
     <string name="hosted_leave_title">离开托管房间？</string>

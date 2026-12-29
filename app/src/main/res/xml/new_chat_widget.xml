@@ -1,4 +1,6 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="31"
     android:configure="com.m57.hermescontrol.widget.NewChatWidgetSettingsActivity"
     android:initialLayout="@layout/widget_new_chat"
     android:previewLayout="@layout/widget_new_chat"

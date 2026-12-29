@@ -3,6 +3,7 @@ package com.m57.hermescontrol.notification.push
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.m57.hermescontrol.data.local.DataScope
@@ -34,11 +35,11 @@ internal class EncryptedPrefsPushKeyValueStore(
         key: String,
         value: String,
     ) {
-        prefs.edit().putString(key, value).apply()
+        prefs.edit { putString(key, value) }
     }
 
     override fun remove(key: String) {
-        prefs.edit().remove(key).apply()
+        prefs.edit { remove(key) }
     }
 }
 

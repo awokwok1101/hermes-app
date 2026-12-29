@@ -2,6 +2,7 @@ package com.m57.hermescontrol.notification
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.model.SessionMessage
 import com.m57.hermescontrol.data.remote.ApiClient
@@ -61,9 +62,10 @@ internal class PrefsTurnBoundaryStore(
         prefs.all.mapNotNull { (key, value) -> decodeBoundary(key, value as? String) }
 
     override fun write(boundaries: List<TurnBoundary>) {
-        val editor = prefs.edit().clear()
-        boundaries.forEach { editor.putString(encodeKey(it.scopeId, it.sessionId), encodeValue(it)) }
-        editor.apply()
+        prefs.edit {
+            clear()
+            boundaries.forEach { putString(encodeKey(it.scopeId, it.sessionId), encodeValue(it)) }
+        }
     }
 
     internal companion object {

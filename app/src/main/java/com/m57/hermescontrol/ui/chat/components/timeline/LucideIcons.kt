@@ -1,13 +1,12 @@
 package com.m57.hermescontrol.ui.chat.components.timeline
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.theme.NeutralIconStroke
 
 /**
  * Lightweight Lucide-style 24x24 stroke icons (https://lucide.dev/icons/)
@@ -16,7 +15,7 @@ import androidx.compose.ui.unit.dp
  */
 internal object LucideIcons {
     private const val STROKE = 1.85f
-    private val STROKE_BRUSH = SolidColor(Color.Black)
+    private val STROKE_BRUSH = NeutralIconStroke
 
     private fun lucide(
         name: String,
@@ -67,9 +66,15 @@ internal object LucideIcons {
                 stroke = null,
             ) {
                 // Dotted segment along the top-left arc
-                moveTo(4.1f, 6.2f); arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f); close()
-                moveTo(6.3f, 3.8f); arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f); close()
-                moveTo(9.0f, 2.4f); arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f); close()
+                moveTo(4.1f, 6.2f)
+                arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f)
+                close()
+                moveTo(6.3f, 3.8f)
+                arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f)
+                close()
+                moveTo(9.0f, 2.4f)
+                arcToRelative(1.05f, 1.05f, 0f, true, true, 0.01f, 0f)
+                close()
             }.build()
     }
 
@@ -346,15 +351,24 @@ internal object LucideIcons {
 
     val SlidersHorizontal: ImageVector by lazy {
         lucide("sliders_horizontal") {
-            moveTo(21f, 4f); lineTo(14f, 4f)
-            moveTo(10f, 4f); lineTo(3f, 4f)
-            moveTo(21f, 12f); lineTo(12f, 12f)
-            moveTo(8f, 12f); lineTo(3f, 12f)
-            moveTo(21f, 20f); lineTo(16f, 20f)
-            moveTo(12f, 20f); lineTo(3f, 20f)
-            moveTo(14f, 2f); lineTo(14f, 6f)
-            moveTo(8f, 10f); lineTo(8f, 14f)
-            moveTo(16f, 18f); lineTo(16f, 22f)
+            moveTo(21f, 4f)
+            lineTo(14f, 4f)
+            moveTo(10f, 4f)
+            lineTo(3f, 4f)
+            moveTo(21f, 12f)
+            lineTo(12f, 12f)
+            moveTo(8f, 12f)
+            lineTo(3f, 12f)
+            moveTo(21f, 20f)
+            lineTo(16f, 20f)
+            moveTo(12f, 20f)
+            lineTo(3f, 20f)
+            moveTo(14f, 2f)
+            lineTo(14f, 6f)
+            moveTo(8f, 10f)
+            lineTo(8f, 14f)
+            moveTo(16f, 18f)
+            lineTo(16f, 22f)
         }
     }
 
@@ -449,28 +463,94 @@ internal object LucideIcons {
     }
 
     /** Maps every canonical Hermes tool name to a distinct Lucide icon. */
-    fun forTool(toolName: String?, isFailed: Boolean = false): ImageVector {
+    fun forTool(
+        toolName: String?,
+        isFailed: Boolean = false,
+    ): ImageVector {
         if (isFailed) return TriangleAlert
         return when (toolName?.lowercase()?.trim()) {
-            "terminal", "read_terminal", "browser_console", "bash", "shell" -> Terminal
-            "execute_code" -> Code2
-            "read_file" -> FileText
-            "write_file", "edit_file", "patch" -> FilePen
-            "web_search", "search_files", "session_search", "tool_search", "x_search", "grep" -> Search
-            "web_extract", "browser_navigate", "browser_back", "browser_snapshot", "browser_get_images", "browser_cdp" -> Globe
-            "browser_click", "browser_scroll", "browser_press", "browser_type", "browser_fill" -> MousePointerClick
-            "memory" -> Database
-            "fact_store", "fact_feedback" -> Sparkles
-            "delegate_task", "project_create", "project_list", "project_switch" -> GitBranch
-            "image_generate", "vision_analyze", "browser_vision" -> Image
-            "video_generate" -> Video
-            "text_to_speech" -> Volume2
-            "todo", "todo_list" -> ListTodo
-            "cronjob", "cronjob_manage" -> Clock
-            "computer_use" -> Monitor
-            "process", "process_manage", "skill_manage" -> SlidersHorizontal
-            "skill_view", "skills_list", "tool_describe" -> BookOpen
-            "clarify", "send_message", "browser_dialog" -> MessageSquare
+            "terminal", "read_terminal", "browser_console", "bash", "shell" -> {
+                Terminal
+            }
+
+            "execute_code" -> {
+                Code2
+            }
+
+            "read_file" -> {
+                FileText
+            }
+
+            "write_file", "edit_file", "patch" -> {
+                FilePen
+            }
+
+            "web_search", "search_files", "session_search", "tool_search", "x_search", "grep" -> {
+                Search
+            }
+
+            "web_extract",
+            "browser_navigate",
+            "browser_back",
+            "browser_snapshot",
+            "browser_get_images",
+            "browser_cdp",
+            -> {
+                Globe
+            }
+
+            "browser_click", "browser_scroll", "browser_press", "browser_type", "browser_fill" -> {
+                MousePointerClick
+            }
+
+            "memory" -> {
+                Database
+            }
+
+            "fact_store", "fact_feedback" -> {
+                Sparkles
+            }
+
+            "delegate_task", "project_create", "project_list", "project_switch" -> {
+                GitBranch
+            }
+
+            "image_generate", "vision_analyze", "browser_vision" -> {
+                Image
+            }
+
+            "video_generate" -> {
+                Video
+            }
+
+            "text_to_speech" -> {
+                Volume2
+            }
+
+            "todo", "todo_list" -> {
+                ListTodo
+            }
+
+            "cronjob", "cronjob_manage" -> {
+                Clock
+            }
+
+            "computer_use" -> {
+                Monitor
+            }
+
+            "process", "process_manage", "skill_manage" -> {
+                SlidersHorizontal
+            }
+
+            "skill_view", "skills_list", "tool_describe" -> {
+                BookOpen
+            }
+
+            "clarify", "send_message", "browser_dialog" -> {
+                MessageSquare
+            }
+
             else -> {
                 val lower = toolName?.lowercase().orEmpty()
                 when {

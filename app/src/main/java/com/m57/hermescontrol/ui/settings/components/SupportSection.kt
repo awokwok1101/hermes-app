@@ -1,7 +1,6 @@
 package com.m57.hermescontrol.ui.settings.components
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
 
@@ -45,7 +45,7 @@ internal fun SupportSection() {
             Button(
                 onClick = {
                     runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KO_FI_URL)))
+                        context.startActivity(Intent(Intent.ACTION_VIEW, KO_FI_URL.toUri()))
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),

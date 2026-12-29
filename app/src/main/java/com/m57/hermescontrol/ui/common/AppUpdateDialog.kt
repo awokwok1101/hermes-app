@@ -2,7 +2,6 @@ package com.m57.hermescontrol.ui.common
 
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Dialog
 import com.m57.hermescontrol.data.update.AppUpdateState
@@ -258,7 +258,7 @@ private fun AppUpdateCard(
                         TextButton(
                             onClick = {
                                 runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KO_FI_URL)))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, KO_FI_URL.toUri()))
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),

@@ -161,8 +161,8 @@ internal fun Wrapped2026StoryView(
     onHideNamesChange: (Boolean) -> Unit,
     onSharePng: () -> Unit,
     onTipClick: () -> Unit,
-    initialPage: Int = 0,
     modifier: Modifier = Modifier,
+    initialPage: Int = 0,
 ) {
     val canShowStory = summary != null && summary.hasEnoughHistory && !isOfflineFallback && !loading
     val slides =
@@ -280,9 +280,6 @@ internal fun Wrapped2026StoryView(
                                 },
                             ),
                 ) { page ->
-                    val pageOffset =
-                        (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                    val absOffset = abs(pageOffset).coerceIn(0f, 1f)
                     val isSettled = page == pagerState.currentPage
                     val slide = slides[page]
 
@@ -291,6 +288,10 @@ internal fun Wrapped2026StoryView(
                             Modifier
                                 .fillMaxSize()
                                 .graphicsLayer {
+                                    // Read inside the layer so a drag only repaints, never recomposes.
+                                    val pageOffset =
+                                        (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                                    val absOffset = abs(pageOffset).coerceIn(0f, 1f)
                                     val scale = 1f - absOffset * 0.08f
                                     scaleX = scale
                                     scaleY = scale

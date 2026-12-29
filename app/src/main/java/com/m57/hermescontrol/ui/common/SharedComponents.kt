@@ -78,8 +78,8 @@ fun SectionHeader(
 @Composable
 fun StatusBadge(
     text: String,
-    status: StatusBadgeType = StatusBadgeType.NEUTRAL,
     modifier: Modifier = Modifier,
+    status: StatusBadgeType = StatusBadgeType.NEUTRAL,
 ) {
     val spacing = LocalSpacing.current
     val statusColors = LocalHermesStatusColors.current

@@ -1,8 +1,10 @@
 package com.m57.hermescontrol.ui.chat
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.m57.hermescontrol.data.model.Attachment
@@ -235,6 +237,8 @@ class ChatSendStore(
         )
     }
 
+    // The outbox must fail fast when the synchronous write fails.
+    @SuppressLint("UseKtx")
     private fun replace(next: List<PendingSend>) {
         if (prefs != null && !prefs.edit().putString("rows", json.encodeToString(next)).commit()) {
             error("Could not save chat send queue")
@@ -253,6 +257,7 @@ class ChatSendStore(
          * Keystore is unavailable the legacy file is kept so the queue is never
          * lost (that failure mode already blocks AuthManager initialization).
          */
+        @SuppressLint("UseKtx")
         @Suppress("DEPRECATION")
         fun encryptedOutboxPrefs(context: Context): SharedPreferences {
             val legacy = context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
@@ -272,7 +277,7 @@ class ChatSendStore(
                         encrypted.getString("rows", null) != null ||
                         encrypted.edit().putString("rows", legacyRows).commit()
                 if (migrated && legacyRows != null) {
-                    legacy.edit().clear().commit()
+                    legacy.edit(commit = true) { clear() }
                 }
                 encrypted
             } catch (e: Exception) {

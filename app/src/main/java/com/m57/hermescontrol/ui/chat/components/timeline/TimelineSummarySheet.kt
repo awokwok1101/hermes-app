@@ -29,9 +29,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -238,7 +238,15 @@ private fun TimelineRowItem(
                                 Icon(
                                     imageVector = LucideIcons.forTool(step.message.toolName, isFailed = step.isFailed),
                                     contentDescription = null,
-                                    tint = if (step.isFailed) statusColors.warning else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                                    tint =
+                                        if (step.isFailed) {
+                                            statusColors.warning
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                                .copy(
+                                                    alpha = 0.9f,
+                                                )
+                                        },
                                     modifier = Modifier.size(16.dp),
                                 )
                             }

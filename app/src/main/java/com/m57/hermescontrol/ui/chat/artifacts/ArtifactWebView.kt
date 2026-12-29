@@ -148,10 +148,10 @@ internal fun buildPreviewDocument(
 fun ArtifactWebView(
     artifact: ArtifactModel,
     isDarkTheme: Boolean,
-    reloadSignal: Int = 0,
+    modifier: Modifier = Modifier,
     onLoadingChanged: (Boolean) -> Unit = {},
     onError: (String) -> Unit = {},
-    modifier: Modifier = Modifier,
+    reloadSignal: Int = 0,
 ) {
     val document = remember(artifact, isDarkTheme) { buildPreviewDocument(artifact, isDarkTheme) }
     // Remembered load identity: AndroidView's update runs on every recomposition,

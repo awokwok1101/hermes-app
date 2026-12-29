@@ -245,9 +245,9 @@ private fun VaultSourceRow(
 @Composable
 fun VaultItemsSection(
     items: List<VaultItem>,
-    updateSupported: Boolean = true,
-    onEdit: (VaultItem) -> Unit = {},
     modifier: Modifier = Modifier,
+    onEdit: (VaultItem) -> Unit = {},
+    updateSupported: Boolean = true,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),

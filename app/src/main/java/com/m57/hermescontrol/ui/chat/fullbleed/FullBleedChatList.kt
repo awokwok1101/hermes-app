@@ -50,15 +50,15 @@ import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
 import com.m57.hermescontrol.ui.chat.components.GifImageThumbnail
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
+import com.m57.hermescontrol.ui.chat.components.VaultCodeCard
+import com.m57.hermescontrol.ui.chat.components.VaultSaveLoginCard
+import com.m57.hermescontrol.ui.chat.components.VaultUnlockCard
 import com.m57.hermescontrol.ui.chat.components.timeline.AgentDisplayItem
 import com.m57.hermescontrol.ui.chat.components.timeline.TimelineGroupUiModel
 import com.m57.hermescontrol.ui.chat.components.timeline.TimelineStep
 import com.m57.hermescontrol.ui.chat.components.timeline.TimelineSummaryChip
 import com.m57.hermescontrol.ui.chat.components.timeline.TimelineSummarySheet
 import com.m57.hermescontrol.ui.chat.components.timeline.buildTimelineDisplayItems
-import com.m57.hermescontrol.ui.chat.components.VaultCodeCard
-import com.m57.hermescontrol.ui.chat.components.VaultSaveLoginCard
-import com.m57.hermescontrol.ui.chat.components.VaultUnlockCard
 import com.m57.hermescontrol.ui.chat.markdown.MarkdownMediaResolver
 import com.m57.hermescontrol.ui.chat.toolCallMilestones
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -496,7 +496,7 @@ fun FullBleedChatList(
                                                         )
                                                     }
                                                     groupMilestones.forEach { count ->
-                                                        ToolCallDivider(count, maxToolCallsPerTurn)
+                                                        ToolCallDivider(count, maxPerTurn = maxToolCallsPerTurn)
                                                     }
                                                 }
                                             }
@@ -676,7 +676,7 @@ private fun LazyListScope.toolRow(
                     onImageClick = onImageClick,
                 )
             }
-            milestones[message.id]?.let { ToolCallDivider(it, maxToolCallsPerTurn) }
+            milestones[message.id]?.let { ToolCallDivider(it, maxPerTurn = maxToolCallsPerTurn) }
         }
     }
 }

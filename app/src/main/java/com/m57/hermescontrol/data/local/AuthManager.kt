@@ -1,8 +1,10 @@
 package com.m57.hermescontrol.data.local
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.m57.hermescontrol.assistant.AssistantLaunchMode
@@ -362,6 +364,8 @@ object AuthManager {
 
     // ── Database Master Password ─────────────────────────────────────────
 
+    // The database key must not be used unless commit() confirmed the durable write.
+    @SuppressLint("UseKtx")
     suspend fun getDatabasePassword(): ByteArray =
         withContext(Dispatchers.IO) {
             val prefs = awaitPrefs()
@@ -470,15 +474,13 @@ object AuthManager {
         if (p.getBoolean(KEY_LEGACY_DEFAULT_MIGRATED, false)) return
         val legacyToken = p.getString(KEY_LEGACY_TOKEN, null)
         ensureDefaultProfile()
-        p
-            .edit()
-            .apply {
-                if (!legacyToken.isNullOrBlank()) {
-                    putString("token_$DEFAULT_PROFILE_ID", legacyToken)
-                }
-                remove(KEY_LEGACY_TOKEN)
-                putBoolean(KEY_LEGACY_DEFAULT_MIGRATED, true)
-            }.apply()
+        p.edit {
+            if (!legacyToken.isNullOrBlank()) {
+                putString("token_$DEFAULT_PROFILE_ID", legacyToken)
+            }
+            remove(KEY_LEGACY_TOKEN)
+            putBoolean(KEY_LEGACY_DEFAULT_MIGRATED, true)
+        }
     }
 
     // ── Pinned Models ────────────────────────────────────────────────────
@@ -619,7 +621,7 @@ object AuthManager {
         // the write lands once initialization is Ready (#1171).
         _activeProfileId.value = normalized
         runCatching {
-            requirePrefs().edit().putString(KEY_ACTIVE_PROFILE_ID, normalized).apply()
+            requirePrefs().edit { putString(KEY_ACTIVE_PROFILE_ID, normalized) }
         }
     }
 
@@ -704,7 +706,7 @@ object AuthManager {
         _activeProfileId.value = null
         _baseUrlFlow.value = ""
         SshTunnelController.stop()
-        SshTunnelStore.resetForTest()
+        SshTunnelStore.reset()
     }
 
     @VisibleForTesting
@@ -793,7 +795,7 @@ object AuthManager {
     internal fun acknowledgeRetiredNotificationEnrollment(epoch: String) {
         synchronized(notificationEnrollmentLock) {
             val prefs = requirePrefs()
-            prefs.edit().putStringSet(RETIRED_ENROLLMENTS, retiredNotificationEnrollments() - epoch).apply()
+            prefs.edit { putStringSet(RETIRED_ENROLLMENTS, retiredNotificationEnrollments() - epoch) }
         }
     }
 

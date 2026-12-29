@@ -44,9 +44,9 @@ fun KanbanModelOverrideEditor(
     override: KanbanModelOverride,
     onOverrideChange: (KanbanModelOverride) -> Unit,
     modelProviders: List<ModelProvider>,
-    pinnedModels: List<PinnedModel> = emptyList(),
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    pinnedModels: List<PinnedModel> = emptyList(),
 ) {
     var showPickerDialog by remember { mutableStateOf(false) }
 

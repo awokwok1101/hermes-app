@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.tunnel
 
+import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
@@ -50,9 +51,9 @@ object SshTunnelStore {
         }
     }
 
-    @androidx.annotation.VisibleForTesting
+    /** Drop the cached preferences and bindings; used on logout and between tests. */
     @Synchronized
-    internal fun resetForTest() {
+    internal fun reset() {
         preferences = null
         configured = emptyMap()
         loadFailed = false
@@ -86,6 +87,8 @@ object SshTunnelStore {
         write(prefs, updated)
     }
 
+    // A failed commit() must surface as IOException instead of being applied later.
+    @SuppressLint("UseKtx", "ApplySharedPref")
     private fun write(
         prefs: SharedPreferences,
         updated: Map<String, SshTunnelConfig>,

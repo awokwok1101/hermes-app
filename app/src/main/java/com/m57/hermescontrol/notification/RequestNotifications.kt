@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import com.m57.hermescontrol.MainActivity
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AppLockStore
@@ -176,7 +177,7 @@ internal object RequestNotifications {
                 action = "${context.packageName}.ACTION_APPROVAL"
                 component = ComponentName(context, ApprovalActionReceiver::class.java)
                 setPackage(context.packageName)
-                data = android.net.Uri.parse("hermes-approval://action/$token")
+                data = ("hermes-approval://action/$token").toUri()
                 putExtra(ApprovalActionReceiver.EXTRA_ACTION_TOKEN, token)
             }
         val pending =
@@ -209,7 +210,7 @@ internal object RequestNotifications {
                 action = MainActivity.ACTION_OPEN_SCOPED_CHAT_FROM_NOTIFICATION
                 component = ComponentName(context, MainActivity::class.java)
                 setPackage(context.packageName)
-                data = android.net.Uri.parse("hermes-request://open/${java.util.UUID.randomUUID()}")
+                data = ("hermes-request://open/${java.util.UUID.randomUUID()}").toUri()
                 putExtra(ReplyNotificationTracker.EXTRA_SCOPE_ID, resolvedScopeId)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 if (!stored.isNullOrBlank()) {

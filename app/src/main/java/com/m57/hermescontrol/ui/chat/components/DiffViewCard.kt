@@ -149,9 +149,9 @@ fun parseDiffText(
 @Composable
 fun DiffViewCard(
     diffText: String,
-    filePath: String? = null,
-    onCopy: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    onCopy: (String) -> Unit = {},
+    filePath: String? = null,
 ) {
     val parsed = remember(diffText, filePath) { parseDiffText(diffText, filePath) }
     var expanded by remember { mutableStateOf(false) }
@@ -260,9 +260,9 @@ fun DiffViewCard(
 @Composable
 fun FileViewCard(
     content: String,
-    filePath: String? = null,
-    onCopy: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    onCopy: (String) -> Unit = {},
+    filePath: String? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val lines = remember(content) { content.lines() }

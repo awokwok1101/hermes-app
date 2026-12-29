@@ -20,10 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +46,7 @@ import com.m57.hermescontrol.applock.AppLockHost
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DatabaseUnavailableException
 import com.m57.hermescontrol.data.local.HermesDatabase
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
 import com.m57.hermescontrol.data.tunnel.SshTunnelController
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
@@ -336,7 +337,7 @@ class MainActivity : ComponentActivity() {
             val grantedOrNotRequired =
                 !required || ContextCompat.checkSelfPermission(
                     this@MainActivity,
-                    android.Manifest.permission.ACCESS_LOCAL_NETWORK,
+                    ACCESS_LOCAL_NETWORK_PERMISSION,
                 ) == PackageManager.PERMISSION_GRANTED
             startupLanState = startupLanState.next(StartupLanEvent.PermissionChecked(grantedOrNotRequired))
         }
@@ -347,7 +348,7 @@ class MainActivity : ComponentActivity() {
                 Build.VERSION.SDK_INT >= 37 &&
                 ContextCompat.checkSelfPermission(
                     this@MainActivity,
-                    android.Manifest.permission.ACCESS_LOCAL_NETWORK,
+                    ACCESS_LOCAL_NETWORK_PERMISSION,
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
                 startupLanState = startupLanState.next(StartupLanEvent.Resume(granted = true))
@@ -355,7 +356,7 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(startupLanState) {
             if (startupLanState == StartupLanState.Request) {
-                launcher.launch(android.Manifest.permission.ACCESS_LOCAL_NETWORK)
+                launcher.launch(ACCESS_LOCAL_NETWORK_PERMISSION)
             }
         }
         LaunchedEffect(startupLanState, url) {

@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.notification
 
+import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import io.mockk.every
@@ -26,6 +27,10 @@ class NotificationPostingBoundaryTest {
         every { compat.areNotificationsEnabled() } returns enabled
         mockkStatic(NotificationManagerCompat::class)
         every { NotificationManagerCompat.from(context) } returns compat
+        // minSdk 26 means the channel lookup always runs; no channel means "enabled".
+        val manager = mockk<NotificationManager>(relaxed = true)
+        every { manager.getNotificationChannel(any()) } returns null
+        every { context.getSystemService(Context.NOTIFICATION_SERVICE) } returns manager
         return context
     }
 

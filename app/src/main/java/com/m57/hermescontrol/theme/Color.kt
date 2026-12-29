@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 
 // Shared color tokens — only what code OUTSIDE the theme presets consumes.
 // The preset palettes themselves are self-contained template fills in
@@ -99,3 +100,9 @@ fun parseProjectColor(raw: String?): Color? {
 
 /** Pure white glyph for filled accent controls (composer action button) when it is legible on the preset primary. */
 val GlyphWhite = Color(0xFFFFFFFF)
+
+/**
+ * Neutral stroke brush for the locally drawn Lucide vectors. Icons are tinted by Material at
+ * the draw site, so the brush only has to be a valid opaque colour.
+ */
+val NeutralIconStroke = SolidColor(Color.Black)

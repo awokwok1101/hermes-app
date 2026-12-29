@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
+import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
@@ -102,6 +103,7 @@ object ServerHeaders {
         configured.filter { it.contains(url) }.maxByOrNull { it.baseUrl.encodedPath.length }
 
     /** Call on IO. Publish only after the encrypted write succeeds. */
+    @SuppressLint("UseKtx", "ApplySharedPref")
     @Synchronized
     fun save(
         baseUrl: HttpUrl,

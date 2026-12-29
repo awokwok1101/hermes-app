@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -54,7 +55,11 @@ interface CookieStore {
  * value into the requested [serverId] scope on first read so existing gated
  * sessions keep working without a re-login. The encrypted copy is committed
  * before the legacy source is removed.
+ *
+ * Writes are verified with commit() so a failed durable write stays observable by the
+ * caller; the KTX `edit {}` helper discards that result.
  */
+@SuppressLint("UseKtx", "ApplySharedPref")
 class EncryptedCookieStore(
     private val context: Context,
     private val legacyPrefsDeferred: Deferred<SharedPreferences>? = null,

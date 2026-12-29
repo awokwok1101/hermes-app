@@ -3,6 +3,7 @@ package com.m57.hermescontrol.data.local
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.m57.hermescontrol.data.model.SessionListResponse
@@ -73,18 +74,18 @@ object SessionListCacheStore {
         val p = prefs ?: return
         try {
             val json = OkHttpProvider.json.encodeToString(SessionListResponse.serializer(), data)
-            p.edit().putString(KEY_PREFIX + key, json).apply()
+            p.edit { putString(KEY_PREFIX + key, json) }
         } catch (_: Exception) {
             // Ignore serialization issues on cache save
         }
     }
 
     fun remove(key: String) {
-        prefs?.edit()?.remove(KEY_PREFIX + key)?.apply()
+        prefs?.edit { remove(KEY_PREFIX + key) }
     }
 
     fun clear() {
-        prefs?.edit()?.clear()?.apply()
+        prefs?.edit { clear() }
     }
 
     @VisibleForTesting

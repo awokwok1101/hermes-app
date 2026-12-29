@@ -11,6 +11,7 @@ import com.jcraft.jsch.JSch
 import com.jcraft.jsch.JSchException
 import com.jcraft.jsch.Session
 import com.jcraft.jsch.UserInfo
+import com.m57.hermescontrol.data.remote.ACCESS_LOCAL_NETWORK_PERMISSION
 import com.m57.hermescontrol.data.remote.requiresLocalNetworkPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -384,7 +385,7 @@ internal open class SshTunnelManagerInstance(
         // Every dial, including automatic reconnects, checks permission on the IO thread.
         val context = appContext
         if (context != null && Build.VERSION.SDK_INT >= 37 &&
-            ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_LOCAL_NETWORK) !=
+            ContextCompat.checkSelfPermission(context, ACCESS_LOCAL_NETWORK_PERMISSION) !=
             PackageManager.PERMISSION_GRANTED &&
             requiresLocalNetworkPermission(Build.VERSION.SDK_INT, target.origin, config.host)
         ) {

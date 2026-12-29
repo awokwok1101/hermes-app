@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.util
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
@@ -65,7 +66,11 @@ object LocaleContextWrapper {
      * On API 33+ we use [Context.createConfigurationContext] which is the only
      * reliable path once the deprecated `Configuration.locale` / `setLocale`
      * APIs were removed from the public surface.
+     *
+     * `AppBundleLocaleChanges` is suppressed: the app ships as a GitHub release APK with
+     * every locale in the base artifact, so Play Core language splits cannot apply here.
      */
+    @SuppressLint("AppBundleLocaleChanges")
     fun wrap(
         base: Context,
         locale: Locale,

@@ -4,7 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.config.ServerStoreState
@@ -336,15 +335,13 @@ internal fun ensureChatNotificationChannel(
     context: Context,
     manager: NotificationManager,
 ) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        manager.createNotificationChannel(
-            NotificationChannel(
-                ChatNotificationService.CHAT_CHANNEL_ID,
-                context.getString(R.string.notif_channel_chat_name),
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = context.getString(R.string.notif_channel_chat_desc)
-            },
-        )
-    }
+    manager.createNotificationChannel(
+        NotificationChannel(
+            ChatNotificationService.CHAT_CHANNEL_ID,
+            context.getString(R.string.notif_channel_chat_name),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.notif_channel_chat_desc)
+        },
+    )
 }

@@ -7,6 +7,13 @@ import java.util.Locale
 private const val TAILSCALE_MAGICDNS_SUFFIX = ".ts.net"
 
 /**
+ * `Manifest.permission.ACCESS_LOCAL_NETWORK` is an API 37 constant, so referencing the
+ * platform field in code that runs on older devices trips lint's InlinedApi. The value is
+ * a plain string either way; keeping it here also documents what we request at runtime.
+ */
+internal const val ACCESS_LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
+
+/**
  * Android 17 (API 37) gates local-network access behind the
  * `ACCESS_LOCAL_NETWORK` runtime permission. The platform's own definition of
  * "local network" excludes loopback (127/8) and covers private RFC1918 ranges,

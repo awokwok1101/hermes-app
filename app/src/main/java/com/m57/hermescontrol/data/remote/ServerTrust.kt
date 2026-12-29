@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.data.remote
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +64,8 @@ internal class ServerTrustPreference(
 ) {
     fun read(): Boolean = preferences.getBoolean(KEY, false)
 
+    // The prior value is restored in memory when commit() fails, so the result is required.
+    @SuppressLint("UseKtx", "ApplySharedPref")
     fun write(value: Boolean) {
         val previous = read()
         if (!preferences.edit().putBoolean(KEY, value).commit()) {
