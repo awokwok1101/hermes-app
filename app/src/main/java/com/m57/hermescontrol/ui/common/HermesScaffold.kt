@@ -185,51 +185,51 @@ fun HermesScaffold(
                 } else if (customTopBar != null) {
                     customTopBar()
                 } else {
-                TopAppBar(
-                    title = title,
-                    navigationIcon = {
-                        when (val icon = navigationIcon) {
-                            is NavIcon.Back -> {
+                    TopAppBar(
+                        title = title,
+                        navigationIcon = {
+                            when (val icon = navigationIcon) {
+                                is NavIcon.Back -> {
+                                    HermesIconButton(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        label = stringResource(R.string.content_desc_back),
+                                        onClick = icon.onBack,
+                                        modifier = Modifier.testTag("back_button"),
+                                    )
+                                }
+
+                                is NavIcon.Menu -> {
+                                    HermesIconButton(
+                                        imageVector = Icons.Filled.Menu,
+                                        label = stringResource(R.string.content_desc_open_drawer),
+                                        onClick = icon.onOpen,
+                                        modifier = Modifier.testTag("menu_button"),
+                                    )
+                                }
+
+                                null -> { /* no navigation icon */ }
+                            }
+                        },
+                        actions = {
+                            if (onRefresh != null) {
                                 HermesIconButton(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    label = stringResource(R.string.content_desc_back),
-                                    onClick = icon.onBack,
-                                    modifier = Modifier.testTag("back_button"),
+                                    imageVector = Icons.Filled.Refresh,
+                                    label = stringResource(R.string.content_desc_refresh),
+                                    onClick = onRefresh,
+                                    modifier = Modifier.testTag("refresh_button"),
                                 )
                             }
-
-                            is NavIcon.Menu -> {
-                                HermesIconButton(
-                                    imageVector = Icons.Filled.Menu,
-                                    label = stringResource(R.string.content_desc_open_drawer),
-                                    onClick = icon.onOpen,
-                                    modifier = Modifier.testTag("menu_button"),
-                                )
-                            }
-
-                            null -> { /* no navigation icon */ }
-                        }
-                    },
-                    actions = {
-                        if (onRefresh != null) {
-                            HermesIconButton(
-                                imageVector = Icons.Filled.Refresh,
-                                label = stringResource(R.string.content_desc_refresh),
-                                onClick = onRefresh,
-                                modifier = Modifier.testTag("refresh_button"),
-                            )
-                        }
-                        actions()
-                    },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    scrollBehavior = scrollBehavior,
-                )
+                            actions()
+                        },
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                                actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        scrollBehavior = scrollBehavior,
+                    )
                 }
             },
             containerColor = MaterialTheme.colorScheme.background,

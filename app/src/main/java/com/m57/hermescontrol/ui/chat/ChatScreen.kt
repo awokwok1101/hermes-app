@@ -17,20 +17,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -48,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -77,6 +70,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -899,8 +899,7 @@ fun ChatScreen(
                                 0.55f to headerBg.copy(alpha = 0.55f),
                                 1.0f to Color.Transparent,
                             ),
-                        )
-                        .statusBarsPadding()
+                        ).statusBarsPadding()
                         .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Row(
@@ -1068,7 +1067,8 @@ fun ChatScreen(
                                                                     redact = true,
                                                                 ),
                                                             )
-                                                        val text = result.content ?: result.file ?: "Chat export completed"
+                                                        val text =
+                                                            result.content ?: result.file ?: "Chat export completed"
                                                         val sendIntent =
                                                             Intent().apply {
                                                                 action = Intent.ACTION_SEND
@@ -1076,7 +1076,9 @@ fun ChatScreen(
                                                                 type = "text/plain"
                                                             }
                                                         launchExternalActivity {
-                                                            context.startActivity(Intent.createChooser(sendIntent, exportShareTitle))
+                                                            context.startActivity(
+                                                                Intent.createChooser(sendIntent, exportShareTitle),
+                                                            )
                                                         }
                                                     } catch (e: Exception) {
                                                         val msg = e.message ?: "Unknown error"
@@ -1095,7 +1097,8 @@ fun ChatScreen(
                                             showTitleActions = true
                                         },
                                         onKeepScreenAwakeChange = settingsViewModel::onKeepScreenAwakeChange,
-                                        onKeepConnectedInBackgroundChange = settingsViewModel::onKeepConnectedInBackgroundChange,
+                                        onKeepConnectedInBackgroundChange =
+                                            settingsViewModel::onKeepConnectedInBackgroundChange,
                                     )
                                 }
                             }

@@ -70,7 +70,13 @@ class ToolKindDetectorTest {
                 rawArgs = null,
                 rawResult = null,
             )
-        val kind = ToolKindDetector.detect(call, ToolViewStatus.SUCCESS, "just plain status output", ToolViewExtras.NONE)
+        val kind =
+            ToolKindDetector.detect(
+                call,
+                ToolViewStatus.SUCCESS,
+                "just plain status output",
+                ToolViewExtras.NONE,
+            )
         assertEquals(ToolContentKind.RAW_TEXT, kind)
     }
 

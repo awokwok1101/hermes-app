@@ -55,21 +55,26 @@ object MarkdownInlineStyler {
             "darr" to "↓",
         )
 
-    private fun isEscapablePunctuation(ch: Char): Boolean =
-        ch in "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+    private fun isEscapablePunctuation(ch: Char): Boolean = ch in "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 
     private fun decodeHtmlEntity(match: MatchResult): String? {
         val body = match.groupValues[1]
         return when {
-            body.startsWith("#x", ignoreCase = true) ->
+            body.startsWith("#x", ignoreCase = true) -> {
                 body.substring(2).toIntOrNull(16)?.let { code ->
                     if (code in 0..0x10FFFF) String(Character.toChars(code)) else null
                 }
-            body.startsWith("#") ->
+            }
+
+            body.startsWith("#") -> {
                 body.substring(1).toIntOrNull(10)?.let { code ->
                     if (code in 0..0x10FFFF) String(Character.toChars(code)) else null
                 }
-            else -> NAMED_ENTITIES[body] ?: NAMED_ENTITIES[body.lowercase()]
+            }
+
+            else -> {
+                NAMED_ENTITIES[body] ?: NAMED_ENTITIES[body.lowercase()]
+            }
         }
     }
 
@@ -402,7 +407,19 @@ object MarkdownInlineStyler {
                             if (urlEnd != -1) {
                                 val label = src.substring(i + 1, close)
                                 val url = src.substring(close + 2, urlEnd)
-                                pushLink(LinkAnnotation.Url(url, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
+                                pushLink(
+                                    LinkAnnotation.Url(
+                                        url,
+                                        styles =
+                                            TextLinkStyles(
+                                                style =
+                                                    SpanStyle(
+                                                        color = linkColor,
+                                                        textDecoration = TextDecoration.None,
+                                                    ),
+                                            ),
+                                    ),
+                                )
                                 pushStringAnnotation(LINK_ANNOTATION_TAG, url)
                                 val labelText =
                                     parseInlineSource(
@@ -435,7 +452,15 @@ object MarkdownInlineStyler {
                         val rawUrl = autolinkMatch.groupValues[1]
                         val display = rawUrl.removePrefix("mailto:")
                         val displayText = if (isRtl) BidiUtils.wrapLtrIsolate(display) else display
-                        pushLink(LinkAnnotation.Url(rawUrl, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
+                        pushLink(
+                            LinkAnnotation.Url(
+                                rawUrl,
+                                styles =
+                                    TextLinkStyles(
+                                        style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None),
+                                    ),
+                            ),
+                        )
                         pushStringAnnotation(LINK_ANNOTATION_TAG, rawUrl)
                         withStyle(SpanStyle(color = linkColor)) {
                             append(displayText)
@@ -455,7 +480,15 @@ object MarkdownInlineStyler {
                     urlMatch != null -> {
                         val url = urlMatch.value
                         val urlToAppend = if (isRtl) BidiUtils.wrapLtrIsolate(url) else url
-                        pushLink(LinkAnnotation.Url(url, styles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None))))
+                        pushLink(
+                            LinkAnnotation.Url(
+                                url,
+                                styles =
+                                    TextLinkStyles(
+                                        style = SpanStyle(color = linkColor, textDecoration = TextDecoration.None),
+                                    ),
+                            ),
+                        )
                         pushStringAnnotation(LINK_ANNOTATION_TAG, url)
                         withStyle(SpanStyle(color = linkColor)) {
                             append(urlToAppend)

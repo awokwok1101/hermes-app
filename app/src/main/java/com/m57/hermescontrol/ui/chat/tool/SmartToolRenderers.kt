@@ -503,7 +503,15 @@ internal fun StructuredJsonViewer(
         // Safe fallback while parsing or if text is malformed JSON.
         RawTextToolRenderer(
             text = rawJson,
-            title = if (ToolKindDetector.looksLikeJson(rawJson)) title else stringResource(R.string.chat_tool_raw_text_title),
+            title =
+                if (ToolKindDetector.looksLikeJson(
+                        rawJson,
+                    )
+                ) {
+                    title
+                } else {
+                    stringResource(R.string.chat_tool_raw_text_title)
+                },
             modifier = modifier,
         )
         return
@@ -555,7 +563,13 @@ internal fun StructuredJsonViewer(
             if (compactMode) {
                 val displayText =
                     remember(rawJson, cardExpanded) {
-                        if (cardExpanded) ToolJson.clampForDisplay(rawJson.trim()) else rawJson.trim().take(INITIAL_PREVIEW_CHARS)
+                        if (cardExpanded) {
+                            ToolJson.clampForDisplay(
+                                rawJson.trim(),
+                            )
+                        } else {
+                            rawJson.trim().take(INITIAL_PREVIEW_CHARS)
+                        }
                     }
                 SelectionContainer {
                     Text(
@@ -567,7 +581,8 @@ internal fun StructuredJsonViewer(
                     )
                 }
             } else {
-                val budget = remember(rawJson, cardExpanded) { NodeBudget(if (cardExpanded) MAX_JSON_TREE_NODES else 80) }
+                val budget =
+                    remember(rawJson, cardExpanded) { NodeBudget(if (cardExpanded) MAX_JSON_TREE_NODES else 80) }
                 JsonTreeNode(
                     key = null,
                     element = parsed!!,
@@ -653,7 +668,9 @@ private fun JsonTreeNode(
         }
 
         is JsonArray -> {
-            var expanded by remember(key, depth, element.size) { mutableStateOf(initiallyExpanded && depth <= 1 && element.size <= 20) }
+            var expanded by remember(key, depth, element.size) {
+                mutableStateOf(initiallyExpanded && depth <= 1 && element.size <= 20)
+            }
             val label =
                 buildAnnotatedString {
                     if (key != null) {

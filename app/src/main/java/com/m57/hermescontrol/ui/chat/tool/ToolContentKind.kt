@@ -78,7 +78,8 @@ internal object ToolKindDetector {
 
     private val CODE_HINT_REGEX =
         Regex(
-            "(?m)^\\s*(?:fun |class |object |interface |data class |def |import |from \\S+ import |export |const |let |var |function |package |#include |fn |pub fn |async def |SELECT |CREATE TABLE )",
+            "(?m)^\\s*(?:fun |class |object |interface |data class |def |import |from \\S+ import |" +
+                "export |const |let |var |function |package |#include |fn |pub fn |async def |SELECT |CREATE TABLE )",
         )
 
     private val ERROR_KEYS = setOf("error", "exception", "traceback", "stack", "stack_trace", "stderr_error")
@@ -128,7 +129,9 @@ internal object ToolKindDetector {
             if (FILE_KEYS.any { key -> resultObj.containsKey(key) && isNonEmptyValue(resultObj[key]) }) {
                 return ToolContentKind.FILE
             }
-            if (resultObj.containsKey("path") && resultObj.containsKey("content") && isNonEmptyValue(resultObj["content"])) {
+            if (resultObj.containsKey("path") && resultObj.containsKey("content") &&
+                isNonEmptyValue(resultObj["content"])
+            ) {
                 return ToolContentKind.FILE
             }
             if (resultObj.containsKey("code") && isNonEmptyValue(resultObj["code"])) {
@@ -174,7 +177,8 @@ internal object ToolKindDetector {
 
         val path =
             filePath?.takeIf { it.isNotBlank() }
-                ?: ToolJson.firstString(call.args, listOf("path", "file", "filepath"))
+                ?: ToolJson
+                    .firstString(call.args, listOf("path", "file", "filepath"))
                     .ifEmpty { ToolJson.firstString(call.result, listOf("path", "file", "filepath")) }
 
         detectLanguageFromPath(path)?.let { return it }

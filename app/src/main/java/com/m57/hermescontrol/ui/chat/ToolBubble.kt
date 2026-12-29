@@ -59,11 +59,11 @@ import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.theme.HermesStatusColors
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.ui.chat.tool.ToolView
-import com.m57.hermescontrol.ui.chat.tool.ToolViewBuilder
 import com.m57.hermescontrol.ui.chat.tool.RawTextToolRenderer
 import com.m57.hermescontrol.ui.chat.tool.StructuredJsonViewer
 import com.m57.hermescontrol.ui.chat.tool.ToolKindDetector
+import com.m57.hermescontrol.ui.chat.tool.ToolView
+import com.m57.hermescontrol.ui.chat.tool.ToolViewBuilder
 import com.m57.hermescontrol.ui.chat.tool.ToolViewCache
 import com.m57.hermescontrol.ui.chat.tool.render.DelegateTaskRenderer
 import kotlinx.coroutines.delay

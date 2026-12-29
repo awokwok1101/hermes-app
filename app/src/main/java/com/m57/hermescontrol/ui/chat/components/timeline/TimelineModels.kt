@@ -190,36 +190,106 @@ private fun formatToolDisplayTitle(
 ): String {
     val actionLabel =
         when (toolName?.lowercase()?.trim()) {
-            "terminal", "read_terminal", "bash", "shell" -> "Menjalankan perintah"
-            "execute_code" -> "Menjalankan kode"
-            "read_file" -> "Membaca file"
-            "write_file" -> "Menulis file"
-            "edit_file", "patch" -> "Mengedit file"
-            "web_search", "x_search" -> "Mencari di web"
-            "search_files" -> "Mencari file"
-            "session_search" -> "Mencari riwayat sesi"
-            "tool_search" -> "Mencari alat"
-            "web_extract" -> "Membaca halaman web"
-            "browser_navigate", "browser_back" -> "Membuka halaman"
-            "browser_click", "browser_scroll", "browser_press", "browser_type", "browser_fill" -> "Berinteraksi dengan halaman"
-            "browser_snapshot", "browser_get_images", "browser_vision" -> "Memeriksa tampilan web"
-            "browser_console" -> "Membaca konsol browser"
-            "memory", "fact_store" -> "Memeriksa memori"
-            "delegate_task" -> "Mendelegasikan tugas"
-            "image_generate" -> "Membuat gambar"
-            "video_generate" -> "Membuat video"
-            "vision_analyze" -> "Menganalisis gambar"
-            "text_to_speech" -> "Membuat audio"
-            "todo", "todo_list" -> "Memperbarui daftar tugas"
-            "cronjob", "cronjob_manage" -> "Mengatur jadwal"
-            "skill_view", "skills_list", "tool_describe" -> "Membaca panduan"
-            else ->
+            "terminal", "read_terminal", "bash", "shell" -> {
+                "Menjalankan perintah"
+            }
+
+            "execute_code" -> {
+                "Menjalankan kode"
+            }
+
+            "read_file" -> {
+                "Membaca file"
+            }
+
+            "write_file" -> {
+                "Menulis file"
+            }
+
+            "edit_file", "patch" -> {
+                "Mengedit file"
+            }
+
+            "web_search", "x_search" -> {
+                "Mencari di web"
+            }
+
+            "search_files" -> {
+                "Mencari file"
+            }
+
+            "session_search" -> {
+                "Mencari riwayat sesi"
+            }
+
+            "tool_search" -> {
+                "Mencari alat"
+            }
+
+            "web_extract" -> {
+                "Membaca halaman web"
+            }
+
+            "browser_navigate", "browser_back" -> {
+                "Membuka halaman"
+            }
+
+            "browser_click", "browser_scroll", "browser_press", "browser_type", "browser_fill" -> {
+                "Berinteraksi dengan halaman"
+            }
+
+            "browser_snapshot", "browser_get_images", "browser_vision" -> {
+                "Memeriksa tampilan web"
+            }
+
+            "browser_console" -> {
+                "Membaca konsol browser"
+            }
+
+            "memory", "fact_store" -> {
+                "Memeriksa memori"
+            }
+
+            "delegate_task" -> {
+                "Mendelegasikan tugas"
+            }
+
+            "image_generate" -> {
+                "Membuat gambar"
+            }
+
+            "video_generate" -> {
+                "Membuat video"
+            }
+
+            "vision_analyze" -> {
+                "Menganalisis gambar"
+            }
+
+            "text_to_speech" -> {
+                "Membuat audio"
+            }
+
+            "todo", "todo_list" -> {
+                "Memperbarui daftar tugas"
+            }
+
+            "cronjob", "cronjob_manage" -> {
+                "Mengatur jadwal"
+            }
+
+            "skill_view", "skills_list", "tool_describe" -> {
+                "Membaca panduan"
+            }
+
+            else -> {
                 toolName
                     ?.replace('_', ' ')
                     ?.trim()
                     ?.replaceFirstChar { it.uppercase() }
                     ?.ifBlank { "Memproses langkah" }
                     ?: "Memproses langkah"
+            }
         }
     val preview =
         requestText
@@ -251,8 +321,20 @@ internal fun extractToolRequestAndResponse(
             val json = JSONObject(trimmed)
             val reqKeys = listOf("command", "input", "arguments", "args", "query", "path", "url")
             val resKeys = listOf("output", "result", "response", "stdout", "error", "stderr")
-            val req = reqKeys.firstNotNullOfOrNull { key -> json.opt(key)?.takeIf { it.toString().isNotBlank() && it != JSONObject.NULL } }
-            val res = resKeys.firstNotNullOfOrNull { key -> json.opt(key)?.takeIf { it.toString().isNotBlank() && it != JSONObject.NULL } }
+            val req =
+                reqKeys.firstNotNullOfOrNull { key ->
+                    json.opt(key)?.takeIf {
+                        it.toString().isNotBlank() &&
+                            it != JSONObject.NULL
+                    }
+                }
+            val res =
+                resKeys.firstNotNullOfOrNull { key ->
+                    json.opt(key)?.takeIf {
+                        it.toString().isNotBlank() &&
+                            it != JSONObject.NULL
+                    }
+                }
             if (req != null || res != null) {
                 val reqFormatted = req?.let { formatJsonValueHuman(it, indent = 0) }.orEmpty()
                 val resFormatted =
@@ -260,7 +342,8 @@ internal fun extractToolRequestAndResponse(
                         ?: formatHumanReadablePayload(progressPreview?.trim().orEmpty())
                 return reqFormatted.trim() to resFormatted.trim()
             }
-            return formatJsonObjectHuman(json, indent = 0) to formatHumanReadablePayload(progressPreview?.trim().orEmpty())
+            return formatJsonObjectHuman(json, indent = 0) to
+                formatHumanReadablePayload(progressPreview?.trim().orEmpty())
         }
     }
     val separatorIdx = trimmed.indexOf("\n---\n")
@@ -296,9 +379,18 @@ private fun formatJsonObjectHuman(
         val label = key.replace('_', ' ').replaceFirstChar { it.uppercase() }
         val value = obj.opt(key)
         when (value) {
-            null, JSONObject.NULL -> "$pad$label: -"
-            is JSONObject -> "$pad$label:\n${formatJsonObjectHuman(value, indent + 1)}"
-            is JSONArray -> "$pad$label:\n${formatJsonArrayHuman(value, indent + 1)}"
+            null, JSONObject.NULL -> {
+                "$pad$label: -"
+            }
+
+            is JSONObject -> {
+                "$pad$label:\n${formatJsonObjectHuman(value, indent + 1)}"
+            }
+
+            is JSONArray -> {
+                "$pad$label:\n${formatJsonArrayHuman(value, indent + 1)}"
+            }
+
             else -> {
                 val str = value.toString().trim()
                 if (str.contains("\n")) {

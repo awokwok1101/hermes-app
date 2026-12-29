@@ -2,8 +2,8 @@ package com.m57.hermescontrol.ui.chat.components
 
 import android.content.Context
 import android.graphics.BitmapFactory
-import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 
 /** Orientation-aware width/height of a local image, from its header only (no bitmap decode). Null if unknown. */
 internal fun readLocalImageRatio(

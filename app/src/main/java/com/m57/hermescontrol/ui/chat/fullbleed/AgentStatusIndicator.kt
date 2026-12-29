@@ -92,20 +92,40 @@ internal fun deriveAgentStatus(
     val hasVisibleReasoningCard = streamingState.streamingMessage?.reasoningText?.isNotBlank() == true
 
     return when {
-        activeTool != null ->
+        activeTool != null -> {
             if (activeTool.isHiddenTool()) {
                 AgentStatus.Tool(
                     name = activeTool.toolName,
-                    preview = activeTool.progressPreview?.trim()?.takeIf { it.isNotEmpty() }?.take(60),
+                    preview =
+                        activeTool.progressPreview
+                            ?.trim()
+                            ?.takeIf { it.isNotEmpty() }
+                            ?.take(60),
                 )
             } else {
                 null
             }
-        hasVisibleStreamingContent -> null
-        (streamingState.isThinking || streamingState.isReasoning) && hasVisibleReasoningCard -> null
-        streamingState.isThinking || streamingState.isReasoning -> AgentStatus.Thinking()
-        isAgentTyping -> AgentStatus.Typing
-        else -> null
+        }
+
+        hasVisibleStreamingContent -> {
+            null
+        }
+
+        (streamingState.isThinking || streamingState.isReasoning) && hasVisibleReasoningCard -> {
+            null
+        }
+
+        streamingState.isThinking || streamingState.isReasoning -> {
+            AgentStatus.Thinking()
+        }
+
+        isAgentTyping -> {
+            AgentStatus.Typing
+        }
+
+        else -> {
+            null
+        }
     }
 }
 

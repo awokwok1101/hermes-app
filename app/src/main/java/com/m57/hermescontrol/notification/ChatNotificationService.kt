@@ -330,8 +330,14 @@ class ChatNotificationService : Service() {
                                                     messageCompleteNotificationPlan(
                                                         event = event,
                                                         targetSessionId = targetSessionId,
-                                                        newMessageText = applicationContext.getString(R.string.notif_new_message),
-                                                        failureText = applicationContext.getString(R.string.chat_reply_failed_title),
+                                                        newMessageText =
+                                                            applicationContext.getString(
+                                                                R.string.notif_new_message,
+                                                            ),
+                                                        failureText =
+                                                            applicationContext.getString(
+                                                                R.string.chat_reply_failed_title,
+                                                            ),
                                                     )
                                                 // Resolve against the existing turn boundary before posting; both
                                                 // the lookup and the background delay can span a profile switch.
@@ -466,12 +472,22 @@ class ChatNotificationService : Service() {
                                                         (failure?.details ?: event.text)
                                                             .take(100)
                                                             .replace("\n", " ")
-                                                            .ifBlank { applicationContext.getString(R.string.notif_new_message) }
+                                                            .ifBlank {
+                                                                applicationContext.getString(
+                                                                    R.string.notif_new_message,
+                                                                )
+                                                            }
                                                     val body =
                                                         if (failure != null) {
-                                                            applicationContext.getString(R.string.notif_session_failed, snippet)
+                                                            applicationContext.getString(
+                                                                R.string.notif_session_failed,
+                                                                snippet,
+                                                            )
                                                         } else {
-                                                            applicationContext.getString(R.string.notif_session_complete, snippet)
+                                                            applicationContext.getString(
+                                                                R.string.notif_session_complete,
+                                                                snippet,
+                                                            )
                                                         }
                                                     val dedupeRowId = resolveLatestAssistantRow(ref.storedId)
                                                     if (!isCurrent()) return@launch
@@ -515,17 +531,20 @@ class ChatNotificationService : Service() {
                                                 } else if (ref?.isCron == true) {
                                                     Log.d(
                                                         TAG,
-                                                        "Session-complete notification skipped: cron session ${ref.storedId}",
+                                                        "Session-complete notification skipped: cron " +
+                                                            "session ${ref.storedId}",
                                                     )
                                                 } else if (ref?.isSubagent == true) {
                                                     Log.d(
                                                         TAG,
-                                                        "Session-complete notification skipped: subagent session ${ref.storedId}",
+                                                        "Session-complete notification skipped: subagent " +
+                                                            "session ${ref.storedId}",
                                                     )
                                                 } else {
                                                     Log.w(
                                                         TAG,
-                                                        "Session-complete notification skipped: no stored id for runtime ${event.sessionId}",
+                                                        "Session-complete notification skipped: no stored id " +
+                                                            "for runtime ${event.sessionId}",
                                                     )
                                                 }
                                             }
@@ -576,7 +595,11 @@ class ChatNotificationService : Service() {
                                     }
 
                                     is WsEvent.SudoRequest -> {
-                                        showReplyNotification(applicationContext.getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(
+                                            applicationContext.getString(R.string.notif_input_needed),
+                                            null,
+                                            eventOwner,
+                                        )
                                     }
 
                                     is WsEvent.SecretRequest -> {
@@ -591,7 +614,11 @@ class ChatNotificationService : Service() {
                                     is WsEvent.VaultSaveLoginRequest,
                                     is WsEvent.VaultCodeRequest,
                                     -> {
-                                        showReplyNotification(applicationContext.getString(R.string.notif_input_needed), null, eventOwner)
+                                        showReplyNotification(
+                                            applicationContext.getString(R.string.notif_input_needed),
+                                            null,
+                                            eventOwner,
+                                        )
                                     }
 
                                     else -> {}
@@ -982,12 +1009,35 @@ class ChatNotificationService : Service() {
 
     private fun resolveNotificationText(state: BackgroundNotificationState): String =
         when (state) {
-            BackgroundNotificationState.WaitingForNetwork -> applicationContext.getString(R.string.notif_waiting_network)
-            BackgroundNotificationState.Connecting -> applicationContext.getString(R.string.notif_connecting)
-            BackgroundNotificationState.Reconnecting -> applicationContext.getString(R.string.notif_reconnecting)
-            BackgroundNotificationState.WaitingForReplies -> applicationContext.getString(R.string.notif_waiting_replies)
-            BackgroundNotificationState.ConnectedInBackground -> applicationContext.getString(R.string.notif_connected_in_background)
-            BackgroundNotificationState.None -> applicationContext.getString(R.string.notif_waiting_replies)
+            BackgroundNotificationState.WaitingForNetwork -> {
+                applicationContext.getString(
+                    R.string.notif_waiting_network,
+                )
+            }
+
+            BackgroundNotificationState.Connecting -> {
+                applicationContext.getString(R.string.notif_connecting)
+            }
+
+            BackgroundNotificationState.Reconnecting -> {
+                applicationContext.getString(R.string.notif_reconnecting)
+            }
+
+            BackgroundNotificationState.WaitingForReplies -> {
+                applicationContext.getString(
+                    R.string.notif_waiting_replies,
+                )
+            }
+
+            BackgroundNotificationState.ConnectedInBackground -> {
+                applicationContext.getString(
+                    R.string.notif_connected_in_background,
+                )
+            }
+
+            BackgroundNotificationState.None -> {
+                applicationContext.getString(R.string.notif_waiting_replies)
+            }
         }
 }
 

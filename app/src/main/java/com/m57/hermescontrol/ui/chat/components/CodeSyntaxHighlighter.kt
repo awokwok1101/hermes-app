@@ -21,9 +21,23 @@ import kotlinx.coroutines.withContext
 // Hoisted token patterns for syntax highlighting — compiled once.
 private val HASH_COMMENT_LANGUAGES =
     setOf(
-        "python", "py", "bash", "sh", "shell", "zsh",
-        "yaml", "yml", "toml", "ruby", "rb", "r", "perl",
-        "dockerfile", "makefile", "ini", "conf",
+        "python",
+        "py",
+        "bash",
+        "sh",
+        "shell",
+        "zsh",
+        "yaml",
+        "yml",
+        "toml",
+        "ruby",
+        "rb",
+        "r",
+        "perl",
+        "dockerfile",
+        "makefile",
+        "ini",
+        "conf",
     )
 
 private val HASH_COMMENT_PATTERN = TokenPattern(Regex("""#[^\n]*"""), CodeComment)

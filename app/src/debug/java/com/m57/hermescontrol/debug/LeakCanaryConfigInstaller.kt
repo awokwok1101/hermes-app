@@ -24,7 +24,8 @@ internal class LeakCanaryConfigInstaller : ContentProvider() {
                         fieldName = "mAppContext",
                     ),
                 description =
-                    "Known OEM Android framework bug: static ResourcesImpl.mAppContext retains a destroyed Service context " +
+                    "Known OEM Android framework bug: static ResourcesImpl.mAppContext " +
+                        "retains a destroyed Service context " +
                         "(see square/leakcanary#2539 and #2560).",
                 patternApplies = { true },
             )

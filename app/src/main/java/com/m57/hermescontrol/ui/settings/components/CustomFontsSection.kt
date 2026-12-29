@@ -54,11 +54,6 @@ import androidx.compose.ui.unit.sp
 import com.m57.hermescontrol.applock.ModalBottomSheet
 import com.m57.hermescontrol.data.local.CustomFontStore
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
-import com.m57.hermescontrol.ui.common.ExpressiveButton
-import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton
-import com.m57.hermescontrol.ui.common.ExpressiveSwitch
-import com.m57.hermescontrol.ui.common.HermesIconButton
-import com.m57.hermescontrol.ui.common.rememberControlledSliderState
 import com.m57.hermescontrol.theme.fonts.CustomFontCatalog
 import com.m57.hermescontrol.theme.fonts.CustomFontStyleMode
 import com.m57.hermescontrol.theme.fonts.CustomFontTarget
@@ -66,13 +61,16 @@ import com.m57.hermescontrol.theme.fonts.CustomFontWeight
 import com.m57.hermescontrol.theme.fonts.FontCatalogCategory
 import com.m57.hermescontrol.theme.fonts.LocalCustomFontsState
 import com.m57.hermescontrol.theme.fonts.applyFontConfig
+import com.m57.hermescontrol.ui.common.ExpressiveButton
+import com.m57.hermescontrol.ui.common.ExpressiveOutlinedButton
+import com.m57.hermescontrol.ui.common.ExpressiveSwitch
+import com.m57.hermescontrol.ui.common.HermesIconButton
+import com.m57.hermescontrol.ui.common.rememberControlledSliderState
 import kotlinx.coroutines.launch
 
 /** Entry row inside Setting → Obrolan opening the Custom Fonts editor sheet. */
 @Composable
-internal fun CustomFontsSettingsRow(
-    modifier: Modifier = Modifier,
-) {
+internal fun CustomFontsSettingsRow(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val state = LocalCustomFontsState.current
     val store = remember(context) { CustomFontStore(context) }
@@ -286,9 +284,13 @@ private fun CustomFontsEditorSheet(
                                 CustomFontTarget.INLINE_CODE,
                                 CustomFontTarget.TOOL_IO,
                                 -> "fun greet(name: String) = \"Halo, \$name!\""
+
                                 CustomFontTarget.HEADING -> "Ringkasan Arsitektur & Performa"
+
                                 CustomFontTarget.METADATA -> "12:48 • Terkirim • 2.4k token"
+
                                 CustomFontTarget.TOOL_TIMELINE -> "Membaca file Theme.kt • selesai"
+
                                 else -> "AaBbCc 123 — Tipografi nyaman untuk membaca percakapan panjang."
                             }
                         Text(
@@ -312,7 +314,9 @@ private fun CustomFontsEditorSheet(
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                             )
                             Text(
-                                text = "Ikuti font utama App UI (${persistedState.fontDisplayName(persistedState.configFor(CustomFontTarget.APP_UI).fontId)})",
+                                text = "Ikuti font utama App UI (${persistedState.fontDisplayName(
+                                    persistedState.configFor(CustomFontTarget.APP_UI).fontId,
+                                )})",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -361,7 +365,12 @@ private fun CustomFontsEditorSheet(
                         ) {
                             FilterChip(
                                 selected = draftConfig.fontId == CustomFontCatalog.SYSTEM_DEFAULT_ID,
-                                onClick = { draftConfig = draftConfig.copy(fontId = CustomFontCatalog.SYSTEM_DEFAULT_ID) },
+                                onClick = {
+                                    draftConfig =
+                                        draftConfig.copy(
+                                            fontId = CustomFontCatalog.SYSTEM_DEFAULT_ID,
+                                        )
+                                },
                                 label = { Text("System Default") },
                             )
                             FilterChip(

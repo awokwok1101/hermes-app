@@ -178,9 +178,16 @@ class CustomFontStore(
 
     private fun queryDisplayName(uri: Uri): String? =
         runCatching {
-            appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
+            appContext.contentResolver
+                .query(
+                    uri,
+                    arrayOf(OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null,
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
         }.getOrNull()
 
     private fun isValidSfntHeader(bytes: ByteArray): Boolean {
@@ -221,11 +228,23 @@ object CustomFontCache {
         cache[fontId]?.let { return it }
         val resolved =
             when {
-                fontId == CustomFontCatalog.SYSTEM_DEFAULT_ID -> FontFamily.Default
-                fontId == CustomFontCatalog.SYSTEM_MONO_ID -> FontFamily.Monospace
+                fontId == CustomFontCatalog.SYSTEM_DEFAULT_ID -> {
+                    FontFamily.Default
+                }
+
+                fontId == CustomFontCatalog.SYSTEM_MONO_ID -> {
+                    FontFamily.Monospace
+                }
+
                 fontId.startsWith("custom:") -> {
                     val record = state.importedFonts.firstOrNull { it.id == fontId }
-                    val file = record?.let { File(File(context.applicationContext.filesDir, CUSTOM_FONTS_DIR), it.fileName) }
+                    val file =
+                        record?.let {
+                            File(
+                                File(context.applicationContext.filesDir, CUSTOM_FONTS_DIR),
+                                it.fileName,
+                            )
+                        }
                     if (file != null && file.exists()) {
                         runCatching { FontFamily(Typeface.createFromFile(file)) }
                             .getOrDefault(FontFamily.Default)
@@ -233,6 +252,7 @@ object CustomFontCache {
                         FontFamily.Default
                     }
                 }
+
                 else -> {
                     val spec = CustomFontCatalog.findById(fontId)
                     if (spec != null) {

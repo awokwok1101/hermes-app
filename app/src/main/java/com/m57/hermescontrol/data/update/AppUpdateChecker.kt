@@ -157,7 +157,10 @@ internal fun apkMatchesInstalledSignature(
 private fun signerDigests(info: android.content.pm.PackageInfo): Set<String> {
     val signatures =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.signingInfo?.apkContentsSigners?.toList().orEmpty()
+            info.signingInfo
+                ?.apkContentsSigners
+                ?.toList()
+                .orEmpty()
         } else {
             @Suppress("DEPRECATION")
             info.signatures?.toList().orEmpty()
@@ -189,7 +192,8 @@ private data class ParsedVersion(
 
 private val VERSION_PATTERN =
     Regex(
-        """^([0-9]+(?:\.[0-9]+)*)(?:(?:-|\.(?=[a-zA-Z]))([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$""",
+        """^([0-9]+(?:\.[0-9]+)*)(?:(?:-|\.(?=[a-zA-Z]))([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?""" +
+            """(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$""",
     )
 
 private fun parseVersion(version: String): ParsedVersion? {

@@ -8,9 +8,12 @@ import javax.net.ssl.SSLEngine
 import javax.net.ssl.X509ExtendedTrustManager
 import javax.net.ssl.X509TrustManager
 
-/** The socket supplies the real destination host and port, including redirect destinations. */
-// Never trusts-all: every check delegates to the platform trust manager or to a
-// per-origin CA selection validated against locally installed anchors.
+/**
+ * The socket supplies the real destination host and port, including redirect destinations.
+ *
+ * Never trusts-all: every check delegates to the platform trust manager or to a
+ * per-origin CA selection validated against locally installed anchors.
+ */
 @SuppressLint("CustomX509TrustManager")
 internal class OriginCaTrustManager(
     private val global: X509TrustManager,
