@@ -3,7 +3,7 @@
 Tanggal: 29 Desember 2026
 Basis: `hermes-app-feat-chat-typography-v9-fixed.zip` → modifikasi v10 `hermes-app-feat-chat-typography-v10-smart-tools.zip`, diaudit dan diverifikasi di VPS `vps2`.
 
-**Status push:** v9 sudah ter-push ke GitHub branch `feat/chat-typography` (commit `76cb039`). Perubahan v10 saat ini **hanya commit lokal** (`48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, + commit docs ini) — **belum di-push, menunggu arahan**.
+**Status push:** v9 sudah ter-push ke GitHub branch `feat/chat-typography` (commit `76cb039`). Perubahan v10 saat ini **hanya commit lokal** (`48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, `c82497f` refactor dead code, `50e7510` i18n, + commit docs ini) — **belum di-push, menunggu arahan**.
 
 ## Hasil verifikasi v10 (VPS `vps2`)
 
@@ -17,7 +17,7 @@ Basis: `hermes-app-feat-chat-typography-v9-fixed.zip` → modifikasi v10 `hermes
 | `:app:compileReleaseKotlin` | ✅ sukses |
 | `:app:compileDebugAndroidTestKotlin` | ✅ sukses |
 
-APK v10: `hermescontrol-feat-chat-typography-v10-fixed-debug.apk` (Downloads), SHA-256 `9af925e5f12f105fcb9f8227f18637ef5b5dc9ef39545d4c43216b4b5997fef8`.
+APK v10: `hermescontrol-feat-chat-typography-v10-fixed-debug.apk` (Downloads), SHA-256 `5e54244efa0381c5d6fe5021cd5cdb4aeb6eaa4e08b804127959561c25f5a7cd` (termasuk terjemahan §2 dan tanpa `ToolSchemaRegistry`).
 
 Catatan: zip v10 kembali menghilangkan `scripts/push-relay/relay.py` + `test_relay.py` saat export (tertahan `.gitignore` `*.py`). File tersebut **tidak dihapus** dari worktree — diverifikasi hash sama dengan versi repo.
 
@@ -43,11 +43,12 @@ Catatan audit (bukan error, perilaku disengaja penulis — tidak diubah):
 - **`ChatNotificationService.kt`**: seluruh `getString(...)` service diganti `applicationContext.getString(...)` — diverifikasi **0 bare `getString(` tersisa** di file tersebut.
 - **`app/src/debug/.../LeakCanaryConfigInstaller.kt` + manifest debug**: `ContentProvider` debug-only (`exported=false`, `initOrder=100`) mendaftarkan `LibraryLeakReferenceMatcher` untuk `ResourcesImpl.mAppContext`. Tidak masuk build release. Catatan: efektivitas matcher bergantung timing konfigurasi LeakCanary saat startup; file ini hanya memfilter laporan (debug), tidak mengubah perilaku aplikasi.
 
-## 2. Dead code (terverifikasi, belum dihapus sesuai instruksi)
+## 2. Dead code & terjemahan (audit susulan 29 Des 2026)
 
-1. **`ToolSchemaRegistry`** (`ui/chat/ToolSchemaRegistry.kt`): diverifikasi hanya deklarasi — 0 referensi di `main/`, `test/`, `androidTest/`. Kandidat hapus setelah konfirmasi tidak direncanakan untuk fitur mendatang.
-2. **`ToolBubblePreview.kt`**: hanya `@Preview` — bukan dead code fungsional, aman dibiarkan.
-3. **`UnusedResources`** (39 warning): tidak dihapus untuk menghindari risiko referensi dinamis saat runtime.
+1. **`ToolSchemaRegistry`** (`ui/chat/ToolSchemaRegistry.kt`): **dihapus** (commit lokal `c82497f`) setelah verifikasi ulang 0 referensi di `main/`, `test/`, `androidTest/` (hanya deklarasinya sendiri) dan tidak ada pemakaian `getIdentifier`/refleksi di codebase. Compile+test hijau sesudah penghapusan.
+2. **`ToolBubblePreview.kt`**: hanya `@Preview` — bukan dead code fungsional, dibiarkan.
+3. **`UnusedResources`** (39 warning): **belum dihapus** — belum diaudit menyeluruh untuk pemakaian dinamis/refleksi.
+4. **Terjemahan 19 string renderer**: **selesai** (commit lokal `50e7510`) — ditambahkan ke `values-de`, `values-es`, `values-it`, `values-lt`, `values-ru`, `values-zh`, `values-ko`, `values-ar` (19/19 per locale, placeholder `%1$d` dipertahankan, XML tervalidasi; `StringFormatCount` tetap 0). Locale lain (mis. `values-b+zh+Hant`) tetap fallback ke English default.
 
 ## 3. Perbaikan oleh auditor selama pemeriksaan v10
 
@@ -75,6 +76,6 @@ Diubah: `ToolView.kt`, `ToolViewBuilder.kt`, `ToolResultParser.kt`, `ExpandedToo
 
 ## 6. Belum dikerjakan / menunggu arahan
 
-- **Push ke GitHub belum dilakukan** untuk v10 (commit lokal `48e3e4d`, `6ded3fb`, `853ad1d`, docs) — menunggu instruksi.
-- Penghapusan dead code (`ToolSchemaRegistry`) menunggu konfirmasi.
+- **Push ke GitHub belum dilakukan** untuk v10 (commit lokal `48e3e4d`, `6ded3fb`, `853ad1d`, `c82497f`, `50e7510`, docs) — menunggu instruksi.
 - Keputusan UX cabang ERROR (stdout pada terminal gagal) menunggu keputusan pemilik fitur.
+- Penghapusan `UnusedResources` dan penanganan 386 warning historis (kategori i18n/kosmetik) menunggu keputusan terpisah.
