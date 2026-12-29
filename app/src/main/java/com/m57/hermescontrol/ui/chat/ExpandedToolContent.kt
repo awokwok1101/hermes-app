@@ -94,10 +94,20 @@ internal fun ExpandedToolContent(
         when {
             view.contentKind == ToolContentKind.ERROR || view.error != null -> {
                 val errorText = view.error ?: view.detail.ifBlank { stringResource(R.string.chat_tool_error_title) }
+                // Keep both streams visible: a failed terminal can carry stdout the
+                // old UI showed alongside stderr; detail is only a fallback.
+                val streams =
+                    listOfNotNull(
+                        view.stdout?.takeIf { it.isNotBlank() },
+                        view.stderr?.takeIf { it.isNotBlank() },
+                    ).joinToString("\n\n")
                 ErrorPanel(
                     errorMessage = errorText,
                     exitCode = view.exitCode,
-                    details = view.stderr ?: view.detail.takeIf { it.isNotBlank() && it != errorText },
+                    details =
+                        streams.ifBlank {
+                            view.detail.takeIf { it.isNotBlank() && it != errorText }
+                        },
                     statusColors = statusColors,
                 )
             }
