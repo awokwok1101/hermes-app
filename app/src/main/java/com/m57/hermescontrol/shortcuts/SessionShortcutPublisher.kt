@@ -1,5 +1,6 @@
 package com.m57.hermescontrol.shortcuts
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -18,6 +19,9 @@ internal class SessionShortcutPublisher(
     private val manager = context.getSystemService(ShortcutManager::class.java)
     private val launcherIcons = LauncherIconStore(context)
 
+    // Ranking comes from setRank below. Usage reporting would need the launcher-intent path to map
+    // scope + session back to a shortcut id after a successful resolve, which is not wired yet.
+    @SuppressLint("ReportShortcutUsage")
     fun publish(
         scope: DataScope,
         sessions: List<SessionInfo>,
