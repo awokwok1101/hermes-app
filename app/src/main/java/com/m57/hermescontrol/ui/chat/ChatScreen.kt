@@ -1617,6 +1617,7 @@ fun ChatScreen(
                 }
                 ChatInputBar(
                     inputState = inputState,
+                    sessionId = state.currentSessionId,
                     receiveContentListener = imagePaste,
                     isReceivingContent = imagePaste.isReceiving,
                     onSend = {

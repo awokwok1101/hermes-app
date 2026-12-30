@@ -7,7 +7,7 @@ import org.junit.Test
 /**
  * Ratchet on typed RPC coverage (#1375 follow-up).
  *
- * The gateway contract publishes 275 methods; [RpcMethods.all] types 136 of them. Migrating a raw call site must
+ * The gateway contract publishes 275 methods; [RpcMethods.all] types 137 of them. Migrating a raw call site must
  * not delete typed descriptors, so the count may only move up. Raise [TYPED_METHOD_BASELINE] together with a new
  * descriptor — never lower it.
  *
@@ -27,6 +27,6 @@ class TypedRpcCoverageRatchetTest {
 
     private companion object {
         /** `RpcMethods.all.size` on 2026-12-30. */
-        const val TYPED_METHOD_BASELINE = 136
+        const val TYPED_METHOD_BASELINE = 137
     }
 }

@@ -274,6 +274,13 @@ object RpcMethods {
             JsonElement.serializer(),
         )
 
+    val CLIPBOARD_PASTE: RpcMethod<ClipboardPasteParams, ClipboardPasteResult> =
+        RpcMethod(
+            WsMethods.CLIPBOARD_PASTE,
+            ClipboardPasteParams.serializer(),
+            ClipboardPasteResult.serializer(),
+        )
+
     // Passthrough JsonElement results: callers keep their existing legacy parsers.
     val APPROVAL_RESPOND: RpcMethod<ApprovalRespondParams, JsonElement> =
         RpcMethod(
@@ -1220,5 +1227,6 @@ object RpcMethods {
             PET_HATCH,
             IMAGE_ATTACH,
             MEDIA_ATTACH,
+            CLIPBOARD_PASTE,
         )
 }

@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,9 +91,11 @@ import com.m57.hermescontrol.data.ws.CommandCatalog
 import com.m57.hermescontrol.theme.fonts.CustomFontTarget
 import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
+import com.m57.hermescontrol.ui.chat.DesktopClipboardPaste
 import com.m57.hermescontrol.ui.chat.canOptimizePhoto
 import com.m57.hermescontrol.ui.chat.components.timeline.LucideIcons
 import com.m57.hermescontrol.util.BidiUtils
+import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
 
@@ -111,6 +114,7 @@ fun ChatInputBar(
     isConnected: Boolean,
     commandCatalog: CommandCatalog,
     isSessionReady: Boolean,
+    sessionId: String? = null,
     sessionPreparationFailed: Boolean = false,
     slashUsageCounts: Map<String, Int> = emptyMap(),
     promptHistory: List<String> = emptyList(),
@@ -198,6 +202,19 @@ fun ChatInputBar(
 
     // Attachment tray state
     var showAttachmentTray by remember { mutableStateOf(false) }
+    val clipboardScope = rememberCoroutineScope()
+    val desktopClipboard = remember { DesktopClipboardPaste() }
+    // Desktop text lands after whatever the user already typed; an existing draft is never replaced.
+    val onPasteDesktop: (() -> Unit)? =
+        if (isConnected && sessionId != null) {
+            {
+                clipboardScope.launch {
+                    desktopClipboard.fetchText(sessionId)?.let(inputState::appendSharedComposerDraft)
+                }
+            }
+        } else {
+            null
+        }
     // The voice-note strip renders inside the input field's decoration box, so
     // the field stays composed and focused through the whole hold and the
     // keyboard no longer collapses when recording starts (device follow-up,
@@ -749,6 +766,7 @@ fun ChatInputBar(
                         onCameraTap = onCameraTap,
                         onImageTap = onImageTap,
                         onFileTap = onFileTap,
+                        onPasteDesktopTap = onPasteDesktop,
                     )
                 }
             }
