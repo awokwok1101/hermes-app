@@ -43,8 +43,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -232,10 +231,8 @@ private fun shimmerBrush(): Brush {
     val highlight = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     val transition = rememberInfiniteTransition(label = "shimmer")
     val widthPx =
-        with(LocalDensity.current) {
-            LocalConfiguration.current.screenWidthDp.dp
-                .toPx()
-        }
+        LocalWindowInfo.current.containerSize.width
+            .toFloat()
     val offset by transition.animateFloat(
         initialValue = -widthPx,
         targetValue = widthPx,

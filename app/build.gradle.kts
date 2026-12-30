@@ -26,6 +26,9 @@ android {
 
     lint {
         disable += "MissingTranslation"
+        // PluralsCandidate flags single-language-count strings that would need
+        // correct CLDR plurals in every locale; deferring until real translations exist.
+        disable += "PluralsCandidate"
     }
     // Integer assignment cannot name a minor platform. 37.1 is platforms/android-37.1.
     compileSdk {
