@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.net.Uri
 import android.util.Log
+import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.local.HermesDatabase
@@ -64,9 +65,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -114,6 +117,9 @@ class ChatViewModelTest {
     /** Gateway HTTP staging double; by default the gateway refuses the size like a 413 would. */
     private var fakeStager = FakeAttachmentStager()
     private val sentRequestMethods = mutableListOf<Pair<String, String>>()
+
+    /** Every ViewModel this class builds, so [tearDown] can cancel their scopes. */
+    private val createdViewModels = mutableListOf<ChatViewModel>()
 
     @Before
     fun setUp() {
@@ -270,6 +276,12 @@ class ChatViewModelTest {
 
     @After
     fun tearDown() {
+        // viewModelScope is not a child of runTest. A scope left live keeps its collectors
+        // subscribed to singleton flows on the shared TestCoroutineScheduler; a later test's
+        // emission then resumes them after unmockkAll() and the throw is reported as that
+        // test's UncaughtExceptionsBeforeTest.
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
         Dispatchers.resetMain()
         attachmentCacheDir.deleteRecursively()
         attachmentFilesDir.deleteRecursively()
@@ -817,6 +829,30 @@ class ChatViewModelTest {
             assertNull(viewModel.uiState.value.pendingSharedText)
         }
 
+    // ── Teardown contract ────────────────────────────────────────────────────
+
+    @Test
+    fun teardownCancelsViewModelScopeSoStaleCollectorsCannotResume() =
+        runTest(testDispatcher) {
+            val (viewModel, _) = createViewModelWithSession()
+            assertTrue("precondition: the ViewModel scope is live", viewModel.viewModelScope.isActive)
+
+            tearDown()
+
+            assertFalse(
+                "tearDown must cancel the ViewModel scope. A live scope keeps its collectors " +
+                    "subscribed to singleton flows on the shared TestCoroutineScheduler; a later " +
+                    "test's emission then resumes them after unmockkAll() and the throw is " +
+                    "reported as that test's UncaughtExceptionsBeforeTest.",
+                viewModel.viewModelScope.isActive,
+            )
+
+            mockConnectionStatus.value = ConnectionStatus.CONNECTING
+            advanceUntilIdle()
+            mockConnectionStatus.value = ConnectionStatus.DISCONNECTED
+            advanceUntilIdle()
+        }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /** Create a ViewModel with the fake repo injected directly. */
@@ -837,7 +873,7 @@ class ChatViewModelTest {
             historyDispatcher,
             sendStore,
             attachmentStager = fakeStager,
-        )
+        ).also { createdViewModels += it }
 
     /**
      * Create ViewModel, simulate GatewayReady, feed SESSION_CREATE result,

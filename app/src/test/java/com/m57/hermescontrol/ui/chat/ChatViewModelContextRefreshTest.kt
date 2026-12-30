@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.local.HermesDatabase
@@ -27,6 +28,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -81,6 +83,9 @@ class ChatViewModelContextRefreshTest {
 
     // Track untyped / typed request calls
     private val sentRequests = mutableListOf<Triple<String, Any?, String>>()
+
+    /** ViewModels built by this class; [tearDown] cancels their scopes. */
+    private val createdViewModels = mutableListOf<ChatViewModel>()
 
     @Before
     fun setUp() {
@@ -186,6 +191,9 @@ class ChatViewModelContextRefreshTest {
 
     @After
     fun tearDown() {
+        // See ChatViewModelTest.teardownCancelsViewModelScopeSoStaleCollectorsCannotResume.
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
         Dispatchers.resetMain()
         unmockkAll()
     }
@@ -200,7 +208,7 @@ class ChatViewModelContextRefreshTest {
             // Cache/history merges run here; a real Default dispatcher would resume onto Main after teardown.
             searchDispatcher = testDispatcher,
             sendStore = ChatSendStore(),
-        )
+        ).also { createdViewModels += it }
 
     private suspend fun TestScope.createViewModelWithActiveSession(
         runtimeId: String = "runtime-123",

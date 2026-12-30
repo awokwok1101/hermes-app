@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.local.HermesDatabase
@@ -24,6 +25,7 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -54,6 +56,9 @@ class ChatViewModelPromptSuggestionTest {
 
     private var reqCount = 0
     private var sessionCreateRequestId: String? = null
+
+    /** ViewModels built by this class; [tearDown] cancels their scopes. */
+    private val createdViewModels = mutableListOf<ChatViewModel>()
 
     @Before
     fun setUp() {
@@ -147,6 +152,9 @@ class ChatViewModelPromptSuggestionTest {
 
     @After
     fun tearDown() {
+        // See ChatViewModelTest.teardownCancelsViewModelScopeSoStaleCollectorsCannotResume.
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
         Dispatchers.resetMain()
         unmockkAll()
     }
@@ -160,7 +168,7 @@ class ChatViewModelPromptSuggestionTest {
                 slashUsageStore = fakeSlashUsageStore,
                 ioDispatcher = testDispatcher,
                 sendStore = ChatSendStore(),
-            )
+            ).also { createdViewModels += it }
         advanceUntilIdle()
         mockConnectionStatus.value = ConnectionStatus.CONNECTED
         mockEventsFlow.emit(WsEvent.GatewayReady(null))
