@@ -25,7 +25,9 @@ android {
     }
 
     lint {
-        disable += "MissingTranslation"
+        // Re-enabled as a warning: the backlog is ~9.7k missing entries across 12 locales, so the check must not
+        // fail the build, but it must stop being invisible. Fill translations per locale (roadmap Task 4.1).
+        warning += "MissingTranslation"
         // PluralsCandidate flags single-language-count strings that would need
         // correct CLDR plurals in every locale; deferring until real translations exist.
         disable += "PluralsCandidate"
