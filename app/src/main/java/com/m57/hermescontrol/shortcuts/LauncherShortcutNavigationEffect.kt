@@ -51,6 +51,8 @@ internal fun LauncherShortcutNavigationEffect(hasToken: Boolean) {
                 val valid = owner != null && matchesScope && LauncherShortcuts.resolve(request, owner)
                 if (LauncherShortcuts.pendingRequest != request) return@LaunchedEffect
                 if (valid && LauncherShortcuts.authenticatedScope() == owner) {
+                    // Only a resolved, same-account session counts as real usage of that shortcut.
+                    LauncherShortcuts.reportUsage(context, owner, request.sessionId)
                     NavigationController.openChatSessionFromShortcut(requireNotNull(request.sessionId), owner)
                 } else {
                     NavigationController.navigateTo(HistoryScreen)
