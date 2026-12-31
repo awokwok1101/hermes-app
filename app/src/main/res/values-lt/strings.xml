@@ -1996,34 +1996,8 @@
     <string name="profile_lock_disabled_toast">Profilio užraktas išjungtas</string>
     <string name="profile_lock_connection_blocked">Profilio užraktas įjungtas. Šiai užklausai reikia prisijungimo duomenų, todėl savininkas pirmiausia turi išjungti užraktą.</string>
     <string name="profile_lock_landing_body">Prisijungimas ir ryšiai su serveriais užrakinti. Norėdamas vėl prisijungti, savininkas gali išjungti užraktą.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d įrankio iškvietimas</item>
-        <item quantity="few">%1$d įrankių iškvietimai</item>
-        <item quantity="many">%1$d įrankių iškvietimų</item>
-        <item quantity="other">%1$d įrankių iškvietimų</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">Vykdoma: %1$d</item>
-        <item quantity="few">Vykdoma: %1$d</item>
-        <item quantity="many">Vykdoma: %1$d</item>
-        <item quantity="other">Vykdoma: %1$d</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">Nepavyko: %1$d</item>
-        <item quantity="few">Nepavyko: %1$d</item>
-        <item quantity="many">Nepavyko: %1$d</item>
-        <item quantity="other">Nepavyko: %1$d</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">Baigta: %1$d</item>
-        <item quantity="few">Baigta: %1$d</item>
-        <item quantity="many">Baigta: %1$d</item>
-        <item quantity="other">Baigta: %1$d</item>
-    </plurals>
     <string name="chat_tool_group_expand">Išskleisti</string>
     <string name="chat_tool_group_collapse">Suskleisti</string>
-    <string name="settings_item_group_consecutive_tools">Grupuoti iš eilės einančius įrankių iškvietimus</string>
-    <string name="settings_desc_group_consecutive_tools">Rodyti vieną išskleidžiamą antraštę iš eilės vykdomiems įrankių iškvietimams</string>
     <string name="db_unavailable_title">Vietiniai duomenys nepasiekiami</string>
     <string name="db_unavailable_message">Nepavyko atverti vietinės pokalbių duomenų bazės. Jūsų duomenys neištrinti. Bandykite dar kartą arba pervadinkite senąją bazę ir pradėkite nuo tuščios.</string>
     <string name="db_unavailable_retry">Bandyti dar kartą</string>

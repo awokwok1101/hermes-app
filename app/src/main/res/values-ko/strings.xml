@@ -1976,20 +1976,6 @@
     <!-- Tool group strings -->
     <string name="chat_tool_group_collapse">접기</string>
     <string name="chat_tool_group_expand">펼치기</string>
-    <string name="settings_desc_group_consecutive_tools">연속된 도구 실행을 접을 수 있는 헤더로 축소</string>
-    <string name="settings_item_group_consecutive_tools">연속된 도구 호출 그룹화</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="other">도구 호출 %1$d개</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="other">%1$d개 완료</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="other">%1$d개 실패</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="other">%1$d개 실행 중</item>
-    </plurals>
     <string name="db_unavailable_title">로컬 데이터를 사용할 수 없음</string>
     <string name="db_unavailable_message">로컬 채팅 데이터베이스를 열 수 없습니다. 데이터는 삭제되지 않았습니다. 다시 시도하거나 따로 옮기고 새로 시작하세요.</string>
     <string name="db_unavailable_retry">다시 시도</string>

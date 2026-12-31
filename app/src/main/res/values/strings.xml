@@ -1975,6 +1975,7 @@
     <string name="chat_attachment_camera">Camera</string>
     <string name="chat_attachment_photos">Photos</string>
     <string name="chat_attachment_file">File</string>
+    <string name="chat_attachment_paste_desktop">Paste from desktop</string>
     <string name="chat_fast_mode_label">Fast</string>
     <string name="model_daybreak_label">Daybreak</string>
     <string name="model_daybreak_on">On</string>
@@ -2633,26 +2634,8 @@
     <string name="profile_lock_disabled_toast">Profile lock is off</string>
     <string name="profile_lock_connection_blocked">Profile lock is on. This request needs credentials, so the owner must turn off the lock first.</string>
     <string name="profile_lock_landing_body">Sign-in and server connections are locked. The owner can turn off the lock to sign in again.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d tool call</item>
-        <item quantity="other">%1$d tool calls</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d running</item>
-        <item quantity="other">%1$d running</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d failed</item>
-        <item quantity="other">%1$d failed</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d completed</item>
-        <item quantity="other">%1$d completed</item>
-    </plurals>
     <string name="chat_tool_group_expand">Expand</string>
     <string name="chat_tool_group_collapse">Collapse</string>
-    <string name="settings_item_group_consecutive_tools">Group consecutive tool calls</string>
-    <string name="settings_desc_group_consecutive_tools">Collapse back-to-back tool executions into an expandable header</string>
     <string name="db_unavailable_title">Local data unavailable</string>
     <string name="db_unavailable_message">The local chat database could not be opened. Your data has not been deleted. Retry, or move it aside to start fresh.</string>
     <string name="db_unavailable_retry">Retry</string>

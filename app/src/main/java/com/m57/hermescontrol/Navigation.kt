@@ -71,10 +71,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -408,7 +409,12 @@ fun MainNavigation(sessionId: String? = null) {
     // permanent sidebar that shrinks to an icon rail; narrow windows keep the
     // modal drawer (issue #1607). The NavDisplay stays at one composition
     // position so resizing never recreates the current screen.
-    val wideWindow = hasToken && LocalConfiguration.current.screenWidthDp.dp >= ExpandedSidebarBreakpoint
+    val wideWindow =
+        hasToken &&
+            with(LocalDensity.current) {
+                LocalWindowInfo.current.containerSize.width
+                    .toDp() >= ExpandedSidebarBreakpoint
+            }
     var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(wideWindow) {
         if (wideWindow) drawerState.close()

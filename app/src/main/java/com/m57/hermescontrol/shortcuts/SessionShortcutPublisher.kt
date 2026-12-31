@@ -18,6 +18,7 @@ internal class SessionShortcutPublisher(
     private val manager = context.getSystemService(ShortcutManager::class.java)
     private val launcherIcons = LauncherIconStore(context)
 
+    // Ranking comes from setRank; LauncherShortcuts.reportUsage feeds real usage back to the launcher.
     fun publish(
         scope: DataScope,
         sessions: List<SessionInfo>,

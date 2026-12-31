@@ -35,13 +35,6 @@ sealed interface AgentEntry {
         val message: ChatMessage,
     ) : AgentEntry
 
-    data class ToolGroup(
-        val entries: List<ToolRow>,
-    ) : AgentEntry {
-        val id: String get() = entries.first().message.id
-        val key: String get() = "toolgroup-$id"
-    }
-
     data class SystemEvent(
         val message: ChatMessage,
     ) : AgentEntry
@@ -81,21 +74,14 @@ internal fun ChatMessage.isTimelineMarker(): Boolean = displayKind != null && di
  * turn; all non-user messages belong to the surrounding agent turn. A new
  * agent turn starts after each user turn or at the start of the list.
  */
-fun groupIntoTurns(
-    messages: List<ChatMessage>,
-    groupConsecutiveTools: Boolean = false,
-): List<ChatTurn> {
+fun groupIntoTurns(messages: List<ChatMessage>): List<ChatTurn> {
     val turns = mutableListOf<ChatTurn>()
     val agentEntries = mutableListOf<AgentEntry>()
 
     val toolEntries = mutableListOf<AgentEntry.ToolRow>()
 
     fun flushTools() {
-        when {
-            toolEntries.isEmpty() -> Unit
-            !groupConsecutiveTools || toolEntries.size == 1 -> agentEntries.addAll(toolEntries)
-            else -> agentEntries.add(AgentEntry.ToolGroup(toolEntries.toList()))
-        }
+        agentEntries.addAll(toolEntries)
         toolEntries.clear()
     }
 
@@ -169,10 +155,9 @@ fun groupIntoTurns(
 fun groupIntoTurnsWithStreaming(
     messages: List<ChatMessage>,
     streamingMessage: ChatMessage?,
-    groupConsecutiveTools: Boolean = false,
 ): List<ChatTurn> =
     appendStreamingTurn(
-        groupIntoTurns(messages, groupConsecutiveTools),
+        groupIntoTurns(messages),
         messages.mapTo(HashSet()) { it.id },
         streamingMessage,
     )
@@ -226,27 +211,20 @@ data class JumpToMessageRequest(
 )
 
 /**
- * Resolves any message id (user, assistant prose, reasoning, tool, system, or
- * a tool inside a collapsed tool group) to its lazy-list item index.
+ * Resolves any message id (user, assistant prose, reasoning, tool, or system)
+ * to its lazy-list item index.
  */
 fun anyMessageIdToLazyIndex(
     turns: List<ChatTurn>,
     messageId: String,
-    expandedToolGroupIds: Set<String> = emptySet(),
 ): Int? {
-    val keys = fullBleedItemKeys(turns, expandedToolGroupIds)
+    val keys = fullBleedItemKeys(turns)
     val prefixes = listOf("prose-", "user-", "tool-", "reasoning-", "sys-")
     for (prefix in prefixes) {
         val index = keys.indexOf("$prefix$messageId")
         if (index >= 0) return index
     }
-    val owningGroup =
-        turns
-            .filterIsInstance<ChatTurn.Agent>()
-            .flatMap { it.entries.filterIsInstance<AgentEntry.ToolGroup>() }
-            .firstOrNull { group -> group.entries.any { it.message.id == messageId } }
-            ?: return null
-    return keys.indexOf(owningGroup.key).takeIf { it >= 0 }
+    return null
 }
 
 /**
@@ -272,9 +250,8 @@ fun anyMessageIdToLazyIndex(
 fun messageIdToLazyIndex(
     turns: List<ChatTurn>,
     leadingItems: Int = 0,
-    expandedToolGroupIds: Set<String> = emptySet(),
 ): Map<String, Int> =
-    fullBleedItemKeys(turns, expandedToolGroupIds)
+    fullBleedItemKeys(turns)
         .mapIndexedNotNull { index, key ->
             if (key.startsWith("user-") || key.startsWith("prose-")) {
                 key.substringAfter('-') to index + leadingItems
@@ -287,7 +264,6 @@ fun searchMatchToLazyIndex(
     turns: List<ChatTurn>,
     messages: List<ChatMessage>,
     match: SearchMatch,
-    expandedToolGroupIds: Set<String> = emptySet(),
 ): Int? {
     val message = messages.getOrNull(match.messageIndex) ?: return null
     val prefix =
@@ -296,7 +272,7 @@ fun searchMatchToLazyIndex(
             SearchTarget.REASONING -> "reasoning"
             SearchTarget.TOOL -> "tool"
         }
-    val keys = fullBleedItemKeys(turns, expandedToolGroupIds)
+    val keys = fullBleedItemKeys(turns)
     keys.indexOf("$prefix-${message.id}").takeIf { it >= 0 }?.let { return it }
     // Non-hoisted reasoning renders inside its message's prose row, not as its own row.
     return if (match.target == SearchTarget.REASONING) {
@@ -306,11 +282,8 @@ fun searchMatchToLazyIndex(
     }
 }
 
-/** Lazy row identities, including hoisted reasoning and grouped tool/system entries. */
-internal fun fullBleedItemKeys(
-    turns: List<ChatTurn>,
-    expandedToolGroupIds: Set<String> = emptySet(),
-): List<String> =
+/** Lazy row identities, including hoisted reasoning rows. */
+internal fun fullBleedItemKeys(turns: List<ChatTurn>): List<String> =
     buildList {
         turns.forEach { turn ->
             when (turn) {
@@ -338,17 +311,6 @@ internal fun fullBleedItemKeys(
                                 add("tool-${entry.message.id}")
                             }
 
-                            is AgentEntry.ToolGroup -> {
-                                if (entry.entries.size == 1) {
-                                    add("tool-${entry.id}")
-                                } else {
-                                    add(entry.key)
-                                    if (entry.id in expandedToolGroupIds) {
-                                        entry.entries.forEach { add("tool-${it.message.id}") }
-                                    }
-                                }
-                            }
-
                             is AgentEntry.SystemEvent -> {
                                 add("sys-${entry.message.id}")
                             }
@@ -358,46 +320,6 @@ internal fun fullBleedItemKeys(
             }
         }
     }
-
-/** Match groups by member identity so a prepended history page can extend an open group. */
-internal fun expandedToolGroups(
-    turns: List<ChatTurn>,
-    expandedMemberIds: Set<String>,
-): Set<String> =
-    turns
-        .filterIsInstance<ChatTurn.Agent>()
-        .flatMap { it.entries.filterIsInstance<AgentEntry.ToolGroup>() }
-        .filter { group -> group.entries.any { it.message.id in expandedMemberIds } }
-        .mapTo(mutableSetOf()) { it.id }
-
-internal fun toolMemberIds(turns: List<ChatTurn>): Set<String> =
-    turns
-        .filterIsInstance<ChatTurn.Agent>()
-        .flatMap { agent ->
-            agent.entries.flatMap { entry ->
-                when (entry) {
-                    is AgentEntry.ToolRow -> listOf(entry.message.id)
-                    is AgentEntry.ToolGroup -> entry.entries.map { it.message.id }
-                    else -> emptyList()
-                }
-            }
-        }.toSet()
-
-internal fun activeToolMemberIds(
-    turns: List<ChatTurn>,
-    expandedMemberIds: Set<String>,
-): Set<String> = expandedMemberIds intersect toolMemberIds(turns)
-
-internal fun toolGroupForMessage(
-    turns: List<ChatTurn>,
-    messageId: String,
-): AgentEntry.ToolGroup? =
-    turns
-        .filterIsInstance<ChatTurn.Agent>()
-        .asSequence()
-        .flatMap { it.entries.asSequence() }
-        .filterIsInstance<AgentEntry.ToolGroup>()
-        .firstOrNull { group -> group.entries.any { it.message.id == messageId } }
 
 /**
  * Resolve the message id of the CURRENT search match once, so per-item

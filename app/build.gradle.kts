@@ -25,7 +25,12 @@ android {
     }
 
     lint {
-        disable += "MissingTranslation"
+        // Re-enabled as a warning: the backlog is ~9.7k missing entries across 12 locales, so the check must not
+        // fail the build, but it must stop being invisible. Fill translations per locale (roadmap Task 4.1).
+        warning += "MissingTranslation"
+        // PluralsCandidate flags single-language-count strings that would need
+        // correct CLDR plurals in every locale; deferring until real translations exist.
+        disable += "PluralsCandidate"
     }
     // Integer assignment cannot name a minor platform. 37.1 is platforms/android-37.1.
     compileSdk {
@@ -239,13 +244,16 @@ tasks.register<Exec>("ktlintCheck") {
     group = "verification"
     description = "Runs ktlint check."
     workingDir = rootProject.projectDir
-    commandLine("sh", "-c", "ktlint \"app/src/**/*.kt\"")
+    // `find app/src` scopes discovery so ktlint never walks app/build, which races dex output.
+    inputs.files(rootProject.fileTree("app/src") { include("**/*.kt") })
+    commandLine("sh", "-c", "find app/src -name '*.kt' -print0 | xargs -0 ktlint")
 }
 tasks.register<Exec>("ktlintFormat") {
     group = "formatting"
     description = "Runs ktlint format."
     workingDir = rootProject.projectDir
-    commandLine("sh", "-c", "ktlint -F \"app/src/**/*.kt\"")
+    inputs.files(rootProject.fileTree("app/src") { include("**/*.kt") })
+    commandLine("sh", "-c", "find app/src -name '*.kt' -print0 | xargs -0 ktlint -F")
 }
 
 // ── Hardcoded Color Guard (issue #622) ────────────────────────────────────

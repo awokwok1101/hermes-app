@@ -171,11 +171,7 @@ fun FullBleedChatList(
                 if (hiddenPrefixSize > 0) messages.subList(hiddenPrefixSize, messages.size) else messages
             }
         val toolMilestones = remember(renderedMessages) { toolCallMilestones(renderedMessages) }
-        val groupConsecutiveTools = transcript.groupConsecutiveTools
-        val settledTurns =
-            remember(renderedMessages, groupConsecutiveTools) {
-                groupIntoTurns(renderedMessages, groupConsecutiveTools)
-            }
+        val settledTurns = remember(renderedMessages) { groupIntoTurns(renderedMessages) }
         val settledIds = remember(renderedMessages) { renderedMessages.mapTo(HashSet()) { it.id } }
         val turns =
             remember(settledTurns, streamingState.streamingMessage) {
@@ -185,22 +181,6 @@ fun FullBleedChatList(
         // output only; derived from stable message ids, so scrolling back or
         // restoring a session keeps exactly one row visible.
         val latestAssistantId = remember(turns) { latestAssistantMessageId(turns) }
-        val expandedToolMembers = remember(listState, pagingSessionId) { mutableStateOf(emptySet<String>()) }
-        val currentToolMemberIds = remember(turns) { toolMemberIds(turns) }
-        val activeExpandedToolMembers = expandedToolMembers.value intersect currentToolMemberIds
-        val searchExpandedToolMembers =
-            if (searchState.isActive) {
-                setOfNotNull(searchState.currentMatchId)
-            } else {
-                emptySet()
-            }
-        val expandedToolGroupIds =
-            remember(turns, activeExpandedToolMembers, searchExpandedToolMembers) {
-                expandedToolGroups(
-                    turns,
-                    activeExpandedToolMembers + searchExpandedToolMembers,
-                )
-            }
         val unrenderedToolImagesByMessageId =
             remember(turns) {
                 buildMap<String, List<TurnToolImage>> {
@@ -209,7 +189,6 @@ fun FullBleedChatList(
                             agentTurn.entries.flatMap { entry ->
                                 when (entry) {
                                     is AgentEntry.ToolRow -> listOf(entry.message)
-                                    is AgentEntry.ToolGroup -> entry.entries.map { it.message }
                                     else -> emptyList()
                                 }
                             }
@@ -252,7 +231,6 @@ fun FullBleedChatList(
                     }
                 }
             }
-        val previousGroupMembers = remember(listState, pagingSessionId) { mutableStateOf(emptyMap<String, String>()) }
         val agentStatus = deriveAgentStatus(isAgentTyping, streamingState, renderedMessages)
         // A single ordered definition supplies both emitted tail rows and anchor keys.
         val tailItems =
@@ -335,23 +313,14 @@ fun FullBleedChatList(
                 val firstVisibleIndex = listState.firstVisibleItemIndex
                 val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == firstVisibleIndex }
                 if (anchor != null) {
-                    val keys = fullBleedItemKeys(turns, expandedToolGroupIds) + tailItems.keys
-                    val anchorMember =
-                        previousGroupMembers.value[anchor.key] ?: anchor.key.toString().removePrefix("tool-")
-                    val group = toolGroupForMessage(turns, anchorMember)
-                    val anchorKey = if (anchor.key in keys) anchor.key else group?.key
-                    val newIndex = keys.indexOf(anchorKey)
-                    if (newIndex >= 0 && (newIndex != anchor.index || anchorKey != anchor.key)) {
+                    val keys = fullBleedItemKeys(turns) + tailItems.keys
+                    val newIndex = keys.indexOf(anchor.key)
+                    if (newIndex >= 0 && newIndex != anchor.index) {
                         listState.requestScrollToItem(newIndex, listState.firstVisibleItemScrollOffset)
                     }
                 }
             }
             previousFirstId.value = firstId
-            previousGroupMembers.value =
-                turns
-                    .filterIsInstance<ChatTurn.Agent>()
-                    .flatMap { it.entries.filterIsInstance<AgentEntry.ToolGroup>() }
-                    .associate { it.key to it.id }
         }
         val prefetch = remember(pagingSessionId) { ChatHistoryPrefetch() }
         val canLoad = rememberUpdatedState(hasOlderMessages && !isLoadingOlder && !isLoading)
@@ -391,14 +360,13 @@ fun FullBleedChatList(
             messages = messages,
             renderedFirstId = renderedMessages.firstOrNull()?.id,
             turns = turns,
-            expandedToolGroupIds = expandedToolGroupIds,
             listState = listState,
             scrollController = scrollController,
         )
 
-        LaunchedEffect(jumpToMessageRequest, turns, expandedToolGroupIds) {
+        LaunchedEffect(jumpToMessageRequest, turns) {
             val req = jumpToMessageRequest ?: return@LaunchedEffect
-            val lazyIndex = anyMessageIdToLazyIndex(turns, req.messageId, expandedToolGroupIds)
+            val lazyIndex = anyMessageIdToLazyIndex(turns, req.messageId)
             if (lazyIndex != null) {
                 scrollController.scrollToMessage(lazyIndex)
             }

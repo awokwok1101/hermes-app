@@ -1909,28 +1909,6 @@
     <!-- Tool group strings -->
     <string name="chat_tool_group_collapse">Comprimi</string>
     <string name="chat_tool_group_expand">Espandi</string>
-    <string name="settings_desc_group_consecutive_tools">Comprimi le esecuzioni consecutive degli strumenti in un\'intestazione espandibile</string>
-    <string name="settings_item_group_consecutive_tools">Raggruppa chiamate consecutive agli strumenti</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="one">%1$d chiamata allo strumento</item>
-        <item quantity="many">%1$d chiamate agli strumenti</item>
-        <item quantity="other">%1$d chiamate agli strumenti</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="one">%1$d completata</item>
-        <item quantity="many">%1$d completate</item>
-        <item quantity="other">%1$d completate</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="one">%1$d non riuscita</item>
-        <item quantity="many">%1$d non riuscite</item>
-        <item quantity="other">%1$d non riuscite</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="one">%1$d in esecuzione</item>
-        <item quantity="many">%1$d in esecuzione</item>
-        <item quantity="other">%1$d in esecuzione</item>
-    </plurals>
     <string name="db_unavailable_title">Dati locali non disponibili</string>
     <string name="db_unavailable_message">Impossibile aprire il database locale della chat. I tuoi dati non sono stati eliminati. Riprova oppure mettilo da parte per ricominciare.</string>
     <string name="db_unavailable_retry">Riprova</string>

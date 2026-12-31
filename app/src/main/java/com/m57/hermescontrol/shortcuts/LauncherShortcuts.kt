@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.pm.ShortcutManagerCompat
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.remote.ApiClient
@@ -125,6 +126,26 @@ internal object LauncherShortcuts {
 
     fun consume(request: LauncherRequest) {
         if (pendingRequest == request) pendingRequest = null
+    }
+
+    /**
+     * Reports a launcher selection so the OS can rank session shortcuts by real usage.
+     *
+     * The id must match the one [SessionShortcutPublisher] published, so this reuses [sessionShortcutId] instead
+     * of a private digest. Unknown ids are ignored by the shortcut service; an OEM failure must not block
+     * navigation, hence the same protection as the publishing path.
+     */
+    fun reportUsage(
+        context: Context,
+        scope: DataScope,
+        sessionId: String?,
+    ) {
+        if (sessionId.isNullOrBlank()) return
+        try {
+            ShortcutManagerCompat.reportShortcutUsed(context, sessionShortcutId(scope, sessionId))
+        } catch (_: Exception) {
+            Log.w(TAG, "Could not report launcher shortcut usage")
+        }
     }
 
     fun authenticatedScope(): DataScope? =

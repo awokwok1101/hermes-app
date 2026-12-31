@@ -254,7 +254,7 @@ class SessionArtifactExtractorTest {
     }
 
     @Test
-    fun `anyMessageIdToLazyIndex resolves collapsed tool group member to its group row`() {
+    fun `anyMessageIdToLazyIndex resolves each tool row`() {
         val messages =
             listOf(
                 ChatMessage(id = "u1", role = MessageRole.USER, content = "make images"),
@@ -262,11 +262,11 @@ class SessionArtifactExtractorTest {
                 ChatMessage(id = "t2", role = MessageRole.TOOL, toolName = "browser_screenshot", content = "{}"),
                 ChatMessage(id = "a1", role = MessageRole.ASSISTANT, content = "All done"),
             )
-        val turns = groupIntoTurns(messages, groupConsecutiveTools = true)
+        val turns = groupIntoTurns(messages)
 
         assertEquals(0, anyMessageIdToLazyIndex(turns, "u1"))
         assertEquals(1, anyMessageIdToLazyIndex(turns, "t1"))
-        assertEquals(1, anyMessageIdToLazyIndex(turns, "t2"))
-        assertEquals(2, anyMessageIdToLazyIndex(turns, "a1"))
+        assertEquals(2, anyMessageIdToLazyIndex(turns, "t2"))
+        assertEquals(3, anyMessageIdToLazyIndex(turns, "a1"))
     }
 }

@@ -2072,22 +2072,8 @@
     <string name="profile_lock_disabled_toast">Kunci profil  tidak aktif</string>
     <string name="profile_lock_connection_blocked">Kunci profil  aktif. Permintaan ini memerlukan kredensial, sehingga pemilik harus mematikan kunci terlebih dahulu.</string>
     <string name="profile_lock_landing_body">Masuk dan koneksi server terkunci. Pemilik dapat menonaktifkan kunci untuk login kembali.</string>
-    <plurals name="chat_tool_group_calls">
-        <item quantity="other">Panggilan alat  %1$d</item>
-    </plurals>
-    <plurals name="chat_tool_group_running">
-        <item quantity="other">%1$d berjalan</item>
-    </plurals>
-    <plurals name="chat_tool_group_failed">
-        <item quantity="other">%1$d gagal</item>
-    </plurals>
-    <plurals name="chat_tool_group_completed">
-        <item quantity="other">%1$d selesai</item>
-    </plurals>
     <string name="chat_tool_group_expand">Perluas</string>
     <string name="chat_tool_group_collapse">Runtuh</string>
-    <string name="settings_item_group_consecutive_tools">Grup panggilan alat berturut-turut</string>
-    <string name="settings_desc_group_consecutive_tools">Ciutkan eksekusi alat berturut-turut menjadi header yang dapat diperluas</string>
     <string name="db_unavailable_title">Data lokal tidak tersedia</string>
     <string name="db_unavailable_message">Basis data obrolan lokal tidak dapat dibuka. Data Anda belum dihapus. Coba lagi, atau pindahkan ke samping untuk memulai yang baru.</string>
     <string name="db_unavailable_retry">Coba lagi</string>

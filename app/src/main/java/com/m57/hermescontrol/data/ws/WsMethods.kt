@@ -68,6 +68,9 @@ object WsMethods {
     const val PROJECTS_DISCOVER_REPOS = "projects.discover_repos"
     const val FREE_TIER_STATUS = "free_tier.status"
 
+    // ── Desktop clipboard ─────────────────────────────────────────────────
+    const val CLIPBOARD_PASTE = "clipboard.paste"
+
     // ── Interaction ───────────────────────────────────────────────────────
     const val PROMPT_SUBMIT = "prompt.submit"
     const val PROMPT_CANCEL = "prompt.cancel"

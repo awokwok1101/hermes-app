@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +64,7 @@ internal fun AttachmentTray(
     onCameraTap: () -> Unit,
     onImageTap: () -> Unit,
     onFileTap: () -> Unit,
+    onPasteDesktopTap: (() -> Unit)? = null,
 ) {
     val transitionState = remember { MutableTransitionState(visible) }
     LaunchedEffect(visible) {
@@ -156,6 +158,17 @@ internal fun AttachmentTray(
                         },
                         modifier = Modifier.weight(1f).testTag("attachment_action_file"),
                     )
+                    if (onPasteDesktopTap != null) {
+                        AttachmentTrayAction(
+                            icon = Icons.Filled.ContentPaste,
+                            label = stringResource(R.string.chat_attachment_paste_desktop),
+                            onClick = {
+                                onDismissRequest()
+                                onPasteDesktopTap()
+                            },
+                            modifier = Modifier.weight(1f).testTag("attachment_action_paste_desktop"),
+                        )
+                    }
                 }
             }
         }

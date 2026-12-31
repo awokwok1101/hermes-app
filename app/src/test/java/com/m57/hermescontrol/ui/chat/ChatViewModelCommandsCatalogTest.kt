@@ -2,6 +2,7 @@ package com.m57.hermescontrol.ui.chat
 
 import android.app.Application
 import android.util.Log
+import androidx.lifecycle.viewModelScope
 import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.data.local.DataScope
 import com.m57.hermescontrol.data.local.HermesDatabase
@@ -25,6 +26,7 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -71,6 +73,9 @@ class ChatViewModelCommandsCatalogTest {
     private val sentRequests = mutableListOf<Triple<String, Any?, String>>()
     private val typedCatalogSends = mutableListOf<Pair<CommandsCatalogParams, String>>()
 
+    /** ViewModels built by this class; [tearDown] cancels their scopes. */
+    private val createdViewModels = mutableListOf<ChatViewModel>()
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
@@ -104,7 +109,6 @@ class ChatViewModelCommandsCatalogTest {
         every { AuthManager.isAssistantMessageTokensEnabled() } returns true
         every { AuthManager.isTokensPerSecondEnabled() } returns true
         every { AuthManager.isModelProviderShown() } returns false
-        every { AuthManager.isGroupConsecutiveTools() } returns false
         every { AuthManager.isAutoReconnect() } returns false
         every { AuthManager.isRestoreLastSession() } returns false
         every { AuthManager.getLastOpenedSessionId() } returns null
@@ -190,6 +194,9 @@ class ChatViewModelCommandsCatalogTest {
 
     @After
     fun tearDown() {
+        // See ChatViewModelTest.teardownCancelsViewModelScopeSoStaleCollectorsCannotResume.
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
         Dispatchers.resetMain()
         unmockkAll()
     }
@@ -202,7 +209,7 @@ class ChatViewModelCommandsCatalogTest {
             slashUsageStore = fakeSlashUsageStore,
             ioDispatcher = testDispatcher,
             sendStore = ChatSendStore(),
-        )
+        ).also { createdViewModels += it }
 
     private fun countCatalogRequests(): Int = sentRequests.count { it.first == WsMethods.COMMANDS_CATALOG }
 
