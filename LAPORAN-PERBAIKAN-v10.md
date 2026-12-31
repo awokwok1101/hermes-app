@@ -3,7 +3,7 @@
 Tanggal: 29 Desember 2026
 Basis: `hermes-app-feat-chat-typography-v9-fixed.zip` → modifikasi v10 `hermes-app-feat-chat-typography-v10-smart-tools.zip`, diaudit dan diverifikasi di VPS `vps2`.
 
-**Status push:** v9 sudah ter-push ke GitHub branch `feat/chat-typography` (commit `76cb039`). Perubahan v10 saat ini **hanya commit lokal** (`48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, `c82497f` refactor dead code, `50e7510` i18n, `f7beb4d` fix error streams, `2afef13` perf autoboxing, `ca6d7c5` chore resources, + commit docs ini) — **belum di-push, menunggu arahan**.
+**Status push:** v9 dan v10 sudah ter-push ke GitHub branch `feat/chat-typography`. v10 di-push 31 Desember 2026 (`76cb039` → `1e5c346`, 13 commit: `48e3e4d` feat, `6ded3fb` style, `853ad1d` fix theme, `c82497f` refactor dead code, `50e7510` i18n, `f7beb4d` fix error streams, `2afef13` perf autoboxing, `ca6d7c5` chore resources, `d9d2cb1`/`b947bdc`/`ee75684` docs, `eb85a91` custom-font mapping, `1e5c346` timeline shared parser) — PR #1 terupdate ke head `1e5c346`, status MERGEABLE. Dua commit terakhir (`eb85a91`, `1e5c346`) ikut ter-push dalam batch ini dan belum tercakup tabel verifikasi §"Hasil verifikasi v10" di laporan ini.
 
 ## Hasil verifikasi v10 (VPS `vps2`)
 
@@ -76,7 +76,7 @@ Diubah: `ToolView.kt`, `ToolViewBuilder.kt`, `ToolResultParser.kt`, `ExpandedToo
 
 ## 6. Belum dikerjakan / menunggu arahan
 
-- **Push ke GitHub belum dilakukan** untuk v10 (commit lokal `48e3e4d`…`ca6d7c5`, docs) — menunggu instruksi.
+- ~~**Push ke GitHub belum dilakukan** untuk v10~~ — **selesai 31 Desember 2026**: 13 commit ter-push (`76cb039` → `1e5c346`), PR #1 MERGEABLE, menunggu review/merge.
 - Keputusan UX cabang ERROR (stdout pada terminal gagal) ditangani interim di `f7beb4d` (§7).
 - Penanganan 342 warning historis tersisa (kategori i18n/kosmetik, §7) menunggu keputusan terpisah.
 
