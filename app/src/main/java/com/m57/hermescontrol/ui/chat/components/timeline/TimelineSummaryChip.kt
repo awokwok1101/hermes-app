@@ -1,10 +1,11 @@
 package com.m57.hermescontrol.ui.chat.components.timeline
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +32,9 @@ import com.m57.hermescontrol.ui.chat.components.EnergyCoreIndicator
  * Compact elongated summary bar for a [TimelineGroupUiModel].
  * Shows a subtle dimmed dotted-clock icon when settled or the themed Orb when live,
  * real dynamic AI activity text, and a trailing chevron.
+ *
+ * Shimmer animation is hoisted outside the text key so title swaps do not
+ * reset/remount the sweep — only the text content changes (crossfade optional).
  */
 @Composable
 internal fun TimelineSummaryChip(
@@ -38,6 +43,22 @@ internal fun TimelineSummaryChip(
     modifier: Modifier = Modifier,
 ) {
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val titleStyle = rememberCustomTextStyle(CustomFontTarget.TOOL_TIMELINE, MaterialTheme.typography.bodyMedium)
+
+    // Single infinite transition hoisted at the container level; drives the
+    // shimmer sweep continuously regardless of title changes.
+    val infiniteTransition = rememberInfiniteTransition(label = "timeline_shimmer")
+    val shimmerAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.75f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "timeline_shimmer_alpha",
+    )
+
     Row(
         modifier =
             modifier
@@ -59,22 +80,23 @@ internal fun TimelineSummaryChip(
                 modifier = Modifier.size(17.dp),
             )
         }
-        AnimatedContent(
-            targetState = group.summaryTitle,
-            transitionSpec = {
-                fadeIn(tween(180)) togetherWith fadeOut(tween(140))
-            },
-            label = "timeline_summary_title",
+
+        // Text container with shimmer overlay; only the text value changes,
+        // not the composable structure, so the sweep never resets.
+        Row(
             modifier = Modifier.weight(1f, fill = false),
-        ) { title ->
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
-                text = title,
-                style = rememberCustomTextStyle(CustomFontTarget.TOOL_TIMELINE, MaterialTheme.typography.bodyMedium),
+                text = group.summaryTitle,
+                style = titleStyle,
                 color = if (group.isLive) MaterialTheme.colorScheme.onSurface else mutedColor.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
+
         Icon(
             imageVector = LucideIcons.ChevronRight,
             contentDescription = null,

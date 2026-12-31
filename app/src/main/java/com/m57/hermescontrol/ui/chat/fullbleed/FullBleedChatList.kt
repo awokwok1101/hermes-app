@@ -219,6 +219,36 @@ fun FullBleedChatList(
                     }
                 }
             }
+        // Per-group images/milestones are derived ONCE per turns change, not
+        // inside the LazyListScope builder where the filter/flatMap pairs
+        // re-ran for every timeline item on every recomposition.
+        val timelineExtrasById =
+            remember(displayItemsByTurnIndex, unrenderedToolImagesByMessageId, toolMilestones) {
+                buildMap<String, Pair<List<TurnToolImage>, List<Int>>> {
+                    displayItemsByTurnIndex.forEach { items ->
+                        items.forEach { displayItem ->
+                            if (displayItem is AgentDisplayItem.Timeline) {
+                                val group = displayItem.group
+                                val toolSteps = group.steps.filterIsInstance<TimelineStep.Tool>()
+                                put(
+                                    group.id,
+                                    Pair(
+                                        toolSteps.flatMap { step ->
+                                            unrenderedToolImagesByMessageId[step.message.id].orEmpty()
+                                        },
+                                        toolSteps.mapNotNull { step -> toolMilestones[step.message.id] },
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        // Lazy-key index mirroring the emitted rows exactly (user-/timeline-/
+        // prose-/sys-), so anchor compensation and jump/search indices match
+        // the live list instead of the removed tool-/reasoning- rows.
+        val fullBleedIndex =
+            remember(turns, streamingState.isReasoning) { FullBleedKeyIndex.of(turns, streamingState.isReasoning) }
         val timelineGroupsById =
             remember(displayItemsByTurnIndex) {
                 buildMap<String, TimelineGroupUiModel> {
@@ -232,7 +262,9 @@ fun FullBleedChatList(
                 }
             }
         val agentStatus = deriveAgentStatus(isAgentTyping, streamingState, renderedMessages)
-        // A single ordered definition supplies both emitted tail rows and anchor keys.
+        // A single ordered definition supplies both emitted tail rows and anchor
+        // keys. Building it is just a handful of lambda allocations (the heavy
+        // per-group derivation lives in timelineExtrasById above).
         val tailItems =
             buildMap<String, @Composable () -> Unit> {
                 replyErrorContent?.let { put("reply_error", it) }
@@ -313,7 +345,7 @@ fun FullBleedChatList(
                 val firstVisibleIndex = listState.firstVisibleItemIndex
                 val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == firstVisibleIndex }
                 if (anchor != null) {
-                    val keys = fullBleedItemKeys(turns) + tailItems.keys
+                    val keys = fullBleedIndex.keys + tailItems.keys
                     val newIndex = keys.indexOf(anchor.key)
                     if (newIndex >= 0 && newIndex != anchor.index) {
                         listState.requestScrollToItem(newIndex, listState.firstVisibleItemScrollOffset)
@@ -366,7 +398,7 @@ fun FullBleedChatList(
 
         LaunchedEffect(jumpToMessageRequest, turns) {
             val req = jumpToMessageRequest ?: return@LaunchedEffect
-            val lazyIndex = anyMessageIdToLazyIndex(turns, req.messageId)
+            val lazyIndex = fullBleedIndex.indexOfMessage(req.messageId).takeIf { it >= 0 }
             if (lazyIndex != null) {
                 scrollController.scrollToMessage(lazyIndex)
             }
@@ -387,7 +419,9 @@ fun FullBleedChatList(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(prefetchConnection),
-                    contentPadding = PaddingValues(top = 8.dp + extraTopPadding, bottom = 8.dp),
+                    // Bottom padding accounts for the composer + footer row cluster so
+                    // streaming output never gets hidden behind the input box.
+                    contentPadding = PaddingValues(top = 8.dp + extraTopPadding, bottom = 160.dp),
                 ) {
                     turns.forEachIndexed { turnIndex, turn ->
                         when (turn) {
@@ -438,16 +472,9 @@ fun FullBleedChatList(
                                     when (displayItem) {
                                         is AgentDisplayItem.Timeline -> {
                                             val group = displayItem.group
-                                            val groupImages =
-                                                group.steps
-                                                    .filterIsInstance<TimelineStep.Tool>()
-                                                    .flatMap { step ->
-                                                        unrenderedToolImagesByMessageId[step.message.id].orEmpty()
-                                                    }
-                                            val groupMilestones =
-                                                group.steps
-                                                    .filterIsInstance<TimelineStep.Tool>()
-                                                    .mapNotNull { step -> toolMilestones[step.message.id] }
+                                            val (groupImages, groupMilestones) =
+                                                timelineExtrasById[group.id]
+                                                    ?: (emptyList<TurnToolImage>() to emptyList<Int>())
                                             item(
                                                 key = "timeline-${group.id}",
                                                 contentType = FullBleedContentType.TOOL,

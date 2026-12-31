@@ -1,8 +1,5 @@
 package com.m57.hermescontrol.ui.chat
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -30,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -91,6 +91,45 @@ import com.m57.hermescontrol.util.BidiUtils
 private val URL_PATTERN = Regex("""https?://[^\s)>\[\]"'‘’]+""")
 
 private fun bidiTextDirection(isRtl: Boolean): TextDirection = if (isRtl) TextDirection.Rtl else TextDirection.Ltr
+
+/** Height of the streaming tail fade zone: roughly the last two body lines. */
+private val STREAMING_TAIL_FADE_HEIGHT = 56.dp
+
+/** Minimum character growth before re-parsing a streaming tail; prevents
+ * recomposition on every single token while keeping settled blocks stable. */
+private const val MIN_CHARS_PER_STREAMING_FLUSH = 12
+
+/**
+ * Bottom-edge fade for the live streaming tail ([BlendMode.DstIn] mask on an
+ * offscreen [graphicsLayer]).
+ *
+ * Newest lines enter through the transparent bottom of the zone and reach
+ * full opacity as further tokens push them up, so trailing text flows in
+ * (~2 lines of travel) instead of popping. This is a single draw pass over
+ * the already-composed tail: no per-frame AnnotatedString rebuild and no
+ * per-block animation objects. Callers only apply it while streaming, so a
+ * finished message always renders fully opaque.
+ */
+private fun Modifier.streamingTailFade(
+    fadeColor: Color,
+    fadeHeightPx: Float,
+): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (size.height > 0f && fadeHeightPx > 0f) {
+                val fadeTop = (size.height - fadeHeightPx).coerceAtLeast(0f)
+                drawRect(
+                    brush =
+                        Brush.verticalGradient(
+                            colors = listOf(fadeColor.copy(alpha = 1f), fadeColor.copy(alpha = 0f)),
+                            startY = fadeTop,
+                            endY = size.height,
+                        ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
 
 /**
  * Block rhythm for CJK-script responses. Latin prose reads comfortably at the
@@ -216,9 +255,14 @@ fun MarkdownText(
     val statusColors = LocalHermesStatusColors.current
     val highlights = searchHighlightColors(statusColors)
     val linkColor = textColor
+    // Coalesce streaming updates: only re-split when the tail has grown by at
+    // least MIN_CHARS_PER_STREAMING_FLUSH characters, preventing recomposition
+    // on every single token while keeping the settled block tree stable.
     val streamingSplit =
         remember(text, isStreaming) {
-            if (isStreaming) splitStreamingMarkdown(text) else null
+            if (!isStreaming) return@remember null
+            if (text.length < MIN_CHARS_PER_STREAMING_FLUSH) return@remember null
+            splitStreamingMarkdown(text)
         }
     val settledBlocks =
         remember(streamingSplit?.settled) {
@@ -232,6 +276,8 @@ fun MarkdownText(
         }
     val latexMeasurer = rememberLatexMeasurer()
     val styles = rememberAssistantTextStyles()
+    val density = LocalDensity.current
+    val tailFadeHeightPx = remember(density) { with(density) { STREAMING_TAIL_FADE_HEIGHT.toPx() } }
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (settledBlocks.isNotEmpty()) {
@@ -260,7 +306,9 @@ fun MarkdownText(
                 highlights = highlights,
                 onImageClick = onImageClick,
                 onArtifactClick = onArtifactClick,
-                animateEntrance = isStreaming,
+                tailFade = isStreaming,
+                tailFadeColor = textColor,
+                tailFadeHeightPx = tailFadeHeightPx,
             )
         }
     }
@@ -278,19 +326,16 @@ private fun MarkdownBlockList(
     highlights: SearchHighlightColors,
     onImageClick: (ImageViewerModel) -> Unit,
     onArtifactClick: ((ArtifactModel, ArtifactTab) -> Unit)?,
-    animateEntrance: Boolean = false,
+    tailFade: Boolean = false,
+    tailFadeColor: Color = Color.Transparent,
+    tailFadeHeightPx: Float = 0f,
 ) {
-    for ((blockIndex, block) in blocks.withIndex()) {
-        val blockAlpha = remember(blockIndex, animateEntrance) { Animatable(if (animateEntrance) 0f else 1f) }
-        if (animateEntrance) {
-            LaunchedEffect(blockIndex) {
-                blockAlpha.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-                )
-            }
-        }
-        Box(modifier = Modifier.graphicsLayer { alpha = blockAlpha.value }) {
+    // Settled blocks render opaque and stable. The live tail optionally gets
+    // the bottom-edge gradient mask; composing every block in one Column
+    // keeps settled-above / tail-below order identical when a block settles.
+    val fadeModifier = if (tailFade) Modifier.streamingTailFade(tailFadeColor, tailFadeHeightPx) else Modifier
+    Column(modifier = fadeModifier) {
+        for (block in blocks) {
             when (block) {
                 is MdBlock.Code -> {
                     com.m57.hermescontrol.ui.chat.components.CodeBlockCard(
