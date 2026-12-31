@@ -210,6 +210,7 @@ internal fun ThemePreset.label(): String =
     stringResource(
         when (this) {
             ThemePreset.DEFAULT -> R.string.theme_preset_default
+            ThemePreset.CHATGPT -> R.string.theme_preset_chatgpt
             ThemePreset.MONOCHROME -> R.string.theme_preset_monochrome
             ThemePreset.GRUVBOX -> R.string.theme_preset_gruvbox
             ThemePreset.CATPPUCCIN -> R.string.theme_preset_catppuccin
@@ -570,6 +571,9 @@ internal fun ChatSection(
                                 fontScale = currentDensity.fontScale * chatFontScale,
                             )
                         }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    CustomFontsSettingsRow()
 
                     CompositionLocalProvider(LocalDensity provides previewDensity) {
                         Surface(

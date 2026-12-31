@@ -938,7 +938,6 @@ class PetCreateViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         recoveryJob?.cancel()
         hatchJob?.cancel()
         generateJob?.cancel()

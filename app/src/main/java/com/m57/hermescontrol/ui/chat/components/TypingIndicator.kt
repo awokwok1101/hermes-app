@@ -1,38 +1,146 @@
 package com.m57.hermescontrol.ui.chat.components
 
-import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 
 /**
- * Three subtle dots shown while the assistant is waiting to produce visible
- * content. Staggered opacity/scale animation keeps the indicator lightweight
- * without the distracting vertical bounce used by the old chat renderer.
+ * Theme-integrated animated **Orb** indicator shown while waiting for AI output,
+ * live timeline activity, or loading pages. Uses soft layered radial gradients
+ * derived directly from the active [MaterialTheme.colorScheme] so it blends
+ * seamlessly across dark and light presets.
+ */
+@Composable
+fun EnergyCoreIndicator(
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+    coreColor: Color = MaterialTheme.colorScheme.onSurface,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+) {
+    val transition = rememberInfiniteTransition(label = "energy_orb")
+    val pulse by transition.animateFloat(
+        initialValue = 0.78f,
+        targetValue = 1.0f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1250, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "orb_pulse",
+    )
+    val drift by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 2800, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+        label = "orb_drift",
+    )
+    val breath by transition.animateFloat(
+        initialValue = 0.58f,
+        targetValue = 1.0f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1650, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "orb_breath",
+    )
+
+    Canvas(modifier = modifier.size(size)) {
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
+        val radius = this.size.minDimension / 2f
+
+        // Soft ambient outer bloom
+        drawCircle(
+            brush =
+                Brush.radialGradient(
+                    colors =
+                        listOf(
+                            accentColor.copy(alpha = 0.34f * breath),
+                            coreColor.copy(alpha = 0.14f * breath),
+                            Color.Transparent,
+                        ),
+                    center = center,
+                    radius = radius,
+                ),
+            radius = radius,
+            center = center,
+        )
+
+        // Drifting dual-highlight luminous sphere inside the orb
+        rotate(degrees = drift, pivot = center) {
+            val offsetA = Offset(center.x - radius * 0.16f, center.y - radius * 0.16f)
+            val offsetB = Offset(center.x + radius * 0.18f, center.y + radius * 0.14f)
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors =
+                            listOf(
+                                coreColor.copy(alpha = 0.88f * pulse),
+                                accentColor.copy(alpha = 0.55f * pulse),
+                                accentColor.copy(alpha = 0.08f),
+                            ),
+                        center = offsetA,
+                        radius = radius * 0.72f * pulse,
+                    ),
+                radius = radius * 0.64f * pulse,
+                center = center,
+            )
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors =
+                            listOf(
+                                accentColor.copy(alpha = 0.62f * breath),
+                                Color.Transparent,
+                            ),
+                        center = offsetB,
+                        radius = radius * 0.52f,
+                    ),
+                radius = radius * 0.48f,
+                center = offsetB,
+            )
+        }
+
+        // Crisp subtle inner pearl specular highlight
+        drawCircle(
+            color = coreColor.copy(alpha = 0.65f * pulse),
+            radius = radius * 0.16f * pulse,
+            center = Offset(center.x - radius * 0.10f, center.y - radius * 0.10f),
+        )
+    }
+}
+
+/**
+ * Waiting indicator using the theme-matched animated Orb.
  */
 @Composable
 fun TypingIndicator(modifier: Modifier = Modifier) {
@@ -44,51 +152,8 @@ fun TypingIndicator(modifier: Modifier = Modifier) {
                 .semantics { contentDescription = description }
                 .testTag("typing_indicator"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        for (i in 0 until 3) {
-            TypingDot(delayMs = i * 150)
-        }
-    }
-}
-
-@Composable
-private fun TypingDot(delayMs: Int) {
-    val infiniteTransition = rememberInfiniteTransition(label = "typing_dot_$delayMs")
-    val typingSpec: InfiniteRepeatableSpec<Float> =
-        remember(delayMs) {
-            infiniteRepeatable(
-                animation = tween(700, delayMillis = delayMs, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            )
-        }
-    val offset by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1f,
-        animationSpec = typingSpec,
-        label = "typing_dot_scale_$delayMs",
-    )
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = typingSpec,
-        label = "typing_dot_alpha_$delayMs",
-    )
-    Box(
-        modifier =
-            Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .graphicsLayer {
-                    this.scaleX = offset
-                    this.scaleY = offset
-                    this.alpha = alpha
-                },
-    ) {
-        Surface(
-            modifier = Modifier.size(8.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        ) {}
+        EnergyCoreIndicator(size = 20.dp)
     }
 }

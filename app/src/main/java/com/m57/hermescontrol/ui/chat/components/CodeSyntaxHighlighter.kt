@@ -1,21 +1,54 @@
 package com.m57.hermescontrol.ui.chat.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import com.m57.hermescontrol.theme.CodeAttribute
 import com.m57.hermescontrol.theme.CodeComment
 import com.m57.hermescontrol.theme.CodeKeyword
 import com.m57.hermescontrol.theme.CodeNumber
 import com.m57.hermescontrol.theme.CodePunctuation
 import com.m57.hermescontrol.theme.CodeString
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Hoisted token patterns for syntax highlighting — compiled once.
+private val HASH_COMMENT_LANGUAGES =
+    setOf(
+        "python",
+        "py",
+        "bash",
+        "sh",
+        "shell",
+        "zsh",
+        "yaml",
+        "yml",
+        "toml",
+        "ruby",
+        "rb",
+        "r",
+        "perl",
+        "dockerfile",
+        "makefile",
+        "ini",
+        "conf",
+    )
+
+private val HASH_COMMENT_PATTERN = TokenPattern(Regex("""#[^\n]*"""), CodeComment)
+
 private val HIGHLIGHT_TOKENS =
     listOf(
         TokenPattern(Regex("""//[^\n]*"""), CodeComment),
         TokenPattern(Regex("""/\*[\s\S]*?\*/"""), CodeComment),
+        TokenPattern(Regex("""<!DOCTYPE[^>\n]*"""), CodeKeyword),
+        TokenPattern(Regex("""</?[A-Za-z][\w:-]*"""), CodeKeyword),
+        TokenPattern(Regex("""\b[a-zA-Z-]+(?=\s*=\s*["'])"""), CodeAttribute),
         TokenPattern(Regex(""""[^"\\]*(\\.[^"\\]*)*"(?=\s*:)"""), CodeKeyword),
         TokenPattern(Regex(""""[^"\\]*(\\.[^"\\]*)*""""), CodeString),
         TokenPattern(Regex("""'[^'\\]*(\\.[^'\\]*)*'"""), CodeString),
@@ -24,12 +57,13 @@ private val HIGHLIGHT_TOKENS =
         TokenPattern(Regex("""\b\d+\.?\d*(?:[eE][+-]?\d+)?\b"""), CodeNumber),
         TokenPattern(
             Regex(
-                """\b(?:val|var|fun|class|object|interface|enum|data|sealed|open|abstract|""" +
-                    """override|private|protected|public|internal|import|package|""" +
-                    """if|else|when|for|while|do|return|throw|try|catch|finally|""" +
-                    """true|false|null|this|super|is|in|as|typealias|companion|""" +
-                    """init|constructor|by|get|set|field|value|suspend|inline|""" +
-                    """infix|operator|tailrec|external|annotation)\b""",
+                """\b(?:val|var|fun|def|class|object|interface|enum|data|sealed|open|abstract|""" +
+                    """override|private|protected|public|internal|import|from|export|default|package|""" +
+                    """if|elif|else|when|switch|case|for|while|do|return|yield|pass|break|continue|""" +
+                    """throw|try|catch|except|finally|with|lambda|function|const|let|async|await|""" +
+                    """true|false|True|False|null|None|undefined|this|self|super|is|in|not|and|or|as|""" +
+                    """typealias|companion|init|constructor|by|get|set|field|value|suspend|inline|""" +
+                    """infix|operator|tailrec|external|annotation|range|print|echo)\b""",
             ),
             CodeKeyword,
         ),
@@ -41,9 +75,13 @@ private val HIGHLIGHT_TOKENS =
  * applied via token regexes. Covers keywords, strings, comments, numbers,
  * and punctuation — everything else remains the default light-grey.
  */
-internal fun highlightSyntax(code: String): AnnotatedString =
+internal fun highlightSyntax(
+    code: String,
+    language: String? = null,
+): AnnotatedString =
     buildAnnotatedString {
-        val tokens = HIGHLIGHT_TOKENS
+        val useHashComment = language?.trim()?.lowercase() in HASH_COMMENT_LANGUAGES
+        val tokens = if (useHashComment) listOf(HASH_COMMENT_PATTERN) + HIGHLIGHT_TOKENS else HIGHLIGHT_TOKENS
         var lastIndex = 0
         val matches = mutableListOf<Pair<IntRange, Color>>()
 
@@ -101,3 +139,59 @@ private data class TokenPattern(
     val regex: Regex,
     val color: Color,
 )
+
+private const val HIGHLIGHT_CACHE_MAX_ENTRIES = 64
+private const val HIGHLIGHT_CACHE_MAX_CODE_CHARS = 200_000
+
+// Small LRU of finished highlights. Chat rows leave the composition when
+// scrolled off-screen; without this cache every re-entry would re-run the
+// regex pass and briefly flash unhighlighted source. Guarded because artifact
+// source highlighting may complete on a background dispatcher.
+private val highlightCache =
+    object : LinkedHashMap<String, AnnotatedString>(HIGHLIGHT_CACHE_MAX_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AnnotatedString>?): Boolean =
+            size > HIGHLIGHT_CACHE_MAX_ENTRIES
+    }
+
+private fun cacheKey(
+    code: String,
+    language: String?,
+): String = "${language.orEmpty()}:$code"
+
+private fun cachedHighlight(
+    code: String,
+    language: String?,
+): AnnotatedString? = synchronized(highlightCache) { highlightCache[cacheKey(code, language)] }
+
+private fun storeHighlight(
+    code: String,
+    language: String?,
+    highlighted: AnnotatedString,
+) {
+    if (code.length > HIGHLIGHT_CACHE_MAX_CODE_CHARS) return
+    synchronized(highlightCache) { highlightCache[cacheKey(code, language)] = highlighted }
+}
+
+/**
+ * Remembers the syntax-highlighted [AnnotatedString] for [code] across
+ * recompositions and chat scrolling. The result is memoized with
+ * `remember(code, language)`: a cache hit paints highlighted on the first
+ * frame, while a miss starts plain and highlights off the main thread.
+ */
+@Composable
+internal fun rememberHighlightedCode(
+    code: String,
+    language: String? = null,
+): State<AnnotatedString> {
+    val cached = remember(code, language) { cachedHighlight(code, language) }
+    return produceState(
+        initialValue = cached ?: AnnotatedString(code),
+        key1 = code,
+        key2 = language,
+    ) {
+        value =
+            cached ?: withContext(Dispatchers.Default) {
+                highlightSyntax(code, language).also { storeHighlight(code, language, it) }
+            }
+    }
+}

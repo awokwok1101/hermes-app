@@ -65,4 +65,12 @@ data class ToolView(
     /** Detected error text (destructive styling in the view). */
     val error: String? = null,
     val serverDisplayName: String? = null,
+    /** Auto-detected display category for smart rendering. */
+    val contentKind: ToolContentKind = ToolContentKind.RAW_TEXT,
+    /** Pretty-printed tool input arguments (when present and non-empty). */
+    val formattedArgs: String? = null,
+    /** Detected syntax-highlighting language for code/file outputs. */
+    val codeLanguage: String? = null,
+    /** Raw JSON result payload string for structured JSON inspection. */
+    val rawOutput: String? = null,
 )

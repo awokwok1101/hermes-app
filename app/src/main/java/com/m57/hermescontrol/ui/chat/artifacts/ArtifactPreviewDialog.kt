@@ -6,8 +6,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,7 +36,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -51,7 +47,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,13 +55,11 @@ import com.m57.hermescontrol.ExternalActivityLifecycleGuard
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.Dialog
 import com.m57.hermescontrol.launchExternalActivityWithLease
-import com.m57.hermescontrol.theme.CodeTerminalBg
-import com.m57.hermescontrol.theme.CodeTerminalBorder
 import com.m57.hermescontrol.theme.CodeTerminalText
 import com.m57.hermescontrol.ui.chat.MediaExportHelper
 import com.m57.hermescontrol.ui.chat.acceptedSaveDestination
-import com.m57.hermescontrol.ui.chat.components.highlightSyntax
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
+import com.m57.hermescontrol.ui.chat.components.rememberHighlightedCode
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.HermesIconButton
 import kotlinx.coroutines.CancellationException
@@ -88,10 +81,12 @@ fun ArtifactPreviewDialog(
     artifact: ArtifactModel,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    initialTab: ArtifactTab = ArtifactTab.PREVIEW,
 ) {
-    key(artifact) {
+    key(artifact, initialTab) {
         ArtifactPreviewContent(
             artifact = artifact,
+            initialTab = initialTab,
             onDismissRequest = onDismissRequest,
             modifier = modifier,
         )
@@ -101,6 +96,7 @@ fun ArtifactPreviewDialog(
 @Composable
 private fun ArtifactPreviewContent(
     artifact: ArtifactModel,
+    initialTab: ArtifactTab,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,7 +106,7 @@ private fun ArtifactPreviewContent(
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     var isBusy by remember { mutableStateOf(false) }
-    var showSource by remember { mutableStateOf(false) }
+    var showSource by remember(initialTab) { mutableStateOf(initialTab == ArtifactTab.SOURCE) }
     var isLoading by remember { mutableStateOf(true) }
     var reloadSignal by remember { mutableIntStateOf(0) }
     var consoleError by remember { mutableStateOf<String?>(null) }
@@ -457,42 +453,32 @@ private fun ArtifactPreviewContent(
 }
 
 /**
- * Syntax-highlighted, selectable source viewer with vertical and horizontal scroll.
+ * Syntax-highlighted, selectable source viewer that soft-wraps long lines and
+ * paints directly on the dialog background (no card surface or border).
  */
 @Composable
 private fun ArtifactSourceView(
     artifact: ArtifactModel,
     modifier: Modifier = Modifier,
 ) {
-    val highlighted by produceState(
-        initialValue = remember(artifact.source) { AnnotatedString(artifact.source) },
-        key1 = artifact.source,
-    ) {
-        value = withContext(Dispatchers.Default) { highlightSyntax(artifact.source) }
-    }
+    val highlighted by rememberHighlightedCode(artifact.source)
 
-    Box(modifier = modifier.padding(16.dp)) {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = CodeTerminalBg,
-            border = BorderStroke(1.dp, CodeTerminalBorder),
-            modifier = Modifier.fillMaxSize().testTag("artifact_source_view"),
-        ) {
-            SelectionContainer {
-                Text(
-                    text = highlighted,
-                    fontFamily = FontFamily.Monospace,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CodeTerminalText,
-                    softWrap = false,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .horizontalScroll(rememberScrollState())
-                            .padding(12.dp),
-                )
-            }
+    Box(modifier = modifier) {
+        SelectionContainer {
+            Text(
+                text = highlighted,
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall,
+                color = CodeTerminalText,
+                softWrap = true,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .testTag("artifact_source_view")
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 16.dp),
+            )
         }
     }
 }

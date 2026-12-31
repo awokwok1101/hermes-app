@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- Allow cleartext traffic globally to support trusted LAN IP connections -->
+<!--
+  Cleartext stays permitted at platform level only because the dashboard endpoint is
+  user-configured: self-hosted gateways commonly live on arbitrary LAN IPs that cannot
+  be enumerated as domain-config entries. Protection is enforced in the app instead:
+  off-device HTTP requires an explicit confirmation (HttpGatewayConfirmation), HTTPS
+  downgrade redirects are never followed, and a transport warning is shown.
+  The loopback domain-config documents the on-device gateway path.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="InsecureBaseConfiguration">
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">[::1]</domain>
+    </domain-config>
     <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

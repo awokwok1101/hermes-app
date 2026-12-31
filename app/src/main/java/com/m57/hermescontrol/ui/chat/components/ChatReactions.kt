@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -109,7 +110,7 @@ fun FloatingHeart(
         fontSize = 24.sp,
         modifier =
             Modifier
-                .offset(x = horizontalOffset, y = offsetY.value.dp)
+                .offset { IntOffset(horizontalOffset.roundToPx(), offsetY.value.dp.roundToPx()) }
                 .graphicsLayer(alpha = alpha.value),
     )
 }

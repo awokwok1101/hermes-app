@@ -8,7 +8,6 @@
     <color name="widget_text_secondary">#FFCAC4D0</color>
     <color name="widget_text_muted">#FF938F99</color>
     <color name="widget_accent">#FFD0BCFF</color>
-    <color name="widget_accent_on">#FF381E72</color>
 
     <!-- Activity heatmap levels (dark) -->
     <color name="widget_heat_unavailable">#14E6E0E9</color>

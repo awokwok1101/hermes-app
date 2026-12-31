@@ -65,7 +65,6 @@
     <string name="empty_action_connect_telegram">Connect a Telegram channel</string>
     <string name="empty_action_configure_model">Configure model</string>
     <string name="empty_action_start_chat">Start a new chat</string>
-    <string name="empty_action_explore">Explore Skills or Cron jobs</string>
     <string name="empty_action_clear_search">Clear search</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
@@ -86,7 +85,6 @@
 
     <!-- Navigation & Drawer -->
     <string name="press_back_again_to_exit">Press back again to exit</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">AI Agent Control</string>
     <string name="nav_drawer_support">Support the project</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
@@ -305,15 +303,11 @@
     <!-- Chat Screen & Bubble -->
     <string name="chat_action_search">Search</string>
     <string name="chat_action_export">Export chat</string>
-    <string name="chat_action_archive">Archive chat</string>
-    <string name="chat_archived">Chat archived</string>
-    <string name="chat_archive_failed">Could not archive chat: %1$s</string>
     <string name="chat_session_actions_open">Manage chat</string>
     <string name="chat_session_actions_loading">Loading chat actions…</string>
     <string name="chat_session_actions_updating">Updating chat…</string>
     <string name="chat_session_actions_unavailable">Couldn’t load chat actions.</string>
     <string name="chat_session_actions_turn_busy">Wait for the current reply before archiving or deleting.</string>
-    <string name="chat_export_title">Export chat transcript</string>
     <string name="chat_export_failed">Could not export chat: %1$s</string>
     <string name="chat_export_share_chooser">Share chat transcript</string>
     <string name="chat_action_close_search">Close search</string>
@@ -408,7 +402,6 @@
     <string name="chat_pending_send_now">Send now</string>
     <string name="chat_pending_send_now_warning">Sending a pending message now may interrupt active work and stop child agents.</string>
     <string name="chat_pending_send_again">Send again</string>
-    <string name="chat_tool_execution_error">Execution Error: %1$s</string>
     <string name="chat_tool_exit_code">Exit Code: %1$d</string>
     <string name="chat_tool_output_omitted">%1$d characters omitted from process output</string>
     <string name="chat_tool_fallback">Tool</string>
@@ -417,9 +410,29 @@
     <string name="chat_tool_show_parsed">Show Parsed Output</string>
     <string name="chat_tool_format_json">Format JSON</string>
     <string name="chat_tool_compact_json">Compact JSON</string>
+    <string name="chat_tool_show_more">Show More</string>
+    <string name="chat_tool_show_less">Show Less</string>
+    <string name="chat_tool_show_more_count">Show more (%1$d more lines)</string>
+    <string name="chat_tool_show_input">Show Input (Args)</string>
+    <string name="chat_tool_hide_input">Hide Input (Args)</string>
+    <string name="chat_tool_input_title">INPUT</string>
+    <string name="chat_tool_terminal_title">TERMINAL</string>
+    <string name="chat_tool_code_title">CODE</string>
+    <string name="chat_tool_raw_text_title">TEXT</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(no output)</string>
+    <string name="chat_tool_error_title">Tool Error</string>
+    <string name="chat_tool_show_details">Show Details</string>
+    <string name="chat_tool_hide_details">Hide Details</string>
+    <string name="chat_tool_error_details_title">DETAILS</string>
+    <string name="tool_status_running">RUNNING</string>
+    <string name="tool_status_success">SUCCESS</string>
+    <string name="tool_status_warning">WARNING</string>
+    <string name="tool_status_error">ERROR</string>
     <string name="content_desc_new_chat">New Chat</string>
     <string name="content_desc_scroll_to_bottom">Scroll to bottom</string>
     <string name="content_desc_copy">Copy</string>
+    <string name="content_desc_branch">Branch</string>
     <string name="content_desc_reply">Reply</string>
     <string name="chat_reply_to_assistant">Replying to assistant</string>
     <string name="chat_reply_to_you">Replying to you</string>
@@ -443,11 +456,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_sec_connection">Connection</string>
-    <string name="account_connectors_title">Account connectors</string>
     <string name="account_connectors_unavailable_title">Connectors unavailable</string>
     <string name="account_connectors_unavailable_description">Connectors are not enabled for this account. Nous Portal must enable managed tools for your account, and the gateway must allow connectors. Check your Portal access or rollout status; this is not a connection error.</string>
     <string name="account_connectors_check_again">Check again</string>
-    <string name="account_connectors_summary">Manage account authorizations and tool access without a chat session.</string>
     <string name="account_connectors_accounts">Authorized accounts</string>
     <string name="account_connectors_connect">Connect</string>
     <string name="account_connectors_tools">Tools</string>
@@ -471,7 +482,6 @@
     <string name="settings_notify_cron_completions_desc">Alert for the latest observed run of each job. Runs between checks may be missed. Keeps Hermes connected in the background.</string>
     <string name="settings_notify_cron_across_connections_title">Include other gateways</string>
     <string name="settings_notify_cron_across_connections_desc">Check the default agent on other signed-in gateways while Hermes Mobile is in the background.</string>
-    <string name="settings_sec_behavior">Behavior</string>
     <string name="settings_item_auto_reconnect">Auto-Reconnect</string>
     <string name="settings_desc_auto_reconnect">Automatically reconnect on disconnect</string>
     <string name="settings_notification_android_blocked">Android is blocking Hermes Mobile notifications.</string>
@@ -498,7 +508,7 @@
     <string name="settings_item_show_model_provider">Show provider name</string>
     <string name="settings_desc_show_model_provider">Show the provider before the model name in the chat composer.</string>
     <string name="chat_agent_status_typing">Agent is typing</string>
-    <string name="chat_agent_status_thinking">Thinking…</string>
+    <string name="chat_agent_status_thinking">Live Activity Status</string>
     <string name="chat_agent_status_searching">Searching…</string>
     <string name="chat_agent_status_reading">Reading file…</string>
     <string name="chat_agent_status_browsing">Browsing…</string>
@@ -548,17 +558,11 @@
 
     <!-- Settings list summaries (drill-down) -->
     <string name="settings_summary_profiles">%1$d saved</string>
-    <string name="settings_summary_typing_on">Typing effect on</string>
-    <string name="settings_summary_typing_off">Typing effect off</string>
-    <string name="settings_summary_on">On</string>
-    <string name="settings_summary_off">Off</string>
     <string name="settings_summary_theme_system">System</string>
     <string name="settings_summary_theme_light">Light</string>
     <string name="settings_summary_theme_dark">Dark</string>
     <string name="action_save">Save</string>
-    <string name="settings_action_add_profile">Add Profile</string>
     <string name="settings_action_edit_profile">Edit Profile</string>
-    <string name="settings_title_add_profile">Add Connection Profile</string>
     <string name="settings_title_edit_profile">Edit Connection Profile</string>
     <string name="settings_field_profile_name">Profile Name</string>
     <string name="settings_delete_confirm_title">Delete Profile?</string>
@@ -573,6 +577,7 @@
     <string name="settings_desc_use_dynamic_colors">Derive scheme from wallpaper (Android 12+)</string>
     <string name="settings_item_theme_preset">Preset Theme</string>
     <string name="theme_preset_default">Default</string>
+    <string name="theme_preset_chatgpt">ChatGPT</string>
     <string name="theme_preset_monochrome">Monochrome</string>
     <string name="theme_preset_gruvbox">Gruvbox</string>
     <string name="theme_preset_catppuccin">Catppuccin</string>
@@ -745,7 +750,7 @@
     <string name="kanban_task_actions">Task actions</string>
     <string name="kanban_reclaim_task">Reclaim task</string>
     <string name="kanban_no_comments">No comments yet.</string>
-    <string name="kanban_write_comment">Write a comment...</string>
+    <string name="kanban_write_comment">Write a comment…</string>
     <string name="kanban_note_requeue">Note &amp; Requeue</string>
     <string name="kanban_comment">Comment</string>
     <string name="kanban_worker_log">Worker Log Output</string>
@@ -1165,8 +1170,6 @@
     <string name="sessions_project_selected">Selected</string>
     <string name="sessions_archived_empty_title">No archived sessions</string>
     <string name="sessions_archived_empty_desc">Sessions you archive will show up here.</string>
-    <string name="sessions_show_archived">Show archived sessions</string>
-    <string name="sessions_hide_archived">Back to active sessions</string>
     <string name="sessions_show_hidden">Show hidden sessions</string>
     <string name="sessions_hide_hidden">Hide hidden sessions</string>
     <string name="sessions_hidden_badge">Hidden</string>
@@ -1396,7 +1399,7 @@
     <string name="plugins_hide_from_sidebar">Hide from sidebar</string>
     <string name="plugins_tab_installed">Installed</string>
     <string name="plugins_tab_catalog">Catalog</string>
-    <string name="plugins_catalog_search_placeholder">Search catalog plugins...</string>
+    <string name="plugins_catalog_search_placeholder">Search catalog plugins…</string>
     <string name="plugins_catalog_empty_title">No catalog plugins found</string>
     <string name="plugins_catalog_empty_desc">No plugins match your filter or search query</string>
     <string name="plugins_catalog_update">Update</string>
@@ -1575,10 +1578,6 @@
     <string name="cron_discard_message">You have unsaved changes. Discard them?</string>
     <string name="cron_delete_title">Delete job?</string>
     <string name="cron_delete_message">Delete \"%1$s\"? This can\'t be undone.</string>
-    <string name="cron_tab_jobs">Jobs</string>
-    <string name="cron_tab_inbox">Inbox</string>
-    <string name="cron_inbox_empty_title">No inbox results yet</string>
-    <string name="cron_inbox_empty_desc">Scheduled jobs that deliver to Inbox will show their run results here.</string>
     <string name="cron_inbox_action_mark_read">Mark read</string>
     <string name="cron_inbox_action_mark_unread">Mark unread</string>
     <string name="cron_inbox_unread_cd">Unread</string>
@@ -1678,7 +1677,7 @@
     <string name="keys_status_configured">Configured</string>
     <string name="keys_status_not_set">Not Set</string>
     <string name="keys_add_key_placeholder">e.g. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">e.g. sk-...</string>
+    <string name="keys_add_value_placeholder">e.g. sk-…</string>
     <string name="keys_action_open_url">Open provider documentation</string>
     <string name="keys_filter_all">All</string>
 
@@ -1773,10 +1772,10 @@
     <string name="auth_login_error_unreachable">Dashboard unreachable — check IP and port</string>
     <string name="auth_login_action_browser">Sign in with %1$s</string>
     <string name="auth_login_browser_desc">This dashboard signs in with %1$s. A browser tab opens for the sign-in, then returns here.</string>
-    <string name="auth_login_browser_waiting">Finish signing in in the browser, then return to Hermes Mobile…</string>
+    <string name="auth_login_browser_waiting">Complete the browser sign-in, then return to Hermes Mobile…</string>
     <string name="login_keepalive_channel">Sign-in</string>
     <string name="login_keepalive_title">Signing in…</string>
-    <string name="login_keepalive_text">Finish signing in in the browser, then return to Hermes Mobile.</string>
+    <string name="login_keepalive_text">Complete the browser sign-in, then return to Hermes Mobile.</string>
     <string name="auth_login_error_browser_unsupported">This dashboard is too old for browser sign-in. Update Hermes Agent on the server.</string>
     <string name="auth_login_error_browser_no_browser">No browser available to open the sign-in page.</string>
     <string name="auth_login_error_browser_denied">Sign-in was not completed (%1$s).</string>
@@ -1842,7 +1841,6 @@
     <string name="analytics_empty_desc">Usage stats will appear here once the agent has been active.</string>
     <string name="analytics_days">%1$d days</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Est. cost</string>
     <string name="analytics_sessions">Sessions</string>
     <string name="analytics_api_calls">API calls</string>
     <string name="analytics_input_tokens">Input</string>
@@ -1903,14 +1901,12 @@
     <string name="analytics_models_unavailable">Detailed model analytics couldn’t load.</string>
     <string name="analytics_models_stale">Model analytics couldn’t refresh. Showing the last successful result for this range.</string>
     <string name="analytics_daily_cost">Daily estimated cost</string>
-    <string name="analytics_loading_usage">Loading usage analytics…</string>
     <string name="analytics_scope_active_profile">Active profile</string>
     <string name="analytics_scope_all_profiles">All profiles (%1$d)</string>
     <string name="analytics_scope_all_profiles_desc">Combined analytics across %1$d profiles</string>
     <string name="analytics_scope_active_profile_desc">Analytics for profile %1$s</string>
     <string name="analytics_partial_profiles_loaded">Showing %1$d of %2$d profiles. Some profiles failed to load.</string>
     <string name="analytics_partial_profiles_loading">Loading %1$d of %2$d profiles…</string>
-    <string name="analytics_no_cost_data">No cost recorded in this period.</string>
     <string name="analytics_skill_uses">%1$d uses \u2022 %2$d%% of total</string>
     <string name="analytics_tool_uses">%1$d calls \u2022 %2$d%% of total</string>
     <string name="processes_kill_confirm">Kill</string>
@@ -1923,12 +1919,11 @@
     <string name="image_viewer_share">Share</string>
     <!-- Artifact preview (HTML / SVG / Mermaid code blocks) -->
     <string name="artifact_preview">Preview</string>
-    <string name="artifact_preview_diagram">Preview diagram</string>
     <string name="artifact_preview_html_title">HTML preview</string>
     <string name="artifact_preview_svg_title">SVG preview</string>
     <string name="artifact_preview_mermaid_title">Diagram preview</string>
     <string name="artifact_tab_preview">Preview</string>
-    <string name="artifact_tab_source">Source</string>
+    <string name="artifact_tab_source">Code</string>
     <string name="artifact_reload">Reload preview</string>
     <string name="artifact_copy_source">Copy source</string>
     <string name="artifact_copied">Copied</string>
@@ -1988,11 +1983,9 @@
     <string name="memory_provider_bool_on">On</string>
     <string name="memory_provider_bool_off">Off</string>
     <!-- hardcoded-UI string migration (en) -->
-    <string name="analytics_most_used_components">Most Used Components</string>
     <string name="analytics_no_model_data">No model data available</string>
     <string name="analytics_no_skill_data">No skill data available</string>
     <string name="analytics_no_tool_data">No tool data available</string>
-    <string name="analytics_overview_desc">Overview of your most active models, skills, and tools.</string>
     <string name="channels_creds_path_format">Credentials are written to %1$s</string>
     <string name="channels_expiry_format">Expires: %1$s</string>
     <string name="channels_search_placeholder">Search channels…</string>
@@ -2074,9 +2067,9 @@
     <string name="gif_play">Play GIF</string>
     <string name="kanban_filter_placeholder">Filter tasks…</string>
     <string name="logs_clipboard_label">Hermes Logs</string>
-    <string name="logs_search_placeholder">Search logs...</string>
+    <string name="logs_search_placeholder">Search logs…</string>
     <string name="mcp_no_match">No servers match &quot;%1$s&quot;</string>
-    <string name="mcp_search_placeholder">Search MCP servers...</string>
+    <string name="mcp_search_placeholder">Search MCP servers…</string>
     <string name="memory_learned_skills">Learned Skills</string>
     <string name="memory_memories_facts">Memories &amp; Facts</string>
     <string name="memory_recent_events">Recent Agent Self-Improvement Events</string>
@@ -2102,11 +2095,10 @@
     <string name="moa_preset_label">Preset:</string>
     <string name="moa_presets_note">Presets appear as models under the Mixture of Agents provider.</string>
     <string name="moa_reference_models">Reference models</string>
-    <string name="moa_search_providers">Search providers...</string>
+    <string name="moa_search_providers">Search providers…</string>
     <string name="moa_set_default">Set default</string>
     <string name="moa_title">Mixture of Agents</string>
     <string name="model_aux_auto_use_main">auto (use main model)</string>
-    <string name="model_aux_change_model">Change model</string>
     <string name="model_aux_clear_model">Reset to auto</string>
     <string name="model_aux_description">Auxiliary tasks handle side-jobs like vision, compression, and review. \"auto\" uses the main model.</string>
     <string name="model_aux_edit_action">Edit</string>
@@ -2162,11 +2154,11 @@
     <string name="model_new_sessions">applies to new sessions</string>
     <string name="model_picker_loading">Loading models…</string>
     <string name="model_picker_no_models">No models available.</string>
-    <string name="model_picker_search">Search models and providers...</string>
+    <string name="model_picker_search">Search models and providers…</string>
     <string name="model_picker_serving_fallback">Temporarily serving via fallback: %1$s</string>
     <string name="model_picker_use_default">Use default model</string>
     <string name="model_reset_all_auto">Reset all to auto</string>
-    <string name="model_search_placeholder">Search models...</string>
+    <string name="model_search_placeholder">Search models…</string>
     <string name="model_set_aux">Set Aux: %1$s</string>
     <string name="model_set_main">Set Main Model</string>
     <string name="model_settings">Model Settings</string>
@@ -2174,8 +2166,8 @@
     <string name="platform_disconnect_confirm_title">Disconnect %1$s?</string>
     <string name="platform_disconnect_desc">Disconnect platform</string>
     <string name="platform_setup_qr">Set up with QR</string>
-    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir, or https://...</string>
-    <string name="plugins_search_placeholder">Search plugins...</string>
+    <string name="plugins_repo_placeholder">owner/repo, owner/repo/subdir, or https://…</string>
+    <string name="plugins_search_placeholder">Search plugins…</string>
     <string name="profile_builder_placeholder">Describe the purpose of this profile</string>
     <string name="profile_command">Command: %1$s</string>
     <string name="profile_remove_server">Remove Server</string>
@@ -2225,7 +2217,7 @@
     <string name="system_checkpoint_prune">Checkpoint prune</string>
     <string name="system_config_migrate">Config migrate</string>
     <string name="system_curator_run">Curator run</string>
-    <string name="system_more_lines">... %1$d more line(s)</string>
+    <string name="system_more_lines">… %1$d more line(s)</string>
     <string name="system_prompt_size_check">Prompt size check</string>
     <string name="system_security_audit">Security audit</string>
     <string name="system_skills_update">Skills update</string>
@@ -2251,11 +2243,10 @@
         <item quantity="other">%1$d processes</item>
     </plurals>
     <string name="task_progress_open_details">Open task details</string>
-    <string name="tool_duration">Duration: %1$s</string>
     <string name="tool_redacted">· redacted</string>
-    <string name="toolsets_search_placeholder">Search toolsets...</string>
+    <string name="toolsets_search_placeholder">Search toolsets…</string>
     <string name="webhooks_delete_subscription">Delete subscription</string>
-    <string name="webhooks_placeholder">What this webhook does...</string>
+    <string name="webhooks_placeholder">What this webhook does…</string>
     <string name="webhooks_receiver_url">Receiver URL: %1$s</string>
     <string name="webhooks_secret_configured">Secret configured</string>
     <string name="system_dump">Dump</string>
@@ -2432,7 +2423,7 @@
     <string name="session_integrations_reconnect">Reconnect</string>
     <string name="session_integrations_connecting">Connecting…</string>
     <string name="session_integrations_awaiting">Awaiting authorization</string>
-    <string name="session_integrations_awaiting_desc">Complete sign-in in your browser, then return here.</string>
+    <string name="session_integrations_awaiting_desc">Complete the browser sign-in, then return here.</string>
     <string name="session_integrations_refresh_status">Refresh status</string>
     <string name="session_integrations_status_connected">Connected</string>
     <string name="session_integrations_status_disconnected">Disconnected</string>
@@ -2576,7 +2567,6 @@
     <string name="mcp_servers_catalog_installed">Installed</string>
     <string name="settings_desc_theme_preset_dynamic">Used for status colors while Material You supplies the app colors.</string>
     <string name="screen_connections">Connections</string>
-    <string name="mtls_title">HTTPS mTLS client certificate configuration</string>
     <string name="mtls_add">Add Configuration</string>
     <string name="mtls_edit">Edit Configuration</string>
     <string name="mtls_delete">Delete Configuration</string>
@@ -2590,7 +2580,6 @@
     <string name="mtls_select">Select Certificate</string>
     <string name="mtls_replace">Change Certificate</string>
     <string name="mtls_choosing">Selecting certificate…</string>
-    <string name="mtls_delete_help">Delete %1$s? This cannot be undone.</string>
     <string name="mtls_duplicate">A configuration already exists for this server address and port. Edit that configuration instead.</string>
     <string name="mtls_invalid_host">Enter a valid hostname or IP address.</string>
     <string name="mtls_invalid_port">Enter a port number between 1 and 65535.</string>
@@ -2752,7 +2741,6 @@
     <string name="hosted_deny">Deny</string>
     <string name="hosted_send_uncertain">Send not confirmed. Reconnect and refresh before retrying.</string>
     <string name="hosted_resend_same">Retry same message</string>
-    <string name="hosted_message">Message</string>
     <string name="hosted_send">Send</string>
     <string name="hosted_stop">Stop room</string>
     <string name="hosted_continue_title">Discussion paused at round limit</string>
@@ -2973,7 +2961,6 @@
     <string name="bots_avatar_back_to_shape">Back to shape</string>
     <string name="bots_avatar_pet_picker_title">Pick a pet avatar</string>
     <string name="bots_avatar_pet_search_placeholder">Search pets…</string>
-    <string name="bots_avatar_pet_load_failed">Could not load pet</string>
     <string name="bots_avatar_pet_empty">No pets match</string>
     <string-array name="pet_bubble_run">
         <item>working…</item>

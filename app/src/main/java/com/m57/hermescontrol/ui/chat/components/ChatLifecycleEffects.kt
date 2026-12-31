@@ -74,7 +74,7 @@ fun ChatLifecycleEffects(
         (request.scope == null || request.scope == AuthManager.currentDataScope()) && request.canStart()
 
     val tileNavigationAllowed =
-        TileNavigationGuard(
+        tileNavigationGuard(
             request = pendingNewChatNavigation?.takeIf(::canStart),
             hasUnsentWork = hasUnsentWork,
             deferred = deferTileNavigation || connectionStatus != ConnectionStatus.CONNECTED,
@@ -253,7 +253,7 @@ fun ChatLifecycleEffects(
 
 /** #1603: require explicit consent before a system action can replace unsent work. */
 @Composable
-internal fun TileNavigationGuard(
+internal fun tileNavigationGuard(
     request: PendingNewChatNavigation?,
     hasUnsentWork: Boolean,
     deferred: Boolean,

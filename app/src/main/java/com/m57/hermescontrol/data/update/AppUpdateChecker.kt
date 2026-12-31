@@ -1,5 +1,8 @@
 package com.m57.hermescontrol.data.update
 
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import com.m57.hermescontrol.data.remote.OkHttpProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -15,6 +18,7 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -38,6 +42,8 @@ data class UpdateInfo(
         val name: String = "",
         val size: Long = 0L,
         val browserDownloadUrl: String = "",
+        /** GitHub asset digest ("sha256:<hex>"); blank on older releases. */
+        val digest: String = "",
     )
 
     /** The release APK asset — release.yml ships `hermes-mobile-<tag>.apk`. */
@@ -100,6 +106,74 @@ private fun hasUsableApk(release: UpdateInfo): Boolean =
         it.scheme == "https"
     } == true
 
+/** Lowercase hex SHA-256 of [file], streamed so large APKs stay off-heap. */
+internal fun sha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+/**
+ * True when [file]'s SHA-256 matches [expected] ("sha256:<hex>" or bare hex).
+ * A blank [expected] (older releases publish no digest) cannot mismatch.
+ */
+internal fun apkDigestMatches(
+    file: File,
+    expected: String,
+): Boolean {
+    val wanted = expected.trim().removePrefix("sha256:").lowercase()
+    if (wanted.isEmpty()) return true
+    return MessageDigest.isEqual(sha256Hex(file).toByteArray(), wanted.toByteArray())
+}
+
+/**
+ * False only on positive evidence that [apkFile] is signed by different key(s)
+ * than the installed app. Unparseable files keep the old behavior — the system
+ * installer still rejects anything it cannot parse or verify itself.
+ */
+internal fun apkMatchesInstalledSignature(
+    context: Context,
+    apkFile: File,
+): Boolean =
+    try {
+        val pm = context.packageManager
+        val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val candidate =
+            pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
+        val installedDigests = signerDigests(installed)
+        val candidateDigests = candidate?.let { signerDigests(it) }.orEmpty()
+        installedDigests.isEmpty() || candidateDigests.isEmpty() || installedDigests == candidateDigests
+    } catch (_: Exception) {
+        true
+    }
+
+private fun signerDigests(info: android.content.pm.PackageInfo): Set<String> {
+    val signatures =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo
+                ?.apkContentsSigners
+                ?.toList()
+                .orEmpty()
+        } else {
+            @Suppress("DEPRECATION")
+            info.signatures?.toList().orEmpty()
+        }
+    return signatures
+        .map { signature ->
+            MessageDigest
+                .getInstance("SHA-256")
+                .digest(signature.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+        }.toSet()
+}
+
 private fun isEligibleRelease(
     release: UpdateInfo,
     includeReleaseCandidates: Boolean,
@@ -118,7 +192,8 @@ private data class ParsedVersion(
 
 private val VERSION_PATTERN =
     Regex(
-        """^([0-9]+(?:\.[0-9]+)*)(?:(?:-|\.(?=[a-zA-Z]))([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$""",
+        """^([0-9]+(?:\.[0-9]+)*)(?:(?:-|\.(?=[a-zA-Z]))([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?""" +
+            """(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$""",
     )
 
 private fun parseVersion(version: String): ParsedVersion? {

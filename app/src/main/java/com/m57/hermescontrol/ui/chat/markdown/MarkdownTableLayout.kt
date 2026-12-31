@@ -5,9 +5,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 internal object MarkdownTableLayout {
-    val MIN_CELL_WIDTH: Dp = 48.dp
+    val MIN_CELL_WIDTH: Dp = 56.dp
     val MAX_CELL_WIDTH: Dp = 280.dp
-    val CELL_PADDING: Dp = 12.dp
+    val CELL_PADDING: Dp = 24.dp
 
     /**
      * Maximum column count for which the table can be fitted proportionally to the available width.

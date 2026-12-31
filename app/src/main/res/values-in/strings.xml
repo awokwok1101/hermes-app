@@ -48,7 +48,6 @@
     <string name="empty_action_connect_telegram">Hubungkan saluran Telegram</string>
     <string name="empty_action_configure_model">Konfigurasi model</string>
     <string name="empty_action_start_chat">Memulai obrolan baru</string>
-    <string name="empty_action_explore">Jelajahi Keterampilan atau pekerjaan Cron</string>
     <string name="empty_action_clear_search">Hapus pencarian</string>
     <string name="common_cancel">Batal</string>
     <string name="common_close">Tutup</string>
@@ -65,7 +64,6 @@
     <string name="billing_plan">Paket</string>
     <string name="billing_topup">Pengisian</string>
     <string name="press_back_again_to_exit">Tekan kembali untuk keluar</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">Kontrol Agen AI</string>
     <string name="nav_drawer_support">Mendukung proyek ini</string>
     <string name="whats_new_title">Apa yang baru di %1$s</string>
@@ -252,10 +250,6 @@
     <string name="action_reply">Balasan</string>
     <string name="chat_action_search">Pencarian</string>
     <string name="chat_action_export">Ekspor obrolan</string>
-    <string name="chat_action_archive">Obrolan arsip</string>
-    <string name="chat_archived">Obrolan diarsipkan</string>
-    <string name="chat_archive_failed">Tidak dapat mengarsipkan obrolan: %1$s</string>
-    <string name="chat_export_title">Ekspor transkrip obrolan</string>
     <string name="chat_export_failed">Tidak dapat mengekspor obrolan: %1$s</string>
     <string name="chat_export_share_chooser">Bagikan transkrip obrolan</string>
     <string name="chat_action_close_search">Tutup pencarian</string>
@@ -318,7 +312,6 @@
     <string name="chat_pending_send_now">Kirim sekarang</string>
     <string name="chat_pending_send_now_warning">Mengirim pesan tertunda sekarang dapat mengganggu pekerjaan aktif dan menghentikan agen turunan.</string>
     <string name="chat_pending_send_again">Kirim lagi</string>
-    <string name="chat_tool_execution_error">Kesalahan Eksekusi : %1$s</string>
     <string name="chat_tool_exit_code">Kode Keluar : %1$d</string>
     <string name="chat_tool_output_omitted">Karakter  %1$d dihilangkan dari output proses</string>
     <string name="chat_tool_fallback">Alat</string>
@@ -340,11 +333,9 @@
     <string name="chat_attach_remove_desc">Hapus lampiran</string>
     <string name="chat_camera_error">Gagal mengambil foto</string>
     <string name="settings_sec_connection">Koneksi</string>
-    <string name="account_connectors_title">Konektor Akun</string>
     <string name="account_connectors_unavailable_title">Konektor  tidak tersedia</string>
     <string name="account_connectors_unavailable_description">Konektor  tidak diaktifkan untuk akun ini. Portal Nous harus mengaktifkan alat terkelola untuk akun Anda, dan gateway harus mengizinkan konektor. Periksa akses Portal atau status peluncuran Anda; ini bukan kesalahan koneksi.</string>
     <string name="account_connectors_check_again">Periksa lagi</string>
-    <string name="account_connectors_summary">Kelola otorisasi akun dan akses alat tanpa sesi obrolan.</string>
     <string name="account_connectors_accounts">Akun resmi</string>
     <string name="account_connectors_connect">Hubungkan</string>
     <string name="account_connectors_tools">Alat</string>
@@ -368,7 +359,6 @@
     <string name="settings_notify_cron_completions_desc">Peringatan  untuk pengamatan terbaru dari setiap pekerjaan. Proses antar pemeriksaan mungkin terlewatkan. Menjaga Hermes tetap terhubung di latar belakang.</string>
     <string name="settings_notify_cron_across_connections_title">Sertakan gateway lainnya</string>
     <string name="settings_notify_cron_across_connections_desc">Periksa agen default di gateway masuk lainnya saat Hermes Mobile berada di latar belakang.</string>
-    <string name="settings_sec_behavior">Perilaku</string>
     <string name="settings_item_auto_reconnect">Sambungkan ulang otomatis</string>
     <string name="settings_desc_auto_reconnect">Sambungkan kembali secara otomatis saat terputus</string>
     <string name="settings_notification_android_blocked">Android memblokir notifikasi Hermes Mobile.</string>
@@ -392,8 +382,8 @@
     <string name="settings_item_tokens_per_second">Token per detik (TPS)</string>
     <string name="settings_item_show_model_provider">Tampilkan nama penyedia</string>
     <string name="settings_desc_show_model_provider">Tampilkan penyedia sebelum nama model di komposer obrolan.</string>
-    <string name="chat_agent_status_typing">Agen  sedang mengetik</string>
-    <string name="chat_agent_status_thinking">Berpikir…</string>
+    <string name="chat_agent_status_typing">Agen sedang mengetik</string>
+    <string name="chat_agent_status_thinking">Live Activity Status</string>
     <string name="chat_agent_status_searching">Mencari…</string>
     <string name="chat_agent_status_reading">Membaca file…</string>
     <string name="chat_agent_status_browsing">Penjelajahan …</string>
@@ -441,17 +431,11 @@
     <string name="settings_support_message">Jika Hermes Mobile menghemat waktu Anda, Anda dapat mendukung pengembangannya.</string>
     <string name="settings_support_action">Dukung saya di Ko-fi</string>
     <string name="settings_summary_profiles">%1$d disimpan</string>
-    <string name="settings_summary_typing_on">Efek pengetikan aktif</string>
-    <string name="settings_summary_typing_off">Efek pengetikan mati</string>
-    <string name="settings_summary_on">Aktif</string>
-    <string name="settings_summary_off">Mati</string>
     <string name="settings_summary_theme_system">Sistem</string>
     <string name="settings_summary_theme_light">Lampu</string>
     <string name="settings_summary_theme_dark">Gelap</string>
     <string name="action_save">Simpan</string>
-    <string name="settings_action_add_profile">Tambahkan Profil</string>
     <string name="settings_action_edit_profile">Sunting Profil</string>
-    <string name="settings_title_add_profile">Tambahkan Profil Koneksi</string>
     <string name="settings_title_edit_profile">Edit Profil Koneksi</string>
     <string name="settings_field_profile_name">Nama Profil</string>
     <string name="settings_delete_confirm_title">Hapus Profil?</string>
@@ -466,6 +450,7 @@
     <string name="settings_desc_use_dynamic_colors">Turunkan skema dari wallpaper (Android 12+)</string>
     <string name="settings_item_theme_preset">Tema Preset</string>
     <string name="theme_preset_default">Bawaan</string>
+    <string name="theme_preset_chatgpt">ChatGPT</string>
     <string name="theme_preset_monochrome">Monokrom</string>
     <string name="theme_preset_gruvbox">Kotak Gruv</string>
     <string name="theme_preset_catppuccin">Catpuccin</string>
@@ -628,7 +613,7 @@
     <string name="kanban_task_actions">Tindakan tugas</string>
     <string name="kanban_reclaim_task">Mendapatkan kembali tugas</string>
     <string name="kanban_no_comments">Belum ada komentar.</string>
-    <string name="kanban_write_comment">Tulis komentar...</string>
+    <string name="kanban_write_comment">Tulis komentar…</string>
     <string name="kanban_note_requeue">Catatan &amp; Antrean</string>
     <string name="kanban_comment">Komentar</string>
     <string name="kanban_worker_log">Keluaran Log Pekerja</string>
@@ -978,8 +963,6 @@
     <string name="sessions_action_unarchive">Membatalkan pengarsipan</string>
     <string name="sessions_archived_empty_title">Tidak ada sesi yang diarsipkan</string>
     <string name="sessions_archived_empty_desc">Sesi yang Anda arsipkan akan muncul di sini.</string>
-    <string name="sessions_show_archived">Tampilkan sesi yang diarsipkan</string>
-    <string name="sessions_hide_archived">Kembali ke sesi aktif</string>
     <string name="sessions_show_hidden">Tampilkan sesi tersembunyi</string>
     <string name="sessions_hide_hidden">Sembunyikan sesi tersembunyi</string>
     <string name="sessions_hidden_badge">Tersembunyi</string>
@@ -1196,7 +1179,7 @@
     <string name="plugins_hide_from_sidebar">Sembunyikan dari sidebar</string>
     <string name="plugins_tab_installed">Terpasang</string>
     <string name="plugins_tab_catalog">Katalog</string>
-    <string name="plugins_catalog_search_placeholder">Cari plugin katalog...</string>
+    <string name="plugins_catalog_search_placeholder">Cari plugin katalog…</string>
     <string name="plugins_catalog_empty_title">Tidak ditemukan plugin katalog</string>
     <string name="plugins_catalog_empty_desc">Tidak ada plugin yang cocok dengan filter atau permintaan pencarian Anda</string>
     <string name="plugins_catalog_update">Pembaruan</string>
@@ -1416,7 +1399,7 @@
     <string name="keys_status_configured">Dikonfigurasi</string>
     <string name="keys_status_not_set">Tidak Disetel</string>
     <string name="keys_add_key_placeholder">mis. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">mis. sk-...</string>
+    <string name="keys_add_value_placeholder">mis. sk-…</string>
     <string name="keys_action_open_url">Buka dokumentasi penyedia</string>
     <string name="keys_filter_all">Semua</string>
     <string name="files_root_label">File yang dikelola root</string>
@@ -1553,7 +1536,6 @@
     <string name="analytics_empty_desc">Statistik penggunaan akan muncul di sini setelah agen aktif.</string>
     <string name="analytics_days">%1$d hari</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">Perkiraan. biaya</string>
     <string name="analytics_sessions">Sesi</string>
     <string name="analytics_api_calls">Panggilan API</string>
     <string name="analytics_input_tokens">Masukan</string>
@@ -1612,8 +1594,6 @@
     <string name="analytics_models_unavailable">Analisis model terperinci tidak dapat dimuat.</string>
     <string name="analytics_models_stale">Analisis model  tidak dapat disegarkan. Menampilkan hasil terakhir yang berhasil untuk rentang ini.</string>
     <string name="analytics_daily_cost">Perkiraan biaya harian</string>
-    <string name="analytics_loading_usage">Memuat analisis penggunaan…</string>
-    <string name="analytics_no_cost_data">Tidak ada biaya yang dicatat pada periode ini.</string>
     <string name="analytics_skill_uses">%1$d menggunakan \u2022 %2$d%% dari total</string>
     <string name="analytics_tool_uses">%1$d memanggil \u2022 %2$d%% dari total</string>
     <string name="processes_kill_confirm">Bunuh</string>
@@ -1623,12 +1603,11 @@
     <string name="image_viewer_save">Simpan ke perangkat</string>
     <string name="image_viewer_share">Bagikan</string>
     <string name="artifact_preview">Pratinjau</string>
-    <string name="artifact_preview_diagram">Diagram pratinjau</string>
     <string name="artifact_preview_html_title">Pratinjau HTML</string>
     <string name="artifact_preview_svg_title">Pratinjau SVG</string>
     <string name="artifact_preview_mermaid_title">Pratinjau Diagram</string>
     <string name="artifact_tab_preview">Pratinjau</string>
-    <string name="artifact_tab_source">Sumber</string>
+    <string name="artifact_tab_source">Code</string>
     <string name="artifact_reload">Muat ulang pratinjau</string>
     <string name="artifact_copy_source">Salin sumber</string>
     <string name="artifact_copied">Disalin</string>
@@ -1648,11 +1627,9 @@
     <string name="memory_provider_secret_label">Kunci API  (biarkan kosong untuk disimpan)</string>
     <string name="memory_provider_bool_on">Aktif</string>
     <string name="memory_provider_bool_off">Mati</string>
-    <string name="analytics_most_used_components">Komponen yang Paling Banyak Digunakan</string>
     <string name="analytics_no_model_data">Tidak ada data model yang tersedia</string>
     <string name="analytics_no_skill_data">Tidak ada data keterampilan yang tersedia</string>
     <string name="analytics_no_tool_data">Tidak ada data alat yang tersedia</string>
-    <string name="analytics_overview_desc">Ikhtisar model, keterampilan, dan alat Anda yang paling aktif.</string>
     <string name="channels_creds_path_format">Kredensial  ditulis ke %1$s</string>
     <string name="channels_expiry_format">Kedaluwarsa: %1$s</string>
     <string name="channels_search_placeholder">Cari saluran…</string>
@@ -1689,9 +1666,9 @@
     <string name="gif_play">Putar GIF</string>
     <string name="kanban_filter_placeholder">Memfilter tugas…</string>
     <string name="logs_clipboard_label">Log  Hermes</string>
-    <string name="logs_search_placeholder">Cari log...</string>
+    <string name="logs_search_placeholder">Cari log…</string>
     <string name="mcp_no_match">Tidak ada server yang cocok dengan \"%1$s\"</string>
-    <string name="mcp_search_placeholder">Cari server MCP...</string>
+    <string name="mcp_search_placeholder">Cari server MCP…</string>
     <string name="memory_learned_skills">Keterampilan yang Dipelajari</string>
     <string name="memory_memories_facts">Kenangan &amp; Fakta</string>
     <string name="memory_recent_events">Acara Peningkatan Diri Agen Terbaru</string>
@@ -1714,7 +1691,7 @@
     <string name="moa_preset_label">Prasetel:</string>
     <string name="moa_presets_note">Preset muncul sebagai model di bawah penyedia Campuran Agen.</string>
     <string name="moa_reference_models">Model Referensi</string>
-    <string name="moa_search_providers">Penyedia pencarian...</string>
+    <string name="moa_search_providers">Penyedia pencarian…</string>
     <string name="moa_set_default">Tetapkan default</string>
     <string name="moa_title">Campuran Agen</string>
     <string name="model_aux_tasks_label">Tugas tambahan</string>
@@ -1729,10 +1706,10 @@
     <string name="model_new_sessions">berlaku untuk sesi baru</string>
     <string name="model_picker_loading">Memuat model…</string>
     <string name="model_picker_no_models">Tidak ada model yang tersedia.</string>
-    <string name="model_picker_search">Cari model dan penyedia...</string>
+    <string name="model_picker_search">Cari model dan penyedia…</string>
     <string name="model_picker_use_default">Gunakan model bawaan</string>
     <string name="model_reset_all_auto">Reset semua ke otomatis</string>
-    <string name="model_search_placeholder">Cari model...</string>
+    <string name="model_search_placeholder">Cari model…</string>
     <string name="model_set_aux">Set Tambahan: %1$s</string>
     <string name="model_set_main">Mengatur Model Utama</string>
     <string name="model_settings">Pengaturan Model</string>
@@ -1740,8 +1717,8 @@
     <string name="platform_disconnect_confirm_title">Putuskan sambungan %1$s?</string>
     <string name="platform_disconnect_desc">Putuskan platform</string>
     <string name="platform_setup_qr">Atur dengan QR</string>
-    <string name="plugins_repo_placeholder">Pemilik/repo , pemilik/repo/subdir, atau https://...</string>
-    <string name="plugins_search_placeholder">Cari plugin...</string>
+    <string name="plugins_repo_placeholder">Pemilik/repo , pemilik/repo/subdir, atau https://…</string>
+    <string name="plugins_search_placeholder">Cari plugin…</string>
     <string name="profile_builder_placeholder">Jelaskan tujuan dari profil ini</string>
     <string name="profile_command">Perintah : %1$s</string>
     <string name="profile_remove_server">Hapus Server</string>
@@ -1784,7 +1761,7 @@
     <string name="system_checkpoint_prune">Pemangkasan pos pemeriksaan</string>
     <string name="system_config_migrate">Konfigurasi  bermigrasi</string>
     <string name="system_curator_run">Kurator  dijalankan</string>
-    <string name="system_more_lines">... %1$d lebih banyak baris</string>
+    <string name="system_more_lines">… %1$d lebih banyak baris</string>
     <string name="system_prompt_size_check">Pemeriksaan ukuran segera</string>
     <string name="system_security_audit">Audit keamanan</string>
     <string name="system_skills_update">Pembaruan Keterampilan</string>
@@ -1807,11 +1784,10 @@
         <item quantity="other">Proses  %1$d</item>
     </plurals>
     <string name="task_progress_open_details">Buka detail tugas</string>
-    <string name="tool_duration">Durasi: %1$s</string>
     <string name="tool_redacted">· disunting</string>
-    <string name="toolsets_search_placeholder">Perangkat pencarian...</string>
+    <string name="toolsets_search_placeholder">Perangkat pencarian…</string>
     <string name="webhooks_delete_subscription">Hapus langganan</string>
-    <string name="webhooks_placeholder">Apa yang dilakukan webhook ini...</string>
+    <string name="webhooks_placeholder">Apa yang dilakukan webhook ini…</string>
     <string name="webhooks_receiver_url">URL Penerima : %1$s</string>
     <string name="webhooks_secret_configured">Rahasia  dikonfigurasi</string>
     <string name="system_dump">Pembuangan</string>
@@ -2016,7 +1992,6 @@
     <string name="mcp_servers_catalog_installed">Terpasang</string>
     <string name="settings_desc_theme_preset_dynamic">Digunakan untuk warna status sementara Material You menyediakan warna aplikasi.</string>
     <string name="screen_connections">Koneksi</string>
-    <string name="mtls_title">Konfigurasi sertifikat klien  HTTPS mTLS</string>
     <string name="mtls_add">Tambahkan Konfigurasi</string>
     <string name="mtls_edit">Sunting Konfigurasi</string>
     <string name="mtls_delete">Hapus Konfigurasi</string>
@@ -2030,7 +2005,6 @@
     <string name="mtls_select">Pilih Sertifikat</string>
     <string name="mtls_replace">Ubah Sertifikat</string>
     <string name="mtls_choosing">Memilih sertifikat…</string>
-    <string name="mtls_delete_help">Hapus %1$s? Hal ini tidak dapat dibatalkan.</string>
     <string name="mtls_duplicate">Konfigurasi sudah ada untuk alamat dan port server ini. Edit konfigurasi itu saja.</string>
     <string name="mtls_invalid_host">Masukkan nama host atau alamat IP yang valid.</string>
     <string name="mtls_invalid_port">Masukkan nomor port antara 1 dan 65535.</string>
@@ -2177,7 +2151,6 @@
     <string name="hosted_deny">Tolak</string>
     <string name="hosted_send_uncertain">Pengiriman tidak dikonfirmasi. Hubungkan kembali dan segarkan sebelum mencoba lagi.</string>
     <string name="hosted_resend_same">Coba lagi pesan yang sama</string>
-    <string name="hosted_message">Pesan</string>
     <string name="hosted_send">Kirim</string>
     <string name="hosted_stop">Ruang berhenti</string>
     <string name="hosted_leave_title">Keluar dari ruangan yang dihosting?</string>

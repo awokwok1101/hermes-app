@@ -1095,7 +1095,6 @@ class SystemViewModel(
     // ── Transient state ────────────────────────────────────────────────
 
     override fun onCleared() {
-        super.onCleared()
         actionPollingJob?.cancel()
         downloadJob?.cancel()
         importJob?.cancel()

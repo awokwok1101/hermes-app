@@ -21,6 +21,12 @@ enum class ArtifactKind {
     MERMAID,
 }
 
+/** Tab an artifact viewer should show when it opens. */
+enum class ArtifactTab {
+    PREVIEW,
+    SOURCE,
+}
+
 /**
  * Detects whether a fenced code block is a previewable artifact.
  *

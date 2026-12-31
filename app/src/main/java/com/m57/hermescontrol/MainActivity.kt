@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -238,7 +239,7 @@ class MainActivity : ComponentActivity() {
     /** Halts startup with a recovery state if the encrypted database cannot be opened. Never wipes data. */
     @Composable
     private fun DatabaseGate(content: @Composable () -> Unit) {
-        var attempt by remember { mutableStateOf(0) }
+        var attempt by remember { mutableIntStateOf(0) }
         var failed by remember { mutableStateOf<Boolean?>(null) }
         var confirmReset by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
@@ -505,9 +506,18 @@ class MainActivity : ComponentActivity() {
             }
 
             ACTION_OPEN_CHAT_FROM_NOTIFICATION -> {
+                val scope = intent.getStringExtra(ReplyNotificationTracker.EXTRA_SCOPE_ID)
                 val sessionId = intent.getStringExtra(NotificationReplyReceiver.EXTRA_SESSION_ID)
+                intent.removeExtra(ReplyNotificationTracker.EXTRA_SCOPE_ID)
                 intent.removeExtra(NotificationReplyReceiver.EXTRA_SESSION_ID)
-                sessionId?.takeIf { it.isNotBlank() }?.let(NavigationController::openChatSessionFromNotification)
+                if (!scope.isNullOrBlank() && !sessionId.isNullOrBlank()) {
+                    lifecycleScope.launch {
+                        AuthManager.initializationState.first { it == AuthManager.InitializationState.Ready }
+                        if (scope == replyNotificationScopeId()) {
+                            NavigationController.openChatSessionFromNotification(sessionId)
+                        }
+                    }
+                }
             }
 
             ACTION_OPEN_CRON_FROM_NOTIFICATION -> {

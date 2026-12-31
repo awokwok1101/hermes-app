@@ -164,7 +164,6 @@ class AchievementsViewModel :
 
     override fun onCleared() {
         pollJob?.cancel()
-        super.onCleared()
     }
 
     fun loadRecentUnlocks() {

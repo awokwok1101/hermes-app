@@ -12,6 +12,8 @@ import com.m57.hermescontrol.data.update.AppUpdateCache
 import com.m57.hermescontrol.data.update.AppUpdateChecker
 import com.m57.hermescontrol.data.update.AppUpdateState
 import com.m57.hermescontrol.data.update.UpdateNoticeManager
+import com.m57.hermescontrol.data.update.apkDigestMatches
+import com.m57.hermescontrol.data.update.apkMatchesInstalledSignature
 import com.m57.hermescontrol.data.update.isReleaseCandidateVersion
 import com.m57.hermescontrol.data.update.releaseTag
 import kotlinx.coroutines.CancellationException
@@ -173,6 +175,10 @@ class AppUpdateViewModel(
                             _state.value = AppUpdateState.Error(DOWNLOAD_ERROR)
                             return@launch
                         }
+                        if (!apkDigestMatches(partial, available.apkDigest)) {
+                            _state.value = AppUpdateState.Error(VERIFY_ERROR)
+                            return@launch
+                        }
                         if ((dest.exists() && !dest.delete()) || !partial.renameTo(dest)) {
                             _state.value = AppUpdateState.Error(DOWNLOAD_ERROR)
                             return@launch
@@ -251,7 +257,8 @@ class AppUpdateViewModel(
 
     private fun updateApkFile(tag: String): File {
         val safeTag = tag.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        return File(getApplication<Application>().cacheDir, "hermes-update-$safeTag.apk")
+        val updatesDir = File(getApplication<Application>().cacheDir, "updates").apply { mkdirs() }
+        return File(updatesDir, "hermes-update-$safeTag.apk")
     }
 
     private fun canRequestInstalls(): Boolean =
@@ -262,8 +269,14 @@ class AppUpdateViewModel(
         }
 
     private fun launchInstaller(apkFile: File) {
+        val context = getApplication<Application>()
+        if (!apkMatchesInstalledSignature(context, apkFile)) {
+            apkFile.delete()
+            installerReturnPending = false
+            _state.value = AppUpdateState.Error(VERIFY_ERROR)
+            return
+        }
         try {
-            val context = getApplication<Application>()
             val uri =
                 FileProvider.getUriForFile(
                     context,
@@ -280,6 +293,7 @@ class AppUpdateViewModel(
 
     private companion object {
         val DOWNLOAD_ERROR = "Download failed — tap to retry"
+        val VERIFY_ERROR = "Downloaded update failed verification — tap to retry"
         val INSTALLER_ERROR = "Couldn't open the installer"
     }
 }

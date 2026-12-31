@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- App data (tokens, encrypted stores, chat DB) must never leave the device via backup. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="sharedpref" path="composer_drafts.xml"/>
+        <exclude domain="root" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="sharedpref" path="composer_drafts.xml"/>
+        <exclude domain="root" path="." />
     </device-transfer>
 </data-extraction-rules>

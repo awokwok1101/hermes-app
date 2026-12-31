@@ -53,8 +53,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -75,6 +75,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,12 +84,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.Attachment
-import com.m57.hermescontrol.data.model.ProfileInfo
 import com.m57.hermescontrol.data.ws.CommandBlocklist
 import com.m57.hermescontrol.data.ws.CommandCatalog
+import com.m57.hermescontrol.theme.fonts.CustomFontTarget
+import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
 import com.m57.hermescontrol.ui.chat.ChatInputPolicy
 import com.m57.hermescontrol.ui.chat.canOptimizePhoto
-import com.m57.hermescontrol.ui.common.BotAvatar
+import com.m57.hermescontrol.ui.chat.components.timeline.LucideIcons
 import com.m57.hermescontrol.util.BidiUtils
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
 import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as LinearProgressIndicator
@@ -157,10 +159,35 @@ fun ChatInputBar(
     // gateway's prompt.submit busy-input policy queues it as the next turn
     // (tui_gateway/server.py:_handle_busy_submit), so the message is never
     // dropped. Slash commands were already allowed; regular prompts now are too.
+    var wrappedPastedText by remember { mutableStateOf<String?>(null) }
+    var suppressAutoWrap by remember { mutableStateOf(false) }
+    val isPastedLong = inputText.length >= 600 || inputText.count { it == '\n' } >= 12
+    LaunchedEffect(inputText, suppressAutoWrap) {
+        if (inputText.isEmpty()) {
+            suppressAutoWrap = false
+        } else if (!suppressAutoWrap && wrappedPastedText == null && isPastedLong) {
+            wrappedPastedText = inputText
+            inputState.replaceComposerDraft("")
+        }
+    }
+    val hasWrappedText = !wrappedPastedText.isNullOrBlank()
     val canSend =
         !isReceivingContent && pendingReasoningLevel == null &&
-            ChatInputPolicy.canSend(inputText, pendingAttachments, isConnected, isSessionReady)
-    val hasDraft = inputText.isNotBlank() || pendingAttachments.isNotEmpty()
+            (
+                ChatInputPolicy.canSend(inputText, pendingAttachments, isConnected, isSessionReady) ||
+                    (hasWrappedText && isConnected && isSessionReady)
+            )
+    val hasDraft = inputText.isNotBlank() || pendingAttachments.isNotEmpty() || hasWrappedText
+    val handleSendWithWrapped: () -> Unit = {
+        val pasted = wrappedPastedText
+        if (!pasted.isNullOrBlank()) {
+            val combined = if (inputText.isBlank()) pasted else "$pasted\n\n$inputText"
+            wrappedPastedText = null
+            suppressAutoWrap = false
+            inputState.replaceComposerDraft(combined)
+        }
+        onSend()
+    }
 
     LaunchedEffect(promptSuggestion, hasDraft) {
         if (promptSuggestion != null && hasDraft) {
@@ -224,7 +251,7 @@ fun ChatInputBar(
     }
     // Telegram parity: the strip's hint slides and fades with the drag, so
     // the gesture reports its 1 → 0 cancel fraction here.
-    val voiceSlideProgress = remember { mutableStateOf(1f) }
+    val voiceSlideProgress = remember { mutableFloatStateOf(1f) }
     // The "Slide up to lock recording" tooltip shows until the first
     // successful lock, then stays away (persisted, like Telegram).
     val context = LocalContext.current
@@ -463,6 +490,81 @@ fun ChatInputBar(
                         }
                     }
 
+                    AnimatedVisibility(
+                        visible = wrappedPastedText != null,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        wrappedPastedText?.let { pasted ->
+                            Surface(
+                                modifier =
+                                    Modifier
+                                        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)
+                                        .widthIn(min = 148.dp, max = 196.dp)
+                                        .clickable {
+                                            suppressAutoWrap = true
+                                            inputState.replaceComposerDraft(
+                                                if (inputText.isBlank()) pasted else "$pasted\n\n$inputText",
+                                            )
+                                            wrappedPastedText = null
+                                        }.testTag("pasted_text_txt_card"),
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = MaterialTheme.colorScheme.surface,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        ) {
+                                            Text(
+                                                text = "TXT",
+                                                style =
+                                                    MaterialTheme.typography.labelSmall.copy(
+                                                        fontWeight = FontWeight.SemiBold,
+                                                    ),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            )
+                                        }
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(22.dp)
+                                                    .clip(androidx.compose.foundation.shape.CircleShape)
+                                                    .background(MaterialTheme.colorScheme.onSurface)
+                                                    .clickable { wrappedPastedText = null },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                imageVector = LucideIcons.Close,
+                                                contentDescription = "Hapus teks tempel",
+                                                tint = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier.size(13.dp),
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "Konten yang\nditempel",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // ── TOP ROW: Borderless input field ──
                     Row(
                         modifier =
@@ -541,10 +643,16 @@ fun ChatInputBar(
                                         if (isRecordingVoice) revertAllChanges()
                                     },
                                 textStyle =
-                                    MaterialTheme.typography.bodyLarge.copy(
-                                        color = palette.text,
-                                        textAlign = if (isInputRtl) TextAlign.Right else TextAlign.Left,
-                                        textDirection = if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
+                                    rememberCustomTextStyle(
+                                        target = CustomFontTarget.MESSAGE_INPUT,
+                                        base =
+                                            MaterialTheme.typography.bodyLarge.copy(
+                                                color = palette.text,
+                                                textAlign = if (isInputRtl) TextAlign.Right else TextAlign.Left,
+                                                textDirection =
+                                                    if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
+                                                lineBreak = LineBreak.Simple,
+                                            ),
                                     ),
                                 lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 8),
                                 cursorBrush = SolidColor(palette.text),
@@ -609,7 +717,7 @@ fun ChatInputBar(
                         onLiveCallTap = onLiveCallTap,
                         canSend = canSend,
                         showSend = composerShowSend,
-                        onSend = onSend,
+                        onSend = handleSendWithWrapped,
                         canInterrupt = composerCanInterrupt,
                         onStopGeneration = onStopGeneration,
                         onAttachTap = { showAttachmentTray = !showAttachmentTray },
@@ -621,7 +729,7 @@ fun ChatInputBar(
                         onMicHoldCancel = handleMicHoldCancel,
                         onMicLock = onMicLock,
                         isVoiceNoteLocked = isVoiceNoteLocked,
-                        onSlideProgress = { voiceSlideProgress.value = it },
+                        onSlideProgress = { voiceSlideProgress.floatValue = it },
                         modifier = Modifier.testTag("chat_composer_toolbar"),
                         canDisableReasoning = canDisableReasoning,
                         supportsReasoning = supportsReasoning,
@@ -654,7 +762,7 @@ fun ChatInputBar(
         Box(modifier = Modifier.fillMaxWidth().height(0.dp)) {
             VoiceNoteLockHintOverlay(
                 visible = isRecordingVoice && !isVoiceNoteLocked,
-                showTextHint = !voiceLockHintDone && voiceSlideProgress.value >= 0.8f,
+                showTextHint = !voiceLockHintDone && voiceSlideProgress.floatValue >= 0.8f,
                 modifier =
                     Modifier
                         .wrapContentHeight(align = Alignment.Bottom, unbounded = true)

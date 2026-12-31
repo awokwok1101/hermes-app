@@ -46,6 +46,7 @@ internal fun StreamingFullBleedWithTypingEffect(
     streaming: ChatMessage,
     typingDelayMs: Int,
     showReasoning: Boolean = true,
+    onBranch: (() -> Unit)? = null,
     onAnimationComplete: () -> Unit = {},
 ) {
     var visibleWordCount by remember { mutableIntStateOf(0) }
@@ -105,6 +106,7 @@ internal fun StreamingFullBleedWithTypingEffect(
         FullBleedAgentMessage(
             message = displayMessage,
             showReasoning = showReasoning,
+            onBranch = onBranch,
             searchQuery = "",
             isCurrentMatch = false,
         )

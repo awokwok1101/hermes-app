@@ -13,14 +13,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.m57.hermescontrol.ui.chat.components.EnergyCoreIndicator
 
 /**
  * Determinate circular progress indicator adapting native [CircularWavyProgressIndicator].
- *
- * @param progress Lambda producing the current progress in 0.0..1.0.
- * @param modifier The modifier to apply to this progress indicator.
- * @param color The progress indicator stroke color.
- * @param strokeWidth The stroke width of the progress indicator (defaults to native 4.dp).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -41,35 +37,25 @@ fun ExpressiveCircularProgressIndicator(
 }
 
 /**
- * Indeterminate circular progress indicator adapting native [CircularWavyProgressIndicator].
- *
- * @param modifier The modifier to apply to this progress indicator.
- * @param color The progress indicator stroke color.
- * @param strokeWidth The stroke width of the progress indicator (defaults to native 4.dp).
+ * Indeterminate loading indicator replaced with the app's unified animated **Orb**
+ * so page/session transitions match the chat theme seamlessly.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveCircularProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
-    strokeWidth: Dp = 4.dp,
+    @Suppress("UNUSED_PARAMETER") strokeWidth: Dp = 4.dp,
 ) {
-    val stroke = with(LocalDensity.current) { Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round) }
-    CircularWavyProgressIndicator(
+    EnergyCoreIndicator(
         modifier = modifier,
-        color = color,
-        stroke = stroke,
-        trackStroke = stroke,
+        size = 28.dp,
+        coreColor = MaterialTheme.colorScheme.onSurface,
+        accentColor = color,
     )
 }
 
 /**
  * Determinate linear progress indicator adapting native [LinearWavyProgressIndicator].
- *
- * @param progress Lambda producing the current progress in 0.0..1.0.
- * @param modifier The modifier to apply to this progress indicator.
- * @param color The active progress indicator color.
- * @param trackColor The background track color.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -89,10 +75,6 @@ fun ExpressiveLinearProgressIndicator(
 
 /**
  * Indeterminate linear progress indicator adapting native [LinearWavyProgressIndicator].
- *
- * @param modifier The modifier to apply to this progress indicator.
- * @param color The active progress indicator color.
- * @param trackColor The background track color.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

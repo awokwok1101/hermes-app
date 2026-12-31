@@ -1,6 +1,5 @@
 package com.m57.hermescontrol.ui.chat.markdown
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -39,16 +39,16 @@ fun MarkdownTable(
     linkColor: Color,
     highlights: SearchHighlightColors,
     modifier: Modifier = Modifier,
+    requestedCellStyle: TextStyle? = null,
 ) {
+    val cellStyle = requestedCellStyle ?: MaterialTheme.typography.bodySmall
     val isRtl =
         remember(block) {
             block.header.any { BidiUtils.isRtlText(it) } ||
                 block.rows.any { row -> row.any { BidiUtils.isRtlText(it) } }
         }
     val tableDirection = if (isRtl) LayoutDirection.Rtl else LocalLayoutDirection.current
-    val headerBg = textColor.copy(alpha = 0.08f)
     val alignments = block.alignments
-    val cellStyle = MaterialTheme.typography.bodySmall
     // Header cells render bold, so their intrinsic width must be measured with
     // the same weight; measuring everything as body text under-sizes headers.
     val headerStyle = cellStyle.copy(fontWeight = FontWeight.Bold)
@@ -98,18 +98,16 @@ fun MarkdownTable(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .then(scrollModifier)
-                        .padding(vertical = 4.dp),
+                        .then(scrollModifier),
             ) {
-                Row(modifier = Modifier.background(headerBg), verticalAlignment = Alignment.Top) {
+                Row(verticalAlignment = Alignment.Top) {
                     block.header.forEachIndexed { idx, cell ->
                         MarkdownInlineText(
                             text = cell,
                             textColor = textColor,
                             latexMeasurer = latexMeasurer,
                             style =
-                                MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = FontWeight.Bold,
+                                headerStyle.copy(
                                     textAlign = tableTextAlign(alignments.getOrNull(idx)),
                                 ),
                             searchQuery = searchQuery,
@@ -120,11 +118,11 @@ fun MarkdownTable(
                                 Modifier
                                     .width(columnWidths[idx])
                                     .testTag("markdown_table_header_$idx")
-                                    .padding(6.dp),
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
                         )
                     }
                 }
-                HorizontalDivider(color = textColor.copy(alpha = 0.25f))
+                HorizontalDivider(thickness = 0.8.dp, color = textColor.copy(alpha = 0.28f))
                 // Body rows
                 block.rows.forEachIndexed { rowIndex, row ->
                     Row(verticalAlignment = Alignment.Top) {
@@ -134,7 +132,7 @@ fun MarkdownTable(
                                 textColor = textColor,
                                 latexMeasurer = latexMeasurer,
                                 style =
-                                    MaterialTheme.typography.bodySmall.copy(
+                                    cellStyle.copy(
                                         textAlign = tableTextAlign(alignments.getOrNull(idx)),
                                     ),
                                 searchQuery = searchQuery,
@@ -145,11 +143,13 @@ fun MarkdownTable(
                                     Modifier
                                         .width(columnWidths[idx])
                                         .testTag("markdown_table_cell_${rowIndex}_$idx")
-                                        .padding(6.dp),
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
                             )
                         }
                     }
-                    HorizontalDivider(color = textColor.copy(alpha = 0.1f))
+                    if (rowIndex < block.rows.lastIndex) {
+                        HorizontalDivider(thickness = 0.6.dp, color = textColor.copy(alpha = 0.18f))
+                    }
                 }
             }
         }

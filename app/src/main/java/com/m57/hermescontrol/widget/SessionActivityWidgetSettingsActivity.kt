@@ -20,6 +20,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,7 +65,7 @@ class SessionActivityWidgetSettingsActivity : ComponentActivity() {
             HermesControlTheme {
                 var profiles by remember { mutableStateOf<List<ProfileInfo>>(emptyList()) }
                 var owner by remember { mutableStateOf<DataScope?>(null) }
-                var status by remember { mutableStateOf(R.string.widget_loading) }
+                var status by remember { mutableIntStateOf(R.string.widget_loading) }
                 var selected by rememberSaveable { mutableStateOf<String?>(null) }
                 LaunchedEffect(Unit) {
                     withTimeoutOrNull(1_500) {

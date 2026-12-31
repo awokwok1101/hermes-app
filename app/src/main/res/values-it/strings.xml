@@ -47,7 +47,6 @@
     <string name="empty_action_connect_telegram">Connetti un canale Telegram</string>
     <string name="empty_action_configure_model">Configura modello</string>
     <string name="empty_action_start_chat">Avvia una nuova chat</string>
-    <string name="empty_action_explore">Esplora Skill o task Cron</string>
     <string name="empty_action_clear_search">Cancella ricerca</string>
     <string name="common_cancel">Annulla</string>
     <string name="content_desc_clear_search">Cancella ricerca</string>
@@ -63,7 +62,6 @@
     <string name="billing_plan">Piano</string>
     <string name="billing_topup">Ricarica</string>
     <string name="press_back_again_to_exit">Premi di nuovo indietro per uscire</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">Controllo agente AI</string>
     <string name="nav_drawer_support">Supporta il progetto</string>
     <string name="whats_new_title">Novità in %1$s</string>
@@ -220,7 +218,6 @@
     <string name="chat_pending_send_now">Invia ora</string>
     <string name="chat_pending_send_now_warning">L\'invio immediato di un messaggio in sospeso potrebbe interrompere il lavoro attivo e arrestare gli agenti secondari.</string>
     <string name="chat_pending_send_again">Invia di nuovo</string>
-    <string name="chat_tool_execution_error">Errore di esecuzione: %1$s</string>
     <string name="chat_tool_exit_code">Codice di uscita: %1$d</string>
     <string name="chat_tool_output_omitted">%1$d caratteri omessi dall\'output del processo</string>
     <string name="chat_tool_fallback">Strumento</string>
@@ -242,11 +239,9 @@
     <string name="chat_attach_remove_desc">Rimuovi allegato</string>
     <string name="chat_camera_error">Impossibile scattare la foto</string>
     <string name="settings_sec_connection">Connessione</string>
-    <string name="account_connectors_title">Connettori account</string>
     <string name="account_connectors_unavailable_title">Connettori non disponibili</string>
     <string name="account_connectors_unavailable_description">I connettori non sono abilitati per questo account. Il portale Nous deve abilitare gli strumenti gestiti per il tuo account e il gateway deve consentire i connettori. Verifica l\'accesso al portale o lo stato del rollout; questo non è un errore di connessione.</string>
     <string name="account_connectors_check_again">Verifica di nuovo</string>
-    <string name="account_connectors_summary">Gestisci le autorizzazioni dell\'account e l\'accesso agli strumenti senza una sessione di chat.</string>
     <string name="account_connectors_accounts">Account autorizzati</string>
     <string name="account_connectors_connect">Connetti</string>
     <string name="account_connectors_tools">Strumenti</string>
@@ -266,7 +261,6 @@
     <string name="settings_notify_session_push_only_title">Solo UnifiedPush</string>
     <string name="settings_notify_session_push_only_desc">Invia le risposte delle sessioni tramite UnifiedPush senza mantenere aperto un WebSocket in background. Rimani connesso in background e altre funzioni lo mantengono comunque aperto.</string>
     <string name="settings_notify_session_push_only_unregistered_desc">Nessun endpoint UnifiedPush registrato per questo profilo. La connessione in background rimane aperta finché il push non viene registrato.</string>
-    <string name="settings_sec_behavior">Comportamento</string>
     <string name="settings_item_auto_reconnect">Riconnessione automatica</string>
     <string name="settings_desc_auto_reconnect">Riconnettiti automaticamente in caso di disconnessione</string>
     <string name="settings_item_restore_session">Ripristina ultima sessione</string>
@@ -329,17 +323,11 @@
     <string name="settings_support_message">Se Hermes Mobile ti fa risparmiare tempo, puoi supportarne lo sviluppo.</string>
     <string name="settings_support_action">Supportami su Ko-fi</string>
     <string name="settings_summary_profiles">%1$d salvati</string>
-    <string name="settings_summary_typing_on">Effetto digitazione attivo</string>
-    <string name="settings_summary_typing_off">Effetto digitazione disattivato</string>
-    <string name="settings_summary_on">Attivo</string>
-    <string name="settings_summary_off">Disattivato</string>
     <string name="settings_summary_theme_system">Sistema</string>
     <string name="settings_summary_theme_light">Chiaro</string>
     <string name="settings_summary_theme_dark">Scuro</string>
     <string name="action_save">Salva</string>
-    <string name="settings_action_add_profile">Aggiungi profilo</string>
     <string name="settings_action_edit_profile">Modifica profilo</string>
-    <string name="settings_title_add_profile">Aggiungi profilo di connessione</string>
     <string name="settings_title_edit_profile">Modifica profilo di connessione</string>
     <string name="settings_field_profile_name">Nome profilo</string>
     <string name="settings_delete_confirm_title">Eliminare il profilo?</string>
@@ -512,7 +500,7 @@
     <string name="kanban_task_actions">Azioni attività</string>
     <string name="kanban_reclaim_task">Rivendica attività</string>
     <string name="kanban_no_comments">Ancora nessun commento.</string>
-    <string name="kanban_write_comment">Scrivi un commento...</string>
+    <string name="kanban_write_comment">Scrivi un commento…</string>
     <string name="kanban_note_requeue">Nota e rimetti in coda</string>
     <string name="kanban_comment">Commenta</string>
     <string name="kanban_worker_log">Output log del worker</string>
@@ -1057,7 +1045,7 @@
     <string name="plugins_hide_from_sidebar">Nascondi dalla barra laterale</string>
     <string name="plugins_tab_installed">Installati</string>
     <string name="plugins_tab_catalog">Catalogo</string>
-    <string name="plugins_catalog_search_placeholder">Cerca plugin nel catalogo...</string>
+    <string name="plugins_catalog_search_placeholder">Cerca plugin nel catalogo…</string>
     <string name="plugins_catalog_empty_title">Nessun plugin trovato nel catalogo</string>
     <string name="plugins_catalog_empty_desc">Nessun plugin corrisponde al filtro o alla ricerca</string>
     <string name="plugins_catalog_update">Aggiorna</string>
@@ -1257,7 +1245,7 @@
     <string name="keys_status_configured">Configurato</string>
     <string name="keys_status_not_set">Non impostato</string>
     <string name="keys_add_key_placeholder">es. OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">es. sk-...</string>
+    <string name="keys_add_value_placeholder">es. sk-…</string>
     <string name="keys_action_open_url">Apri documentazione del provider</string>
     <string name="keys_filter_all">Tutti</string>
     <string name="files_root_label">Radice file gestiti</string>
@@ -1353,7 +1341,6 @@
     <string name="analytics_empty_title">Nessuna analisi disponibile</string>
     <string name="analytics_empty_desc">Le statistiche di utilizzo appariranno qui una volta che l\'agente sarà stato attivo.</string>
     <string name="analytics_days">%1$d giorni</string>
-    <string name="analytics_estimated_cost">Costo stimato</string>
     <string name="analytics_sessions">Sessioni</string>
     <string name="analytics_api_calls">Chiamate API</string>
     <string name="analytics_input_tokens">Input</string>
@@ -1364,8 +1351,6 @@
     <string name="reasoning_show_full">Mostra tutto</string>
     <string name="reasoning_show_less">Mostra meno</string>
     <string name="analytics_daily_cost">Costo giornaliero stimato</string>
-    <string name="analytics_loading_usage">Caricamento statistiche di utilizzo…</string>
-    <string name="analytics_no_cost_data">Nessun costo registrato in questo periodo.</string>
     <string name="analytics_skill_uses">%1$d utilizzi \u2022 %2$d%% del totale</string>
     <string name="analytics_tool_uses">%1$d chiamate \u2022 %2$d%% del totale</string>
     <string name="processes_kill_confirm">Termina</string>
@@ -1389,11 +1374,9 @@
     <string name="memory_provider_secret_label">Chiave API (lascia vuoto per mantenere)</string>
     <string name="memory_provider_bool_on">Attivo</string>
     <string name="memory_provider_bool_off">Disattivo</string>
-    <string name="analytics_most_used_components">Componenti più utilizzati</string>
     <string name="analytics_no_model_data">Nessun dato sul modello disponibile</string>
     <string name="analytics_no_skill_data">Nessun dato sulle skill disponibile</string>
     <string name="analytics_no_tool_data">Nessun dato sugli strumenti disponibile</string>
-    <string name="analytics_overview_desc">Panoramica dei modelli, delle skill e degli strumenti più attivi.</string>
     <string name="channels_creds_path_format">Le credenziali sono scritte in %1$s</string>
     <string name="channels_expiry_format">Scadenza: %1$s</string>
     <string name="channels_search_placeholder">Cerca canali…</string>
@@ -1426,9 +1409,9 @@
     <string name="gif_play">Riproduci GIF</string>
     <string name="kanban_filter_placeholder">Filtra attività…</string>
     <string name="logs_clipboard_label">Log di Hermes</string>
-    <string name="logs_search_placeholder">Cerca nei log...</string>
+    <string name="logs_search_placeholder">Cerca nei log…</string>
     <string name="mcp_no_match">Nessun server corrisponde a "%1$s"</string>
-    <string name="mcp_search_placeholder">Cerca server MCP...</string>
+    <string name="mcp_search_placeholder">Cerca server MCP…</string>
     <string name="memory_learned_skills">Skill apprese</string>
     <string name="memory_memories_facts">Memorie e fatti</string>
     <string name="memory_recent_events">Eventi recenti di auto-miglioramento dell\'agente</string>
@@ -1451,7 +1434,7 @@
     <string name="moa_preset_label">Preset:</string>
     <string name="moa_presets_note">I preset appaiono come modelli sotto il provider Mixture of Agents.</string>
     <string name="moa_reference_models">Modelli di riferimento</string>
-    <string name="moa_search_providers">Cerca provider...</string>
+    <string name="moa_search_providers">Cerca provider…</string>
     <string name="moa_set_default">Imposta come predefinito</string>
     <string name="moa_title">Mixture of Agents</string>
     <string name="model_aux_tasks_label">Attività ausiliarie</string>
@@ -1531,7 +1514,6 @@
         <item quantity="other">%1$d agenti in esecuzione</item>
     </plurals>
     <string name="task_progress_open_details">Apri dettagli attività</string>
-    <string name="tool_duration">Durata: %1$s</string>
     <string name="tool_redacted">· oscurato</string>
     <string name="toolsets_search_placeholder">Cerca toolset…</string>
     <string name="webhooks_delete_subscription">Elimina iscrizione</string>
@@ -1693,7 +1675,6 @@
     <string name="mcp_servers_catalog_installed">Installato</string>
     <string name="settings_desc_theme_preset_dynamic">Usato per i colori di stato mentre Material You fornisce i colori dell\'app.</string>
     <string name="screen_connections">Connessioni</string>
-    <string name="mtls_title">Configurazione certificato client mTLS HTTPS</string>
     <string name="mtls_add">Aggiungi configurazione</string>
     <string name="mtls_edit">Modifica configurazione</string>
     <string name="mtls_delete">Elimina configurazione</string>
@@ -1707,7 +1688,6 @@
     <string name="mtls_select">Seleziona certificato</string>
     <string name="mtls_replace">Cambia certificato</string>
     <string name="mtls_choosing">Selezione del certificato in corso…</string>
-    <string name="mtls_delete_help">Eliminare %1$s? L\'operazione non può essere annullata.</string>
     <string name="mtls_duplicate">Esiste già una configurazione per questo indirizzo server e porta. Modifica invece quella configurazione.</string>
     <string name="mtls_invalid_host">Inserisci un hostname o un indirizzo IP valido.</string>
     <string name="mtls_invalid_port">Inserisci un numero di porta compreso tra 1 e 65535.</string>
@@ -1737,7 +1717,6 @@
     <string name="chat_draft_storage_error">Impossibile accedere alle bozze salvate. Conserva una copia del messaggio non completato.</string>
     <string name="chat_export_failed">Impossibile esportare la chat: %1$s</string>
     <string name="chat_export_share_chooser">Condividi trascrizione della chat</string>
-    <string name="chat_export_title">Esporta trascrizione della chat</string>
     <string name="chat_pending_offline_hint">Riconnettiti per inviare</string>
     <string name="chat_pending_sheet_hint">In attesa su questo dispositivo. Inviane uno ora o ignoralo.</string>
     <string name="chat_project_default">Area di lavoro predefinita</string>
@@ -1860,7 +1839,6 @@
     <string name="sessions_feedback_unarchived">Sessione estratta dall\'archivio</string>
     <string name="sessions_feedback_unpinned">Sessione non più fissata</string>
     <string name="sessions_group_by_project">Raggruppa per progetto</string>
-    <string name="sessions_hide_archived">Torna alle sessioni attive</string>
     <string name="sessions_project_group_collapse">Comprimi %1$s</string>
     <string name="sessions_project_group_expand">Espandi %1$s</string>
     <string name="sessions_project_new_chat">Nuova chat in %1$s</string>
@@ -1871,7 +1849,6 @@
     <string name="sessions_prune_preview_loading">Conteggio corrispondenze in corso…</string>
     <string name="sessions_prune_preview_none">Nessuna sessione corrisponde a questi filtri</string>
     <string name="sessions_prune_progress">Eliminazione di %1$d su %2$d in corso…</string>
-    <string name="sessions_show_archived">Mostra sessioni archiviate</string>
     <string name="sessions_tab_archived">Archiviate</string>
     <string name="sessions_undo_action">Annulla</string>
     <string name="sessions_undo_changed">Sessione modificata. La funzione Annulla non è più disponibile.</string>
@@ -1879,7 +1856,7 @@
     <string name="sessions_undo_failed">Annullamento non riuscito. Aggiorna la cronologia per verificare lo stato corrente.</string>
     <string name="settings_keep_screen_awake_desc">Impedisci lo spegnimento dello schermo mentre la chat è visibile. Consuma più batteria.</string>
     <string name="settings_keep_screen_awake_title">Mantieni schermo attivo</string>
-    <string name="settings_notify_kanban_alerts_desc">Mostra notifiche al completamento delle attività Kanban o quando richiedono attenzione</string>
+    <string name="settings_notify_kanban_alerts_desc">Mostra notifiche al completamento delle attività Kanban o quando richiedono attenzione su fino a %1$d bacheche attive</string>
     <string name="settings_notify_kanban_alerts_title">Avvisi Kanban</string>
     <string name="subagent_control_error">Impossibile confermare l\'azione. Controlla la connessione e riprova.</string>
     <string name="subagent_control_not_found">Il subagente è già terminato o non è disponibile.</string>
@@ -1983,9 +1960,6 @@
     <string name="notif_cron_completed">Attività cron completata</string>
     <string name="notif_cron_failed">Attività cron non riuscita</string>
     <string name="notif_cron_delivery_failed">Attività cron completata, ma invio non riuscito</string>
-    <string name="chat_action_archive">Archivia chat</string>
-    <string name="chat_archived">Chat archiviata</string>
-    <string name="chat_archive_failed">Impossibile archiviare la chat: %1$s</string>
     <string name="settings_notify_cron_completions_title">Notifica al completamento di un\'attività cron</string>
     <string name="settings_notify_cron_completions_desc">Avvisa per l\'ultima esecuzione osservata di ciascuna attività. Le esecuzioni tra un controllo e l\'altro potrebbero andare perse. Mantiene Hermes connesso in background.</string>
     <string name="settings_notify_cron_across_connections_title">Includi altri gateway</string>
@@ -2110,7 +2084,6 @@
     <string name="analytics_models_unavailable">Impossibile caricare le analisi dettagliate dei modelli.</string>
     <string name="analytics_models_stale">Impossibile aggiornare le analisi dei modelli. Viene mostrato l\'ultimo risultato riuscito per questo intervallo.</string>
     <string name="artifact_preview">Anteprima</string>
-    <string name="artifact_preview_diagram">Anteprima diagramma</string>
     <string name="artifact_preview_html_title">Anteprima HTML</string>
     <string name="artifact_preview_svg_title">Anteprima SVG</string>
     <string name="artifact_preview_mermaid_title">Anteprima diagramma</string>
@@ -2226,7 +2199,6 @@
     <string name="hosted_deny">Nega</string>
     <string name="hosted_send_uncertain">Invio non confermato. Riconnettiti e aggiorna prima di riprovare.</string>
     <string name="hosted_resend_same">Riprova lo stesso messaggio</string>
-    <string name="hosted_message">Messaggio</string>
     <string name="hosted_send">Invia</string>
     <string name="hosted_stop">Ferma stanza</string>
     <string name="hosted_leave_title">Uscire dalle stanze ospitate?</string>
@@ -2292,4 +2264,23 @@
     <string name="chat_reasoning_section">RAGIONAMENTO</string>
     <string name="chat_reasoning_always_on">ragionamento sempre attivo</string>
     <string name="chat_reasoning_unsupported">nessun parametro di ragionamento per questo modello</string>
+    <string name="chat_tool_show_more">Mostra altro</string>
+    <string name="chat_tool_show_less">Mostra meno</string>
+    <string name="chat_tool_show_more_count">Mostra altro (%1$d righe in più)</string>
+    <string name="chat_tool_show_input">Mostra input (args)</string>
+    <string name="chat_tool_hide_input">Nascondi input (args)</string>
+    <string name="chat_tool_input_title">INPUT</string>
+    <string name="chat_tool_terminal_title">TERMINAL</string>
+    <string name="chat_tool_code_title">CODICE</string>
+    <string name="chat_tool_raw_text_title">TESTO</string>
+    <string name="chat_tool_stderr_label">STDERR</string>
+    <string name="chat_tool_no_output">(nessun output)</string>
+    <string name="chat_tool_error_title">Errore strumento</string>
+    <string name="chat_tool_show_details">Mostra dettagli</string>
+    <string name="chat_tool_hide_details">Nascondi dettagli</string>
+    <string name="chat_tool_error_details_title">DETTAGLI</string>
+    <string name="tool_status_running">IN ESECUZIONE</string>
+    <string name="tool_status_success">RIUSCITO</string>
+    <string name="tool_status_warning">AVVISO</string>
+    <string name="tool_status_error">ERRORE</string>
 </resources>

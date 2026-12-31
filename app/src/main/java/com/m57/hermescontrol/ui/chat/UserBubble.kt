@@ -3,10 +3,12 @@ package com.m57.hermescontrol.ui.chat
 import android.content.ClipData
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -48,7 +50,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
@@ -56,6 +60,8 @@ import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.theme.LocalChatBubbleStyle
 import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.theme.UserMessageBubbleShape
+import com.m57.hermescontrol.theme.fonts.CustomFontTarget
+import com.m57.hermescontrol.theme.fonts.rememberCustomTextStyle
 import com.m57.hermescontrol.theme.userBubbleColors
 import com.m57.hermescontrol.ui.chat.components.rememberCopyFeedback
 import com.m57.hermescontrol.ui.chat.tool.ToolJson
@@ -179,20 +185,48 @@ fun UserBubble(
                                     )
                                 }
                             }
-                            SelectionContainer {
-                                Text(
-                                    text = highlightedText,
-                                    color = userBubbleTextColor,
-                                    style =
-                                        MaterialTheme.typography.bodyMedium.copy(
-                                            textDirection =
-                                                if (isRtl) {
-                                                    TextDirection.Rtl
-                                                } else {
-                                                    TextDirection.Ltr
-                                                },
-                                        ),
-                                )
+                            val isLongMessage =
+                                remember(displayContent) {
+                                    displayContent.length > 280 || displayContent.count { it == '\n' } >= 6
+                                }
+                            var isExpanded by remember(message.id) { mutableStateOf(false) }
+                            Column(modifier = Modifier.animateContentSize()) {
+                                SelectionContainer {
+                                    Text(
+                                        text = highlightedText,
+                                        color = userBubbleTextColor,
+                                        maxLines = if (isLongMessage && !isExpanded) 6 else Int.MAX_VALUE,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style =
+                                            rememberCustomTextStyle(
+                                                target = CustomFontTarget.CHAT_USER,
+                                                base =
+                                                    MaterialTheme.typography.bodyMedium.copy(
+                                                        textDirection =
+                                                            if (isRtl) {
+                                                                TextDirection.Rtl
+                                                            } else {
+                                                                TextDirection.Ltr
+                                                            },
+                                                    ),
+                                            ),
+                                    )
+                                }
+                                if (isLongMessage) {
+                                    Text(
+                                        text = if (isExpanded) "Sembunyikan" else "Tampilkan lebih banyak",
+                                        style =
+                                            MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.SemiBold,
+                                            ),
+                                        color = userBubbleTextColor.copy(alpha = 0.72f),
+                                        modifier =
+                                            Modifier
+                                                .padding(top = 4.dp)
+                                                .clickable { isExpanded = !isExpanded }
+                                                .testTag("user_bubble_expand_toggle"),
+                                    )
+                                }
                             }
                             // Render inline attachments
                             InlineAttachmentList(

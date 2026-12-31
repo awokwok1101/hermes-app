@@ -152,6 +152,8 @@ fun HermesScaffold(
     pinTopBar: Boolean = false,
     /** Show the app-wide connection-lost banner (issue #1686). Chat opts out; it has its own. */
     showConnectionBanner: Boolean = true,
+    overlayTopBar: Boolean = false,
+    customTopBar: (@Composable () -> Unit)? = null,
     snackbarHost: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -177,51 +179,58 @@ fun HermesScaffold(
                 ActionFeedbackSnackbarHost(feedbackHostState)
             },
             topBar = {
-                TopAppBar(
-                    title = title,
-                    navigationIcon = {
-                        when (val icon = navigationIcon) {
-                            is NavIcon.Back -> {
+                if (overlayTopBar) {
+                    // Overlay headers draw above the content with their own gradient scrim
+                    // instead of shifting TopAppBar background color on scroll.
+                } else if (customTopBar != null) {
+                    customTopBar()
+                } else {
+                    TopAppBar(
+                        title = title,
+                        navigationIcon = {
+                            when (val icon = navigationIcon) {
+                                is NavIcon.Back -> {
+                                    HermesIconButton(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        label = stringResource(R.string.content_desc_back),
+                                        onClick = icon.onBack,
+                                        modifier = Modifier.testTag("back_button"),
+                                    )
+                                }
+
+                                is NavIcon.Menu -> {
+                                    HermesIconButton(
+                                        imageVector = Icons.Filled.Menu,
+                                        label = stringResource(R.string.content_desc_open_drawer),
+                                        onClick = icon.onOpen,
+                                        modifier = Modifier.testTag("menu_button"),
+                                    )
+                                }
+
+                                null -> { /* no navigation icon */ }
+                            }
+                        },
+                        actions = {
+                            if (onRefresh != null) {
                                 HermesIconButton(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    label = stringResource(R.string.content_desc_back),
-                                    onClick = icon.onBack,
-                                    modifier = Modifier.testTag("back_button"),
+                                    imageVector = Icons.Filled.Refresh,
+                                    label = stringResource(R.string.content_desc_refresh),
+                                    onClick = onRefresh,
+                                    modifier = Modifier.testTag("refresh_button"),
                                 )
                             }
-
-                            is NavIcon.Menu -> {
-                                HermesIconButton(
-                                    imageVector = Icons.Filled.Menu,
-                                    label = stringResource(R.string.content_desc_open_drawer),
-                                    onClick = icon.onOpen,
-                                    modifier = Modifier.testTag("menu_button"),
-                                )
-                            }
-
-                            null -> { /* no navigation icon */ }
-                        }
-                    },
-                    actions = {
-                        if (onRefresh != null) {
-                            HermesIconButton(
-                                imageVector = Icons.Filled.Refresh,
-                                label = stringResource(R.string.content_desc_refresh),
-                                onClick = onRefresh,
-                                modifier = Modifier.testTag("refresh_button"),
-                            )
-                        }
-                        actions()
-                    },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    scrollBehavior = scrollBehavior,
-                )
+                            actions()
+                        },
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                                actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
             },
             containerColor = MaterialTheme.colorScheme.background,
         ) { paddingValues ->
@@ -235,7 +244,13 @@ fun HermesScaffold(
                                 start = paddingValues.calculateStartPadding(layoutDirection),
                                 end = paddingValues.calculateEndPadding(layoutDirection),
                                 bottom = paddingValues.calculateBottomPadding(),
-                            ).dynamicTopBarPadding(scrollBehavior, paddingValues.calculateTopPadding()),
+                            ).then(
+                                if (overlayTopBar) {
+                                    Modifier
+                                } else {
+                                    Modifier.dynamicTopBarPadding(scrollBehavior, paddingValues.calculateTopPadding())
+                                },
+                            ),
                 ) {
                     Column {
                         if (showConnectionBanner) {
@@ -244,6 +259,9 @@ fun HermesScaffold(
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             content(paddingValues)
+                            if (overlayTopBar && customTopBar != null) {
+                                customTopBar()
+                            }
                         }
                     }
                 }

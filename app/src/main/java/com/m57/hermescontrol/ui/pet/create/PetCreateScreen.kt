@@ -180,7 +180,8 @@ fun PetCreateScreen(
             }
         },
         onTakePhoto = {
-            val file = File(context.cacheDir, "pet_ref_${System.currentTimeMillis()}.jpg")
+            val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
+            val file = File(sharedDir, "pet_ref_${System.currentTimeMillis()}.jpg")
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             pendingCameraUri = uri
             launchExternalActivityWithLease(context) {

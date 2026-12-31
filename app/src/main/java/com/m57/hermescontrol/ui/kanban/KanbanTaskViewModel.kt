@@ -862,7 +862,6 @@ class KanbanTaskViewModel(
         boardCursorFetched = false
         eventsBoard = null
         eventsClient?.disconnect()
-        super.onCleared()
     }
 
     override fun clearToast() {

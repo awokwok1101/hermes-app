@@ -7,6 +7,7 @@ import com.m57.hermescontrol.ui.chat.fullbleed.currentMatchMessageId
 import com.m57.hermescontrol.ui.chat.fullbleed.deriveAgentStatus
 import com.m57.hermescontrol.ui.chat.fullbleed.groupIntoTurns
 import com.m57.hermescontrol.ui.chat.fullbleed.groupIntoTurnsWithStreaming
+import com.m57.hermescontrol.ui.chat.fullbleed.latestAssistantMessageId
 import com.m57.hermescontrol.ui.chat.fullbleed.matchedMessageIds
 import com.m57.hermescontrol.ui.chat.fullbleed.messageIdToLazyIndex
 import org.junit.Assert.assertEquals
@@ -267,5 +268,34 @@ class FullBleedTurnsTest {
             },
         )
         assertEquals(emptyList<SearchMatch>(), ChatSearchController().findMatches(messages.take(2), "react").matches)
+    }
+
+    // ── latestAssistantMessageId (action-row placement) ───────────────────
+
+    @Test
+    fun `latest assistant id is the newest prose across turns`() {
+        val messages =
+            listOf(
+                msg("u1", MessageRole.USER),
+                msg("a1", MessageRole.ASSISTANT),
+                msg("u2", MessageRole.USER),
+                msg("a2", MessageRole.ASSISTANT),
+            )
+        assertEquals("a2", latestAssistantMessageId(groupIntoTurns(messages)))
+    }
+
+    @Test
+    fun `trailing tools and blank prose placeholders never claim the action row`() {
+        val turns =
+            listOf(
+                entries(
+                    AgentEntry.Prose(msg("a1", MessageRole.ASSISTANT)),
+                    AgentEntry.ToolRow(msg("t1", MessageRole.TOOL)),
+                ),
+                entries(AgentEntry.Prose(msg("a2", MessageRole.ASSISTANT, content = "  "))),
+            )
+        assertEquals("a1", latestAssistantMessageId(turns))
+        assertNull(latestAssistantMessageId(listOf(ChatTurn.User(msg("u1", MessageRole.USER)))))
+        assertNull(latestAssistantMessageId(emptyList()))
     }
 }

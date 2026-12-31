@@ -154,6 +154,10 @@ fun ArtifactWebView(
     modifier: Modifier = Modifier,
 ) {
     val document = remember(artifact, isDarkTheme) { buildPreviewDocument(artifact, isDarkTheme) }
+    // Remembered load identity: AndroidView's update runs on every recomposition,
+    // so comparing against a stable tagged key avoids reloads (and per-update Pair
+    // allocation) unless the document or an explicit reload actually changed.
+    val loadKey = remember(document, reloadSignal) { document to reloadSignal }
     val currentOnLoadingChanged = rememberUpdatedState(onLoadingChanged)
     val currentOnError = rememberUpdatedState(onError)
     val context = LocalContext.current
@@ -233,7 +237,6 @@ fun ArtifactWebView(
             }
         },
         update = { view ->
-            val loadKey = document to reloadSignal
             if (view.tag != loadKey) {
                 view.tag = loadKey
                 currentOnLoadingChanged.value(true)

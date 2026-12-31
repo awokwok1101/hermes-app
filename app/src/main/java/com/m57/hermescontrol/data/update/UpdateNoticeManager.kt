@@ -84,6 +84,7 @@ object UpdateNoticeManager {
                                     apkUrl = apk.browserDownloadUrl,
                                     sizeBytes = apk.size,
                                     releaseNotes = info.body,
+                                    apkDigest = apk.digest,
                                 )
                             } else {
                                 AppUpdateState.UpToDate(latestTag = info.tagName)

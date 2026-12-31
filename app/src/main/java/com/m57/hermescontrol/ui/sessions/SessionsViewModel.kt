@@ -2181,7 +2181,6 @@ class SessionsViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         stopLiveStatusTracking()
     }
 }

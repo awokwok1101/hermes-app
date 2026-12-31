@@ -2,6 +2,9 @@ package com.m57.hermescontrol.ui.chat
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKeys
 import com.m57.hermescontrol.data.model.Attachment
 import com.m57.hermescontrol.data.model.BusySendMode
 import com.m57.hermescontrol.data.ws.JsonRpcError
@@ -130,9 +133,7 @@ internal fun canDemoteAcceptedReceipt(receipt: PendingSend): Boolean = receipt.u
 class ChatSendStore(
     private val prefs: SharedPreferences? = null,
 ) {
-    constructor(context: Context) : this(
-        context.applicationContext.getSharedPreferences("chat_send_outbox", Context.MODE_PRIVATE),
-    )
+    constructor(context: Context) : this(encryptedOutboxPrefs(context.applicationContext))
 
     private val json = Json { ignoreUnknownKeys = true }
     private var rows: List<PendingSend> =
@@ -239,6 +240,46 @@ class ChatSendStore(
             error("Could not save chat send queue")
         }
         rows = next
+    }
+
+    private companion object {
+        private const val TAG = "ChatSendStore"
+        private const val LEGACY_PREFS = "chat_send_outbox"
+        private const val ENCRYPTED_PREFS = "chat_send_outbox_enc"
+
+        /**
+         * Pending-send rows carry message text, so they live in encrypted prefs
+         * like the session tokens. Legacy plaintext rows migrate once; if the
+         * Keystore is unavailable the legacy file is kept so the queue is never
+         * lost (that failure mode already blocks AuthManager initialization).
+         */
+        @Suppress("DEPRECATION")
+        fun encryptedOutboxPrefs(context: Context): SharedPreferences {
+            val legacy = context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
+            return try {
+                val masterKey = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
+                val encrypted =
+                    EncryptedSharedPreferences.create(
+                        ENCRYPTED_PREFS,
+                        masterKey,
+                        context,
+                        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+                    )
+                val legacyRows = legacy.getString("rows", null)
+                val migrated =
+                    legacyRows == null ||
+                        encrypted.getString("rows", null) != null ||
+                        encrypted.edit().putString("rows", legacyRows).commit()
+                if (migrated && legacyRows != null) {
+                    legacy.edit().clear().commit()
+                }
+                encrypted
+            } catch (e: Exception) {
+                Log.w(TAG, "Encrypted outbox unavailable; keeping legacy queue", e)
+                legacy
+            }
+        }
     }
 }
 

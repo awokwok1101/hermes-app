@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -360,16 +361,16 @@ fun rememberChatMediaLaunchers(
     // maxAmplitude is the PEAK since the last read, so this poller must stay
     // the ONLY caller while recording. sqrt compression spreads speech
     // dynamics the way Telegram's RMS/1800 normalization does.
-    val recordingAmplitude = remember { mutableStateOf(0f) }
+    val recordingAmplitude = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(isRecordingVoice) {
         if (isRecordingVoice) {
             while (isRecordingVoice) {
-                recordingAmplitude.value =
+                recordingAmplitude.floatValue =
                     sqrt(voiceNoteRecorder.currentAmplitude().coerceAtLeast(0) / 32767f)
                 delay(AMPLITUDE_POLL_MS)
             }
         } else {
-            recordingAmplitude.value = 0f
+            recordingAmplitude.floatValue = 0f
         }
     }
 
@@ -377,8 +378,9 @@ fun rememberChatMediaLaunchers(
         try {
             val timeStamp =
                 SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val sharedDir = File(context.cacheDir, "shared").apply { mkdirs() }
             val photoFile =
-                File.createTempFile("camera_${timeStamp}_", ".jpg", context.cacheDir)
+                File.createTempFile("camera_${timeStamp}_", ".jpg", sharedDir)
             val uri =
                 FileProvider.getUriForFile(
                     context,
@@ -419,7 +421,7 @@ fun rememberChatMediaLaunchers(
             onMicHoldEnd = onMicHoldEnd,
             onMicHoldCancel = onMicHoldCancel,
             onMicLock = onMicLock,
-            amplitudeProvider = { recordingAmplitude.value },
+            amplitudeProvider = { recordingAmplitude.floatValue },
         )
     }
 }

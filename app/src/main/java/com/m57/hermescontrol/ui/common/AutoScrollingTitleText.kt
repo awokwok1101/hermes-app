@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,8 +75,8 @@ fun AutoScrollingTitleText(
 
     // Real available width (px) of the title slot — captured from the outer
     // container, NOT from inside horizontalScroll (which would report Infinity).
-    var availableWidthPx by remember { mutableStateOf(0) }
-    var textWidthPx by remember { mutableStateOf(0) }
+    var availableWidthPx by remember { mutableIntStateOf(0) }
+    var textWidthPx by remember { mutableIntStateOf(0) }
     var hasLaidOut by remember { mutableStateOf(false) }
     // Guards the on-first-load auto-scroll so it fires exactly once.
     var hasAutoScrolled by remember { mutableStateOf(false) }

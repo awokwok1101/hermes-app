@@ -8,18 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.m57.hermescontrol.BuildConfig
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.applock.AlertDialog
 import com.m57.hermescontrol.data.remote.ServerEndpoint
 import com.m57.hermescontrol.theme.HermesControlTheme
 
 internal fun httpGatewayRequiringConfirmation(rawUrl: String): ServerEndpoint? =
-    if (BuildConfig.PLAY_DISTRIBUTION) {
-        runCatching { ServerEndpoint.parseForBuild(rawUrl) }.getOrNull()?.takeIf { it.isOffDeviceHttp }
-    } else {
-        null
-    }
+    runCatching { ServerEndpoint.parseForBuild(rawUrl) }.getOrNull()?.takeIf { it.isOffDeviceHttp }
 
 /** Approve only the displayed gateway. Changing the draft URL discards the pending action and approval. */
 @Composable

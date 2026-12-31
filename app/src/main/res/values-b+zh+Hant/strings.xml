@@ -48,7 +48,6 @@
     <string name="empty_action_connect_telegram">連結 Telegram 頻道</string>
     <string name="empty_action_configure_model">設定模型</string>
     <string name="empty_action_start_chat">開始新對話</string>
-    <string name="empty_action_explore">探索技能或 Cron 工作</string>
     <string name="empty_action_clear_search">清除搜尋</string>
     <string name="common_cancel">取消</string>
     <string name="common_close">關閉</string>
@@ -65,7 +64,6 @@
     <string name="billing_plan">計劃</string>
     <string name="billing_topup">儲值</string>
     <string name="press_back_again_to_exit">再按一次返回退出</string>
-    <string name="nav_drawer_title">Hermes</string>
     <string name="nav_drawer_subtitle">人工智慧代理控制</string>
     <string name="nav_drawer_support">支援項目</string>
     <string name="whats_new_title">%1$s 的新增功能</string>
@@ -91,7 +89,7 @@
     <string name="screen_bots">機器人</string>
     <string name="bots_empty_title">找不到機器人</string>
     <string name="bots_empty_description">建立代理設定檔以開始使用機器人模式。</string>
-    <string name="bots_search_placeholder">搜尋機器人...</string>
+    <string name="bots_search_placeholder">搜尋機器人…</string>
     <string name="bots_hidden_badge">隱藏式</string>
     <string name="bots_show_hidden">顯示隱藏的機器人</string>
     <string name="bots_hide_hidden">隱藏隱藏機器人</string>
@@ -190,7 +188,7 @@
     <string name="projects_field_color">顏色</string>
     <string name="projects_color_none">無顏色</string>
     <string name="projects_error_name_required">姓名為必填項</string>
-    <string name="projects_search_placeholder">搜尋項目或資料夾...</string>
+    <string name="projects_search_placeholder">搜尋項目或資料夾…</string>
     <string name="projects_filter_active">主動</string>
     <string name="projects_filter_archived">檔案 (%1$d)</string>
     <string name="projects_badge_archived">存檔</string>
@@ -209,7 +207,7 @@
     <string name="projects_picker_select_folder">選擇該資料夾</string>
     <string name="projects_picker_up_desc">上級資料夾</string>
     <string name="projects_picker_empty">未找到子資料夾</string>
-    <string name="projects_picker_loading_path">載入中...</string>
+    <string name="projects_picker_loading_path">載入中…</string>
     <string name="projects_picker_path_unavailable">路徑不可用</string>
     <plurals name="projects_folder_count">
         <item quantity="other">%d 資料夾</item>
@@ -252,10 +250,6 @@
     <string name="action_reply">回复</string>
     <string name="chat_action_search">搜索</string>
     <string name="chat_action_export">匯出聊天記錄</string>
-    <string name="chat_action_archive">存檔聊天記錄</string>
-    <string name="chat_archived">聊天記錄已存檔</string>
-    <string name="chat_archive_failed">無法存檔聊天：%1$s</string>
-    <string name="chat_export_title">匯出聊天記錄</string>
     <string name="chat_export_failed">無法匯出聊天內容：%1$s</string>
     <string name="chat_export_share_chooser">分享聊天記錄</string>
     <string name="chat_action_close_search">關閉搜尋</string>
@@ -318,7 +312,6 @@
     <string name="chat_pending_send_now">立即傳送</string>
     <string name="chat_pending_send_now_warning">現在發送待處理訊息可能會中斷活動工作並停止子代理程式。</string>
     <string name="chat_pending_send_again">再次傳送</string>
-    <string name="chat_tool_execution_error">執行錯誤：%1$s</string>
     <string name="chat_tool_exit_code">退出代碼：%1$d</string>
     <string name="chat_tool_output_omitted">%1$d 過程輸出中省略的字符</string>
     <string name="chat_tool_fallback">工具</string>
@@ -340,11 +333,9 @@
     <string name="chat_attach_remove_desc">刪除附件</string>
     <string name="chat_camera_error">拍照失敗</string>
     <string name="settings_sec_connection">連線</string>
-    <string name="account_connectors_title">帳戶連接器</string>
     <string name="account_connectors_unavailable_title">連接器不可用</string>
     <string name="account_connectors_unavailable_description">此帳戶未啟用連接器。 Nous Portal 必須為您的帳戶啟用託管工具，且網關必須允許連接器。檢查您的入口網站存取或推出狀態；這不是連線錯誤。</string>
     <string name="account_connectors_check_again">再次檢查</string>
-    <string name="account_connectors_summary">無需聊天會話即可管理帳戶授權和工具存取。</string>
     <string name="account_connectors_accounts">授權帳戶</string>
     <string name="account_connectors_connect">連接</string>
     <string name="account_connectors_tools">工具</string>
@@ -368,7 +359,6 @@
     <string name="settings_notify_cron_completions_desc">針對每個作業的最新觀察到的運行的警報。檢查之間的運行可能會被錯過。在背景保持 Hermes 連線。</string>
     <string name="settings_notify_cron_across_connections_title">包括其他網關</string>
     <string name="settings_notify_cron_across_connections_desc">當 Hermes Mobile 在背景時檢查其他登入閘道器上的預設代理程式。</string>
-    <string name="settings_sec_behavior">行為</string>
     <string name="settings_item_auto_reconnect">自動重新連線</string>
     <string name="settings_desc_auto_reconnect">中斷連線時自動重新連線</string>
     <string name="settings_notification_android_blocked">Android 正在封鎖 Hermes Mobile 通知。</string>
@@ -441,17 +431,11 @@
     <string name="settings_support_message">如果Hermes Mobile節省了您的時間，您可以支援它的開發。</string>
     <string name="settings_support_action">在 Ko-fi 上支持我</string>
     <string name="settings_summary_profiles">%1$d 已儲存</string>
-    <string name="settings_summary_typing_on">打字效果</string>
-    <string name="settings_summary_typing_off">打字效果關閉</string>
-    <string name="settings_summary_on">開啟</string>
-    <string name="settings_summary_off">關閉</string>
     <string name="settings_summary_theme_system">系統</string>
     <string name="settings_summary_theme_light">燈</string>
     <string name="settings_summary_theme_dark">深色</string>
     <string name="action_save">保存</string>
-    <string name="settings_action_add_profile">新增個人資料</string>
     <string name="settings_action_edit_profile">編輯個人資料</string>
-    <string name="settings_title_add_profile">新增連接設定檔</string>
     <string name="settings_title_edit_profile">編輯連線設定檔</string>
     <string name="settings_field_profile_name">設定檔名稱</string>
     <string name="settings_delete_confirm_title">刪除個人資料？</string>
@@ -628,7 +612,7 @@
     <string name="kanban_task_actions">任務操作</string>
     <string name="kanban_reclaim_task">回收任務</string>
     <string name="kanban_no_comments">還沒有評論。</string>
-    <string name="kanban_write_comment">發表評論...</string>
+    <string name="kanban_write_comment">發表評論…</string>
     <string name="kanban_note_requeue">註釋和重新排隊</string>
     <string name="kanban_comment">評論</string>
     <string name="kanban_worker_log">工人日誌輸出</string>
@@ -851,7 +835,7 @@
     <string name="system_sec_debug_share">調試分享</string>
     <string name="system_debug_share_description">將系統資訊 + 日誌上傳到公用貼上服務，並傳回傳送給 Hermes 團隊的連結。 6 小時後貼上自動刪除。</string>
     <string name="system_debug_share_generate">產生分享鏈接</string>
-    <string name="system_debug_share_uploading">正在上傳...</string>
+    <string name="system_debug_share_uploading">正在上傳…</string>
     <string name="system_debug_share_redact">上傳前編輯憑證形狀的令牌（建議）</string>
     <string name="system_debug_share_uploaded">已上傳</string>
     <string name="system_debug_share_redacted">已編輯</string>
@@ -929,8 +913,8 @@
         <item quantity="other">活躍 %1$d 幾天前</item>
     </plurals>
     <string name="session_age_date_desc">主動 %1$s</string>
-    <string name="history_load_more">載入更多會話...</string>
-    <string name="sessions_search_placeholder">搜尋會話...</string>
+    <string name="history_load_more">載入更多會話…</string>
+    <string name="sessions_search_placeholder">搜尋會話…</string>
     <string name="sessions_search_empty_title">沒有結果</string>
     <string name="sessions_search_empty_desc">沒有會話匹配“%1$s”</string>
     <string name="sessions_search_results_header">%1$d “%2$s”的結果</string>
@@ -958,7 +942,7 @@
     <string name="sessions_prune_preview_none">沒有會話與這些過濾器匹配</string>
     <string name="sessions_prune_preview_loading">計數比賽…</string>
     <string name="sessions_prune_progress">正在刪除 %2$d 的 %1$d…</string>
-    <string name="sessions_pruning">修剪舊會話...</string>
+    <string name="sessions_pruning">修剪舊會話…</string>
     <string name="sessions_empty_cleanup_desc">空</string>
     <string name="sessions_empty_cleanup_title">刪除空會話？</string>
     <string name="sessions_empty_cleanup_message">刪除 %1$d 空會話。保留活動會話和存檔會話。</string>
@@ -978,8 +962,6 @@
     <string name="sessions_action_unarchive">取消存檔</string>
     <string name="sessions_archived_empty_title">無存檔會話</string>
     <string name="sessions_archived_empty_desc">您存檔的會話將顯示在此。</string>
-    <string name="sessions_show_archived">顯示已存檔的會話</string>
-    <string name="sessions_hide_archived">返回活動會話</string>
     <string name="sessions_show_hidden">顯示隱藏的會話</string>
     <string name="sessions_hide_hidden">隱藏隱藏會話</string>
     <string name="sessions_hidden_badge">隱藏式</string>
@@ -1046,7 +1028,7 @@
     <string name="webhooks_sec_subscriptions">訂閱</string>
     <string name="webhooks_empty_desc">未設定 Webhook 訂閱。</string>
     <string name="webhooks_empty_title">沒有訂閱</string>
-    <string name="webhooks_search_placeholder">搜尋訂閱...</string>
+    <string name="webhooks_search_placeholder">搜尋訂閱…</string>
     <string name="webhooks_action_add">新增訂閱</string>
     <string name="webhooks_action_create">創建</string>
     <string name="webhooks_action_delete">刪除</string>
@@ -1175,7 +1157,7 @@
     <string name="plugins_remove_confirm_title">刪除插件</string>
     <string name="plugins_remove_confirm_text">這將從您的代理程式中刪除「%1$s」外掛程式。</string>
     <string name="plugins_auth_required">需要身份驗證</string>
-    <string name="plugins_settings_loading">正在載入插件設定...</string>
+    <string name="plugins_settings_loading">正在載入插件設定…</string>
     <string name="plugins_settings_save">儲存設定</string>
     <string name="plugins_diagnostics_heading">診斷</string>
     <string name="plugins_settings_heading">設定</string>
@@ -1196,7 +1178,7 @@
     <string name="plugins_hide_from_sidebar">從側邊欄隱藏</string>
     <string name="plugins_tab_installed">已安裝</string>
     <string name="plugins_tab_catalog">目錄</string>
-    <string name="plugins_catalog_search_placeholder">搜尋目錄插件...</string>
+    <string name="plugins_catalog_search_placeholder">搜尋目錄插件…</string>
     <string name="plugins_catalog_empty_title">找不到目錄插件</string>
     <string name="plugins_catalog_empty_desc">沒有外掛程式符合您的篩選器或搜尋查詢</string>
     <string name="plugins_catalog_update">更新</string>
@@ -1246,11 +1228,11 @@
     <string name="mcp_servers_import_dialog_title">導入 MCP 伺服器</string>
     <string name="mcp_servers_import_dialog_desc">貼上 Claude Desktop / Cursor mcpServers JSON 片段或伺服器定義。</string>
     <string name="mcp_servers_import_dialog_paste">貼上剪貼簿</string>
-    <string name="mcp_servers_import_dialog_importing">正在導入...</string>
+    <string name="mcp_servers_import_dialog_importing">正在導入…</string>
     <string name="mcp_servers_status_healthy">健康</string>
     <string name="mcp_servers_status_needs_auth">需要驗證</string>
     <string name="mcp_servers_status_error">錯誤</string>
-    <string name="mcp_servers_status_testing">測試...</string>
+    <string name="mcp_servers_status_testing">測試…</string>
     <string name="mcp_servers_status_connecting">正在連線…</string>
     <string name="mcp_servers_status_disconnected">已斷開</string>
     <string name="mcp_servers_status_not_connected">未連接</string>
@@ -1264,16 +1246,16 @@
     <string name="mcp_servers_field_command">指令（例如 npx）</string>
     <string name="mcp_servers_field_args">參數</string>
     <string name="mcp_servers_action_submit">新增伺服器</string>
-    <string name="mcp_servers_action_adding">新增...</string>
+    <string name="mcp_servers_action_adding">新增…</string>
     <string name="mcp_servers_env_vars">環境變數</string>
     <string name="mcp_servers_env_add">新增環境變量</string>
     <string name="mcp_servers_env_key">鑰匙</string>
     <string name="mcp_servers_env_value">值</string>
     <string name="mcp_servers_env_no_vars">未配置環境變數。</string>
-    <string name="mcp_servers_catalog_search">搜尋目錄...</string>
+    <string name="mcp_servers_catalog_search">搜尋目錄…</string>
     <string name="mcp_servers_catalog_empty">沒有符合您搜尋的目錄條目。</string>
     <string name="mcp_servers_catalog_install">安裝</string>
-    <string name="mcp_servers_catalog_installing">正在安裝...</string>
+    <string name="mcp_servers_catalog_installing">正在安裝…</string>
     <string name="mcp_servers_catalog_source">資料來源：%1$s</string>
     <string name="mcp_servers_catalog_required_env">所需的環境變量</string>
     <string name="mcp_servers_auth_mode">認證</string>
@@ -1367,7 +1349,7 @@
     <string name="achievements_empty_title">暫無成就</string>
     <string name="achievements_empty_desc">完成任務以解鎖成就。</string>
     <string name="achievements_label_progress">進度：%1$d / %2$d</string>
-    <string name="achievements_search_hint">搜尋成就...</string>
+    <string name="achievements_search_hint">搜尋成就…</string>
     <string name="achievements_stat_unlocked">解鎖</string>
     <string name="achievements_stat_discovered">發現</string>
     <string name="achievements_stat_secret">秘密</string>
@@ -1396,7 +1378,7 @@
     <string name="keys_empty_desc">Hermes 中的  環境金鑰將出現在此。</string>
     <string name="keys_label_not_configured">未配置</string>
     <string name="keys_action_toggle_visibility">切換可見性</string>
-    <string name="keys_search_placeholder">搜尋鍵...</string>
+    <string name="keys_search_placeholder">搜尋鍵…</string>
     <string name="keys_no_matching_title">無匹配鑰匙</string>
     <string name="keys_no_matching_desc">嘗試不同的搜尋字詞。</string>
     <string name="keys_add_key_label">按鍵名稱</string>
@@ -1416,7 +1398,7 @@
     <string name="keys_status_configured">已配置</string>
     <string name="keys_status_not_set">未設定</string>
     <string name="keys_add_key_placeholder">例如OPENAI_API_KEY</string>
-    <string name="keys_add_value_placeholder">例如sk-...</string>
+    <string name="keys_add_value_placeholder">例如sk-…</string>
     <string name="keys_action_open_url">開放提供者文檔</string>
     <string name="keys_filter_all">全部</string>
     <string name="files_root_label">託管檔案根目錄</string>
@@ -1470,9 +1452,9 @@
     <string name="add_gateway_title">新增網關</string>
     <string name="auth_add_gateway_url_label">儀表板 URL</string>
     <string name="auth_add_gateway_url_hint">請包含 https:// 或 http://。</string>
-    <string name="auth_add_gateway_checking">正在檢查網關...</string>
-    <string name="auth_add_gateway_preparing">正在準備連線...</string>
-    <string name="auth_add_gateway_signing_in">正在登入...</string>
+    <string name="auth_add_gateway_checking">正在檢查網關…</string>
+    <string name="auth_add_gateway_preparing">正在準備連線…</string>
+    <string name="auth_add_gateway_signing_in">正在登入…</string>
     <string name="auth_add_gateway_browser_handoff">請在瀏覽器中登入，完成後回到這裡。</string>
     <string name="auth_add_gateway_browser_waiting">正在等待你在瀏覽器中登入…</string>
     <string name="auth_add_gateway_cancel_sign_in">取消登入</string>
@@ -1503,7 +1485,7 @@
     <string name="auth_login_browser_desc">此儀表板使用 %1$s 登入。將開啟一個瀏覽器標籤以供登錄，然後返回此處。</string>
     <string name="auth_login_browser_waiting">請在瀏覽器完成登入，然後返回 Hermes Mobile…</string>
     <string name="login_keepalive_channel">登入</string>
-    <string name="login_keepalive_title">正在登入...</string>
+    <string name="login_keepalive_title">正在登入…</string>
     <string name="login_keepalive_text">在瀏覽器中完成登錄，然後返回 Hermes Mobile。</string>
     <string name="auth_login_error_browser_unsupported">此儀表板對於瀏覽器登入而言太舊。在伺服器上更新 Hermes Agent。</string>
     <string name="auth_login_error_browser_no_browser">沒有可用於開啟登入頁面的瀏覽器。</string>
@@ -1526,7 +1508,7 @@
     <string name="providers_action_connect">連接</string>
     <string name="providers_action_how_to_connect">連接方法</string>
     <string name="providers_action_disconnect">斷開</string>
-    <string name="providers_action_in_progress">進行中...</string>
+    <string name="providers_action_in_progress">進行中…</string>
     <string name="providers_action_submit_code">提交代碼</string>
     <string name="providers_action_open_browser">開啟瀏覽器授權</string>
     <string name="providers_external_hint">此提供者由外部 CLI 管理。在主機上執行以下命令，然後刷新此清單。</string>
@@ -1553,7 +1535,6 @@
     <string name="analytics_empty_desc">一旦代理處於活動狀態， 使用情況統計資料將顯示在此。</string>
     <string name="analytics_days">%1$d 天</string>
     <string name="analytics_days_short">%1$dd</string>
-    <string name="analytics_estimated_cost">預估成本</string>
     <string name="analytics_sessions">會議</string>
     <string name="analytics_api_calls">API 呼叫</string>
     <string name="analytics_input_tokens">輸入</string>
@@ -1612,8 +1593,6 @@
     <string name="analytics_models_unavailable">無法載入詳細的模型分析。</string>
     <string name="analytics_models_stale">模型分析無法刷新。顯示該範圍的最後一次成功結果。</string>
     <string name="analytics_daily_cost">每日預估費用</string>
-    <string name="analytics_loading_usage">正在載入使用量分析...</string>
-    <string name="analytics_no_cost_data">本期無成本記錄。</string>
     <string name="analytics_skill_uses">%1$d 共使用 \u2022 %2$d%%</string>
     <string name="analytics_tool_uses">%1$d 呼叫總計 \u2022 %2$d%%</string>
     <string name="processes_kill_confirm">殺</string>
@@ -1623,7 +1602,6 @@
     <string name="image_viewer_save">儲存到設備</string>
     <string name="image_viewer_share">分享</string>
     <string name="artifact_preview">預覽</string>
-    <string name="artifact_preview_diagram">預覽圖</string>
     <string name="artifact_preview_html_title">HTML 預覽</string>
     <string name="artifact_preview_svg_title">SVG 預覽</string>
     <string name="artifact_preview_mermaid_title">圖預覽</string>
@@ -1633,7 +1611,7 @@
     <string name="artifact_copy_source">複製原始碼</string>
     <string name="artifact_copied">已複製</string>
     <string name="artifact_dismiss_error">消除錯誤</string>
-    <string name="plugins_memory_manage">管理提供者...</string>
+    <string name="plugins_memory_manage">管理提供者…</string>
     <string name="memory_provider_empty_title">無提供者配置</string>
     <string name="memory_provider_empty_desc">此提供者沒有可設定的表面。</string>
     <string name="memory_provider_save">儲存設定</string>
@@ -1648,14 +1626,12 @@
     <string name="memory_provider_secret_label">API 金鑰（留空保留）</string>
     <string name="memory_provider_bool_on">開啟</string>
     <string name="memory_provider_bool_off">關閉</string>
-    <string name="analytics_most_used_components">最常用的元件</string>
     <string name="analytics_no_model_data">無可用型號數據</string>
     <string name="analytics_no_skill_data">無可用技能數據</string>
     <string name="analytics_no_tool_data">無可用刀具數據</string>
-    <string name="analytics_overview_desc">最活躍的模型、技能和工具的概述。</string>
     <string name="channels_creds_path_format">憑證寫入 %1$s</string>
     <string name="channels_expiry_format">過期：%1$s</string>
-    <string name="channels_search_placeholder">搜尋頻道...</string>
+    <string name="channels_search_placeholder">搜尋頻道…</string>
     <string name="chat_attach_file">附件</string>
     <string name="chat_attachment_camera">相機</string>
     <string name="chat_attachment_photos">照片</string>
@@ -1677,7 +1653,7 @@
     <string name="config_path">路徑：%1$s</string>
     <string name="config_reset_default">重設為預設值</string>
     <string name="config_save_changes">儲存更改</string>
-    <string name="config_search_placeholder">搜尋設定...</string>
+    <string name="config_search_placeholder">搜尋設定…</string>
     <string name="context_cache_read">快取讀取</string>
     <string name="context_cache_write">快取寫入</string>
     <string name="context_completion_output">完成（輸出）</string>
@@ -1687,11 +1663,11 @@
     <string name="context_window">上下文視窗</string>
     <string name="context_window_usage_unavailable">上下文視窗使用不可用</string>
     <string name="gif_play">播放 GIF</string>
-    <string name="kanban_filter_placeholder">過濾器任務...</string>
+    <string name="kanban_filter_placeholder">過濾器任務…</string>
     <string name="logs_clipboard_label">Hermes 原木</string>
-    <string name="logs_search_placeholder">搜尋日誌...</string>
+    <string name="logs_search_placeholder">搜尋日誌…</string>
     <string name="mcp_no_match">沒有伺服器匹配“%1$s”</string>
-    <string name="mcp_search_placeholder">搜尋 MCP 伺服器...</string>
+    <string name="mcp_search_placeholder">搜尋 MCP 伺服器…</string>
     <string name="memory_learned_skills">學到的技能</string>
     <string name="memory_memories_facts">回憶與事實</string>
     <string name="memory_recent_events">近期代理自我提升活動</string>
@@ -1714,7 +1690,7 @@
     <string name="moa_preset_label">預設：</string>
     <string name="moa_presets_note">預設在代理混合提供者下顯示為模型。</string>
     <string name="moa_reference_models">參考型號</string>
-    <string name="moa_search_providers">搜尋提供者...</string>
+    <string name="moa_search_providers">搜尋提供者…</string>
     <string name="moa_set_default">設定預設值</string>
     <string name="moa_title">混合劑</string>
     <string name="model_aux_tasks_label">輔助任務</string>
@@ -1727,12 +1703,12 @@
     <string name="model_main_label">主要型號</string>
     <string name="model_moa_label">混合劑</string>
     <string name="model_new_sessions">適用於新會話</string>
-    <string name="model_picker_loading">載入模型...</string>
+    <string name="model_picker_loading">載入模型…</string>
     <string name="model_picker_no_models">無可用型號。</string>
-    <string name="model_picker_search">搜尋型號和供應商...</string>
+    <string name="model_picker_search">搜尋型號和供應商…</string>
     <string name="model_picker_use_default">使用預設型號</string>
     <string name="model_reset_all_auto">全部重設為自動</string>
-    <string name="model_search_placeholder">搜尋型號...</string>
+    <string name="model_search_placeholder">搜尋型號…</string>
     <string name="model_set_aux">設定輔助：%1$s</string>
     <string name="model_set_main">套裝主型號</string>
     <string name="model_settings">型號設置</string>
@@ -1740,8 +1716,8 @@
     <string name="platform_disconnect_confirm_title">斷開 %1$s？</string>
     <string name="platform_disconnect_desc">斷開平台</string>
     <string name="platform_setup_qr">使用二維碼設定</string>
-    <string name="plugins_repo_placeholder">擁有者/儲存庫、擁有者/儲存庫/子目錄或 https://...</string>
-    <string name="plugins_search_placeholder">搜尋插件...</string>
+    <string name="plugins_repo_placeholder">擁有者/儲存庫、擁有者/儲存庫/子目錄或 https://…</string>
+    <string name="plugins_search_placeholder">搜尋插件…</string>
     <string name="profile_builder_placeholder">描述此設定檔的目的</string>
     <string name="profile_command">指令：%1$s</string>
     <string name="profile_remove_server">刪除伺服器</string>
@@ -1757,15 +1733,15 @@
     <string name="subagent_task_plan_inspection">任務與計畫檢查</string>
     <string name="subagent_action_steer">轉向</string>
     <string name="subagent_action_stop">停止</string>
-    <string name="subagent_control_steering">發送指導...</string>
-    <string name="subagent_control_stopping">請求停止...</string>
+    <string name="subagent_control_steering">發送指導…</string>
+    <string name="subagent_control_stopping">請求停止…</string>
     <string name="subagent_control_queued">指導排隊。交貨未確認。</string>
     <string name="subagent_control_rejected">指南被拒絕。孩子可能不再接受訊息。</string>
     <string name="subagent_control_stop_requested">請求停止。等待孩子說完。</string>
     <string name="subagent_control_not_found">孩子已經完成或無法完成。</string>
     <string name="subagent_control_unsupported">此網關不支援子控制項。</string>
     <string name="subagent_control_error">無法確認操作。檢查連接並重試。</string>
-    <string name="subagent_steer_placeholder">子代理航向修正指引...</string>
+    <string name="subagent_steer_placeholder">子代理航向修正指引…</string>
     <string name="subagent_status_running">運行</string>
     <string name="subagent_status_completed">已完成</string>
     <string name="subagent_status_steered">轉向</string>
@@ -1776,7 +1752,7 @@
     <string name="subagent_processes_header">後台進程</string>
     <string name="subagent_inspect_transcript">檢查筆錄</string>
     <string name="subagent_hide_transcript">隱藏成績單</string>
-    <string name="subagent_transcript_loading">正在載入即時文字記錄...</string>
+    <string name="subagent_transcript_loading">正在載入即時文字記錄…</string>
     <string name="subagent_transcript_empty">沒有可用的轉錄輸出。</string>
     <string name="subagent_transcript_retry">重試</string>
     <string name="subagent_transcript_truncated">滾動 16KB 尾部（舊輸出被截斷）</string>
@@ -1784,7 +1760,7 @@
     <string name="system_checkpoint_prune">檢查點修剪</string>
     <string name="system_config_migrate">設定遷移</string>
     <string name="system_curator_run">策展人運行</string>
-    <string name="system_more_lines">... %1$d 更多行</string>
+    <string name="system_more_lines">… %1$d 更多行</string>
     <string name="system_prompt_size_check">快速檢查尺寸</string>
     <string name="system_security_audit">安全審核</string>
     <string name="system_skills_update">技能更新</string>
@@ -1793,7 +1769,7 @@
     <string name="tg_onboarding_connected_as">連接為@%1$s</string>
     <string name="tg_onboarding_qr_expires">二維碼過期時間：%1$s</string>
     <string name="tg_onboarding_save_restart">儲存並重啟</string>
-    <string name="tg_onboarding_saving">正在儲存設定...</string>
+    <string name="tg_onboarding_saving">正在儲存設定…</string>
     <string name="tg_onboarding_scan_hint">開啟 Telegram 並掃描應用程式中顯示的二維碼。</string>
     <string name="tg_onboarding_user_id_placeholder">電報用戶 ID</string>
     <string name="task_progress_count">任務 %1$d/%2$d</string>
@@ -1807,11 +1783,10 @@
         <item quantity="other">%1$d 流程</item>
     </plurals>
     <string name="task_progress_open_details">開放任務詳情</string>
-    <string name="tool_duration">持續時間：%1$s</string>
     <string name="tool_redacted">· 已編輯</string>
-    <string name="toolsets_search_placeholder">搜尋工具集...</string>
+    <string name="toolsets_search_placeholder">搜尋工具集…</string>
     <string name="webhooks_delete_subscription">刪除訂閱</string>
-    <string name="webhooks_placeholder">這個 webhook 的作用...</string>
+    <string name="webhooks_placeholder">這個 webhook 的作用…</string>
     <string name="webhooks_receiver_url">接收器網址：%1$s</string>
     <string name="webhooks_secret_configured">秘密已配置</string>
     <string name="system_dump">轉儲</string>
@@ -1924,7 +1899,7 @@
     <string name="media_player_share_failed">無法分享媒體</string>
     <string name="media_player_play_audio">播放音頻</string>
     <string name="media_player_play_video">播放視頻</string>
-    <string name="chat_session_preparing">準備會議...</string>
+    <string name="chat_session_preparing">準備會議…</string>
     <string name="chat_session_not_ready">會話未準備好 — 重試繼續</string>
     <string name="connection_setup_target_title">設定%1$s</string>
     <string name="connection_setup_progress">%1$d %2$d</string>
@@ -1955,7 +1930,7 @@
     <string name="connection_catalog_scan_unreported">未報告安全掃描</string>
     <string name="connection_catalog_install">安裝</string>
     <string name="connection_catalog_retry">再試一次</string>
-    <string name="connection_catalog_installing">正在安裝...</string>
+    <string name="connection_catalog_installing">正在安裝…</string>
     <string name="connection_catalog_skill_ready">可用技能：%1$s</string>
     <string name="kanban_specify_task">指定任務</string>
     <string name="kanban_add_parent">新增父級</string>
@@ -2016,7 +1991,6 @@
     <string name="mcp_servers_catalog_installed">已安裝</string>
     <string name="settings_desc_theme_preset_dynamic">用於狀態顏色，而 Material You 提供應用程式顏色。</string>
     <string name="screen_connections">連接</string>
-    <string name="mtls_title">HTTPS mTLS 用戶端憑證配置</string>
     <string name="mtls_add">新增配置</string>
     <string name="mtls_edit">編輯配置</string>
     <string name="mtls_delete">刪除配置</string>
@@ -2029,8 +2003,7 @@
     <string name="mtls_certificate">用戶端證書</string>
     <string name="mtls_select">選擇證書</string>
     <string name="mtls_replace">變更證書</string>
-    <string name="mtls_choosing">選擇證書...</string>
-    <string name="mtls_delete_help">刪除 %1$s 嗎？此操作無法撤銷。</string>
+    <string name="mtls_choosing">選擇證書…</string>
     <string name="mtls_duplicate">此伺服器位址和連接埠的配置已存在。改為編輯該配置。</string>
     <string name="mtls_invalid_host">輸入有效的主機名稱或 IP 位址。</string>
     <string name="mtls_invalid_port">輸入 1 到 65535 之間的連接埠號碼。</string>
@@ -2045,7 +2018,7 @@
     </plurals>
     <string name="mtls_prompt_title">伺服器需要 mTLS 用戶端憑證進行身份驗證</string>
     <string name="mtls_prompt_help">與伺服器 (%1$s) 的連線失敗。此伺服器需要 mTLS 用戶端憑證進行身份驗證。請選擇正確的證書。</string>
-    <string name="mtls_prompt_verifying">正在驗證...</string>
+    <string name="mtls_prompt_verifying">正在驗證…</string>
     <string name="mtls_prompt_saved">已為 %1$s 儲存 mTLS 用戶端憑證。要更改它，請轉至連接。點擊下面的按鈕繼續連接。</string>
     <string name="mtls_prompt_connection_error">連線失敗：伺服器需要 mTLS 用戶端憑證進行身份驗證。</string>
     <string name="mtls_prompt_verification_failed">驗證失敗。證書尚未儲存。</string>
@@ -2135,7 +2108,7 @@
     <string name="ssh_tunnel_remote_host">遠端主機</string>
     <string name="ssh_tunnel_remote_port">遠端埠</string>
     <string name="ssh_tunnel_status_off">隧道已停用。</string>
-    <string name="ssh_tunnel_status_connecting">正在連接到 SSH 伺服器...</string>
+    <string name="ssh_tunnel_status_connecting">正在連接到 SSH 伺服器…</string>
     <string name="ssh_tunnel_status_connected">在 127.0.0.1:%1$d 上建立隧道</string>
     <string name="ssh_tunnel_status_awaiting_key">首次連接到該伺服器。在信任之前驗證主機金鑰：%1$s %2$s</string>
     <string name="ssh_tunnel_trust_key">信任此主機金鑰</string>
@@ -2177,7 +2150,6 @@
     <string name="hosted_deny">拒絕</string>
     <string name="hosted_send_uncertain">發送未確認。在重試之前重新連接並刷新。</string>
     <string name="hosted_resend_same">重試相同消息</string>
-    <string name="hosted_message">留言</string>
     <string name="hosted_send">發送</string>
     <string name="hosted_stop">停車室</string>
     <string name="hosted_leave_title">離開託管房間嗎？</string>
@@ -2228,7 +2200,7 @@
     <string name="hosted_context_confirmed_lead">引線：%1$s</string>
     <string name="hosted_context_lead_unavailable">負責人不再是房間成員。選擇一名成員或選擇所有人。</string>
     <string name="hosted_context_loading">正在加載房間設定…</string>
-    <string name="hosted_context_saving">正在儲存...</string>
+    <string name="hosted_context_saving">正在儲存…</string>
     <string name="hosted_context_load_failed">無法載入房間設定。重試獲取目前值。</string>
     <string name="hosted_context_purpose_count">%1$d / %2$d 字符</string>
     <string name="hosted_context_notes_count">%1$d / %2$d 位元組</string>

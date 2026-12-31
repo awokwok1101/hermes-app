@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,7 +54,7 @@ class ChatScrollController(
      * Number of new messages that arrived while follow was paused. Shown on the
      * scroll-to-bottom FAB; cleared when the reader resumes following.
      */
-    var pendingCount by mutableStateOf(0)
+    var pendingCount by mutableIntStateOf(0)
         private set
 
     private var lastTailKey: Any? = null
@@ -68,7 +69,7 @@ class ChatScrollController(
      * that soft-keyboard transitions and fractional rendering don't falsely
      * break follow mode.
      */
-    var bottomPixelTolerance by mutableStateOf(48)
+    var bottomPixelTolerance by mutableIntStateOf(48)
 
     /** Replace the previous scroll command; user gestures can cancel the same job. */
     private fun launchScroll(block: suspend CoroutineScope.() -> Unit) {

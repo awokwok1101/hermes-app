@@ -2,6 +2,7 @@ package com.m57.hermescontrol.theme
 
 import com.m57.hermescontrol.theme.presets.AmoledTheme
 import com.m57.hermescontrol.theme.presets.CatppuccinTheme
+import com.m57.hermescontrol.theme.presets.ChatGptTheme
 import com.m57.hermescontrol.theme.presets.DefaultTheme
 import com.m57.hermescontrol.theme.presets.GarnetTheme
 import com.m57.hermescontrol.theme.presets.GruvboxTheme
@@ -17,6 +18,7 @@ internal data class ThemeDefinition(
 internal val ThemeRegistry =
     listOf(
         ThemeDefinition(ThemePreset.DEFAULT, DefaultTheme),
+        ThemeDefinition(ThemePreset.CHATGPT, ChatGptTheme),
         ThemeDefinition(ThemePreset.MONOCHROME, MonochromeTheme),
         ThemeDefinition(ThemePreset.GRUVBOX, GruvboxTheme),
         ThemeDefinition(ThemePreset.CATPPUCCIN, CatppuccinTheme),

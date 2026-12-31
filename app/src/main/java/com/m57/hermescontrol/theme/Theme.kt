@@ -12,9 +12,15 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.m57.hermescontrol.data.local.CustomFontStore
+import com.m57.hermescontrol.theme.fonts.CustomFontsState
+import com.m57.hermescontrol.theme.fonts.LocalCustomFontsState
+import com.m57.hermescontrol.theme.fonts.buildHermesTypography
 import com.m57.hermescontrol.theme.presets.DefaultTheme
 import kotlinx.serialization.Serializable
 
@@ -22,7 +28,7 @@ import kotlinx.serialization.Serializable
 enum class ThemePreference { SYSTEM, LIGHT, DARK }
 
 @Serializable
-enum class ThemePreset { DEFAULT, MONOCHROME, GRUVBOX, CATPPUCCIN, AMOLED, NORD, GARNET, CUSTOM }
+enum class ThemePreset { DEFAULT, CHATGPT, MONOCHROME, GRUVBOX, CATPPUCCIN, AMOLED, NORD, GARNET, CUSTOM }
 
 data class CustomThemeOptions(
     val accentRgb: Int? = null,
@@ -113,11 +119,19 @@ fun HermesControlTheme(
             }
         }
 
+    val customFontStore = remember(context) { CustomFontStore(context) }
+    val customFontsState by customFontStore.state.collectAsState(initial = CustomFontsState())
+    val dynamicTypography =
+        remember(context, customFontsState) {
+            buildHermesTypography(context, Typography, customFontsState)
+        }
+
     CompositionLocalProvider(
         LocalThemePreference provides themePreference,
         LocalThemePreset provides themePreset,
         LocalChatFontScale provides chatFontScale,
         LocalChatBubbleStyle provides customTheme.bubbleStyle,
+        LocalCustomFontsState provides customFontsState,
         LocalHermesStatusColors provides statusColors,
         LocalSpacing provides SpacingDefaults,
         LocalMotion provides MotionDefaults,
@@ -125,7 +139,7 @@ fun HermesControlTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = Typography,
+            typography = dynamicTypography,
             shapes = HermesShapes,
             content = content,
         )

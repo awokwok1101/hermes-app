@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.util
 
 import com.m57.hermescontrol.BuildConfig
+import java.util.Locale
 
 object CronExpressionFormatter {
     private val dowNames =
@@ -171,7 +172,7 @@ object CronExpressionFormatter {
         m: Int,
     ): String {
         if (h == 0 && m == 0) return "midnight"
-        return String.format("%02d:%02d", h, m)
+        return String.format(Locale.US, "%02d:%02d", h, m)
     }
 
     private fun formatOrdinal(d: Int): String =

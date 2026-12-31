@@ -50,10 +50,15 @@ import com.m57.hermescontrol.ui.chat.components.ChatScrollController
 import com.m57.hermescontrol.ui.chat.components.ClarifyBubble
 import com.m57.hermescontrol.ui.chat.components.GifImageThumbnail
 import com.m57.hermescontrol.ui.chat.components.MessageReactionChips
-import com.m57.hermescontrol.ui.chat.components.ReasoningCard
 import com.m57.hermescontrol.ui.chat.components.VaultCodeCard
 import com.m57.hermescontrol.ui.chat.components.VaultSaveLoginCard
 import com.m57.hermescontrol.ui.chat.components.VaultUnlockCard
+import com.m57.hermescontrol.ui.chat.components.timeline.AgentDisplayItem
+import com.m57.hermescontrol.ui.chat.components.timeline.TimelineGroupUiModel
+import com.m57.hermescontrol.ui.chat.components.timeline.TimelineStep
+import com.m57.hermescontrol.ui.chat.components.timeline.TimelineSummaryChip
+import com.m57.hermescontrol.ui.chat.components.timeline.TimelineSummarySheet
+import com.m57.hermescontrol.ui.chat.components.timeline.buildTimelineDisplayItems
 import com.m57.hermescontrol.ui.chat.markdown.MarkdownMediaResolver
 import com.m57.hermescontrol.ui.chat.toolCallMilestones
 import com.m57.hermescontrol.ui.common.EmptyState
@@ -111,6 +116,7 @@ fun FullBleedChatList(
     chatFontScale: Float = LocalChatFontScale.current,
     jumpToMessageRequest: JumpToMessageRequest? = null,
     onJumpToMessageHandled: () -> Unit = {},
+    extraTopPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val messages = transcript.messages
     val streamingState = transcript.streamingState
@@ -175,6 +181,10 @@ fun FullBleedChatList(
             remember(settledTurns, streamingState.streamingMessage) {
                 appendStreamingTurn(settledTurns, settledIds, streamingState.streamingMessage)
             }
+        // Action icons (Copy/Reply/Speaker) render on the newest assistant
+        // output only; derived from stable message ids, so scrolling back or
+        // restoring a session keeps exactly one row visible.
+        val latestAssistantId = remember(turns) { latestAssistantMessageId(turns) }
         val expandedToolMembers = remember(listState, pagingSessionId) { mutableStateOf(emptySet<String>()) }
         val currentToolMemberIds = remember(turns) { toolMemberIds(turns) }
         val activeExpandedToolMembers = expandedToolMembers.value intersect currentToolMemberIds
@@ -215,6 +225,29 @@ fun FullBleedChatList(
                             )
                         unrendered.groupBy { it.sourceMessageId }.forEach { (msgId, imgs) ->
                             put(msgId, imgs)
+                        }
+                    }
+                }
+            }
+        val activeTimelineGroupId = remember(listState, pagingSessionId) { mutableStateOf<String?>(null) }
+        val displayItemsByTurnIndex =
+            remember(turns, streamingState.isReasoning) {
+                turns.map { turn ->
+                    if (turn is ChatTurn.Agent) {
+                        buildTimelineDisplayItems(turn.entries, streamingState.isReasoning)
+                    } else {
+                        emptyList()
+                    }
+                }
+            }
+        val timelineGroupsById =
+            remember(displayItemsByTurnIndex) {
+                buildMap<String, TimelineGroupUiModel> {
+                    displayItemsByTurnIndex.forEach { items ->
+                        items.forEach { displayItem ->
+                            if (displayItem is AgentDisplayItem.Timeline) {
+                                put(displayItem.group.id, displayItem.group)
+                            }
                         }
                     }
                 }
@@ -386,9 +419,9 @@ fun FullBleedChatList(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().nestedScroll(prefetchConnection),
-                    contentPadding = PaddingValues(vertical = 8.dp),
+                    contentPadding = PaddingValues(top = 8.dp + extraTopPadding, bottom = 8.dp),
                 ) {
-                    turns.forEach { turn ->
+                    turns.forEachIndexed { turnIndex, turn ->
                         when (turn) {
                             is ChatTurn.User -> {
                                 // Eager captures: item lambda reads these at
@@ -399,7 +432,7 @@ fun FullBleedChatList(
                                     contentType = FullBleedContentType.USER,
                                 ) {
                                     Column(modifier = Modifier.padding(bottom = 12.dp)) {
-                                        renderUserBubble(
+                                        RenderUserBubble(
                                             message = userMessage,
                                             searchQuery = if (searchState.isActive) searchState.query else "",
                                             isCurrentMatch =
@@ -432,79 +465,72 @@ fun FullBleedChatList(
                             }
 
                             is ChatTurn.Agent -> {
-                                // Reasoning hoist: the turn's reasoning renders at the
-                                // TOP of the turn — above tool rows — so thinking
-                                // leads, then the tool work, then the answer. The
-                                // matching prose entry renders without its own card.
-                                val turnReasoning =
-                                    turn.entries
-                                        .filterIsInstance<AgentEntry.Prose>()
-                                        .firstOrNull { it.message.reasoningText.isNotBlank() }
-                                if (turnReasoning != null) {
-                                    val reasoning = turnReasoning.message
-                                    val isReasoningLive =
-                                        reasoning.isStreaming &&
-                                            (streamingState.isReasoning || reasoning.content.isBlank())
-                                    item(
-                                        key = "reasoning-${reasoning.id}",
-                                        contentType = FullBleedContentType.REASONING,
-                                    ) {
-                                        // 16dp list margin: ReasoningCard adds the same 8dp
-                                        // inset as ToolBubble, so both start at 24dp.
-                                        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
-                                            ReasoningCard(
-                                                reasoningText = reasoning.reasoningText,
-                                                isStreaming = isReasoningLive,
-                                                searchQuery =
-                                                    if (reasoning.id in
-                                                        searchState.matchedIds
-                                                    ) {
-                                                        searchState.query
-                                                    } else {
-                                                        ""
-                                                    },
-                                                isCurrentMatch =
-                                                    searchState.currentMatchId == reasoning.id &&
-                                                        searchState.matchTargets.getOrNull(searchState.currentIndex) ==
-                                                        SearchTarget.REASONING,
-                                                searchOffset =
-                                                    searchState.matchOffsets.getOrElse(
-                                                        searchState.currentIndex,
-                                                    ) { 0 },
-                                            )
-                                        }
-                                    }
-                                }
-                                turn.entries.forEach { entry ->
-                                    when (entry) {
-                                        is AgentEntry.Prose -> {
-                                            val proseMessage = entry.message
-                                            val hoistedReasoning =
-                                                turnReasoning != null &&
-                                                    proseMessage.id == turnReasoning.message.id
-                                            val isProseReasoningLive =
-                                                proseMessage.isStreaming &&
-                                                    (streamingState.isReasoning || proseMessage.content.isBlank())
-                                            if (!proseMessage.hasVisibleAgentContent() && !hoistedReasoning &&
-                                                proseMessage.reasoningText.isNotBlank()
+                                val displayItems = displayItemsByTurnIndex.getOrNull(turnIndex).orEmpty()
+                                displayItems.forEach { displayItem ->
+                                    when (displayItem) {
+                                        is AgentDisplayItem.Timeline -> {
+                                            val group = displayItem.group
+                                            val groupImages =
+                                                group.steps
+                                                    .filterIsInstance<TimelineStep.Tool>()
+                                                    .flatMap { step ->
+                                                        unrenderedToolImagesByMessageId[step.message.id].orEmpty()
+                                                    }
+                                            val groupMilestones =
+                                                group.steps
+                                                    .filterIsInstance<TimelineStep.Tool>()
+                                                    .mapNotNull { step -> toolMilestones[step.message.id] }
+                                            item(
+                                                key = "timeline-${group.id}",
+                                                contentType = FullBleedContentType.TOOL,
                                             ) {
-                                                item(
-                                                    key = "reasoning-${proseMessage.id}",
-                                                    contentType = FullBleedContentType.REASONING,
-                                                ) {
-                                                    Column(
-                                                        modifier =
-                                                            Modifier.padding(
-                                                                start = 16.dp,
-                                                                end = 16.dp,
-                                                                bottom = 6.dp,
-                                                            ),
-                                                    ) {
-                                                        ReasoningCard(
-                                                            reasoningText = proseMessage.reasoningText,
-                                                            isStreaming = isProseReasoningLive,
+                                                Column(modifier = Modifier.padding(bottom = 6.dp)) {
+                                                    TimelineSummaryChip(
+                                                        group = group,
+                                                        onClick = { activeTimelineGroupId.value = group.id },
+                                                    )
+                                                    if (groupImages.isNotEmpty()) {
+                                                        TurnToolArtifactImages(
+                                                            images = groupImages,
+                                                            onImageClick = actions.onImageClick,
+                                                        )
+                                                    }
+                                                    groupMilestones.forEach { count ->
+                                                        ToolCallDivider(count, maxToolCallsPerTurn)
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        is AgentDisplayItem.Prose -> {
+                                            val proseMessage = displayItem.message
+                                            item(
+                                                key = "prose-${proseMessage.id}",
+                                                contentType = FullBleedContentType.PROSE,
+                                            ) {
+                                                Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                                    if (proseMessage.isStreaming && typingEffectEnabled) {
+                                                        StreamingFullBleedWithTypingEffect(
+                                                            streaming = proseMessage,
+                                                            typingDelayMs = typingEffectDelayMs,
+                                                            showReasoning = false,
+                                                            onBranch =
+                                                                actions.onBranchMessage?.let { cb ->
+                                                                    { cb(proseMessage) }
+                                                                },
+                                                        )
+                                                    } else {
+                                                        val isSpeakingThis =
+                                                            speakingMessageId != null &&
+                                                                speakingMessageId == proseMessage.id
+                                                        val toggleSpeakAction =
+                                                            { actions.onToggleSpeak(proseMessage) }
+                                                        FullBleedAgentMessage(
+                                                            message = proseMessage,
                                                             searchQuery =
-                                                                if (proseMessage.id in searchState.matchedIds) {
+                                                                if (searchState.isActive &&
+                                                                    proseMessage.id in searchState.matchedIds
+                                                                ) {
                                                                     searchState.query
                                                                 } else {
                                                                     ""
@@ -514,185 +540,65 @@ fun FullBleedChatList(
                                                                     searchState.matchTargets.getOrNull(
                                                                         searchState.currentIndex,
                                                                     ) ==
+                                                                    SearchTarget.CONTENT,
+                                                            reasoningSearchQuery =
+                                                                if (searchState.isActive &&
+                                                                    proseMessage.id in searchState.matchedIds
+                                                                ) {
+                                                                    searchState.query
+                                                                } else {
+                                                                    ""
+                                                                },
+                                                            isCurrentReasoningMatch =
+                                                                searchState.currentMatchId == proseMessage.id &&
+                                                                    searchState.matchTargets.getOrNull(
+                                                                        searchState.currentIndex,
+                                                                    ) ==
                                                                     SearchTarget.REASONING,
-                                                            searchOffset =
+                                                            reasoningSearchOffset =
                                                                 searchState.matchOffsets.getOrElse(
                                                                     searchState.currentIndex,
                                                                 ) { 0 },
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            if (proseMessage.hasVisibleAgentContent()) {
-                                                item(
-                                                    key = "prose-${proseMessage.id}",
-                                                    contentType = FullBleedContentType.PROSE,
-                                                ) {
-                                                    Column(modifier = Modifier.padding(bottom = 12.dp)) {
-                                                        if (proseMessage.isStreaming && typingEffectEnabled) {
-                                                            StreamingFullBleedWithTypingEffect(
-                                                                streaming = proseMessage,
-                                                                typingDelayMs = typingEffectDelayMs,
-                                                                showReasoning = !hoistedReasoning,
-                                                            )
-                                                        } else {
-                                                            val isSpeakingThis =
-                                                                speakingMessageId != null &&
-                                                                    speakingMessageId == proseMessage.id
-                                                            val toggleSpeakAction =
-                                                                { actions.onToggleSpeak(proseMessage) }
-                                                            FullBleedAgentMessage(
-                                                                message = proseMessage,
-                                                                // Highlight only bubbles that actually contain a match —
-                                                                // the rest skip the highlight scan entirely.
-                                                                searchQuery =
-                                                                    if (searchState.isActive &&
-                                                                        proseMessage.id in searchState.matchedIds
-                                                                    ) {
-                                                                        searchState.query
-                                                                    } else {
-                                                                        ""
-                                                                    },
-                                                                isCurrentMatch =
-                                                                    searchState.currentMatchId == proseMessage.id &&
-                                                                        searchState.matchTargets.getOrNull(
-                                                                            searchState.currentIndex,
-                                                                        ) ==
-                                                                        SearchTarget.CONTENT,
-                                                                reasoningSearchQuery =
-                                                                    if (searchState.isActive &&
-                                                                        proseMessage.id in searchState.matchedIds
-                                                                    ) {
-                                                                        searchState.query
-                                                                    } else {
-                                                                        ""
-                                                                    },
-                                                                isCurrentReasoningMatch =
-                                                                    searchState.currentMatchId == proseMessage.id &&
-                                                                        searchState.matchTargets.getOrNull(
-                                                                            searchState.currentIndex,
-                                                                        ) ==
-                                                                        SearchTarget.REASONING,
-                                                                reasoningSearchOffset =
-                                                                    searchState.matchOffsets.getOrElse(
-                                                                        searchState.currentIndex,
-                                                                    ) { 0 },
-                                                                showReasoning = !hoistedReasoning,
-                                                                onOpenAttachment = actions.onOpenAttachment,
-                                                                onSaveAttachment = actions.onSaveAttachment,
-                                                                savingAttachmentPath = savingAttachmentPath,
-                                                                openingAttachmentPath = openingAttachmentPath,
-                                                                canSaveAttachment = savingAttachmentPath == null,
-                                                                onImageClick = actions.onImageClick,
-                                                                onArtifactClick = actions.onArtifactClick,
-                                                                isSpeaking = isSpeakingThis,
-                                                                isPreparingSpeech =
-                                                                    transcript.preparingSpeechId == proseMessage.id,
-                                                                onToggleSpeak = toggleSpeakAction,
-                                                                onReply =
-                                                                    actions.onReplyToMessage?.let { cb ->
-                                                                        { cb(proseMessage) }
-                                                                    },
-                                                                messageStatsEnabled = messageStatsEnabled,
-                                                                showAssistantMessageTokens = showAssistantMessageTokens,
-                                                                showTokensPerSecond = showTokensPerSecond,
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        is AgentEntry.ToolRow -> {
-                                            toolRow(
-                                                entry.message,
-                                                searchState,
-                                                toolMilestones,
-                                                maxToolCallsPerTurn,
-                                                transcript.delegationOutcomes,
-                                                unrenderedToolImagesByMessageId[entry.message.id].orEmpty(),
-                                                actions.onImageClick,
-                                            )
-                                        }
-
-                                        is AgentEntry.ToolGroup -> {
-                                            if (entry.entries.size == 1) {
-                                                val single = entry.entries.single().message
-                                                toolRow(
-                                                    single,
-                                                    searchState,
-                                                    toolMilestones,
-                                                    maxToolCallsPerTurn,
-                                                    transcript.delegationOutcomes,
-                                                    unrenderedToolImagesByMessageId[single.id].orEmpty(),
-                                                    actions.onImageClick,
-                                                )
-                                            } else {
-                                                val expanded = entry.id in expandedToolGroupIds
-                                                val groupImages =
-                                                    entry.entries.flatMap { row ->
-                                                        unrenderedToolImagesByMessageId[row.message.id].orEmpty()
-                                                    }
-                                                item(key = entry.key, contentType = "tool_group") {
-                                                    Column {
-                                                        FullBleedToolGroupHeader(
-                                                            group = entry,
-                                                            expanded = expanded,
-                                                            onToggle = {
-                                                                val ids = entry.entries.map { it.message.id }.toSet()
-                                                                expandedToolMembers.value =
-                                                                    if (expanded) {
-                                                                        activeExpandedToolMembers - ids
-                                                                    } else {
-                                                                        activeExpandedToolMembers + ids
-                                                                    }
-                                                            },
-                                                        )
-                                                        if (!expanded && groupImages.isNotEmpty()) {
-                                                            TurnToolArtifactImages(
-                                                                images = groupImages,
-                                                                onImageClick = actions.onImageClick,
-                                                            )
-                                                        }
-                                                        if (!expanded) {
-                                                            entry.entries.forEach { row ->
-                                                                toolMilestones[row.message.id]?.let { count ->
-                                                                    ToolCallDivider(count, maxToolCallsPerTurn)
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                if (expanded) {
-                                                    entry.entries.forEach { row ->
-                                                        toolRow(
-                                                            row.message,
-                                                            searchState,
-                                                            toolMilestones,
-                                                            maxToolCallsPerTurn,
-                                                            transcript.delegationOutcomes,
-                                                            unrenderedToolImagesByMessageId[row.message.id].orEmpty(),
-                                                            actions.onImageClick,
+                                                            showReasoning = false,
+                                                            onOpenAttachment = actions.onOpenAttachment,
+                                                            onSaveAttachment = actions.onSaveAttachment,
+                                                            savingAttachmentPath = savingAttachmentPath,
+                                                            openingAttachmentPath = openingAttachmentPath,
+                                                            canSaveAttachment = savingAttachmentPath == null,
+                                                            onImageClick = actions.onImageClick,
+                                                            onArtifactClick = actions.onArtifactClick,
+                                                            isSpeaking = isSpeakingThis,
+                                                            isPreparingSpeech =
+                                                                transcript.preparingSpeechId == proseMessage.id,
+                                                            onToggleSpeak = toggleSpeakAction,
+                                                            showActionRow = proseMessage.id == latestAssistantId,
+                                                            onBranch =
+                                                                actions.onBranchMessage?.let { cb ->
+                                                                    { cb(proseMessage) }
+                                                                },
+                                                            onReply =
+                                                                actions.onReplyToMessage?.let { cb ->
+                                                                    { cb(proseMessage) }
+                                                                },
+                                                            messageStatsEnabled = messageStatsEnabled,
+                                                            showAssistantMessageTokens = showAssistantMessageTokens,
+                                                            showTokensPerSecond = showTokensPerSecond,
                                                         )
                                                     }
                                                 }
                                             }
                                         }
 
-                                        is AgentEntry.SystemEvent -> {
-                                            val sysMessage = entry.message
+                                        is AgentDisplayItem.SystemEvent -> {
+                                            val sysMessage = displayItem.message
                                             item(
                                                 key = "sys-${sysMessage.id}",
                                                 contentType = FullBleedContentType.SYSTEM_EVENT,
                                             ) {
                                                 Column(modifier = Modifier.padding(bottom = 6.dp)) {
                                                     if (sysMessage.pluginCard != null) {
-                                                        // Not a timeline marker: unknown kinds render nothing.
                                                         PluginCardBubble(message = sysMessage)
                                                     } else if (sysMessage.displayKind != null) {
-                                                        // Timeline marker (issue #904):
-                                                        // model/personality switches and
-                                                        // auto-continues render as a chip.
                                                         TimelineMarkerChip(message = sysMessage)
                                                     } else {
                                                         FullBleedSystemEvent(
@@ -723,6 +629,14 @@ fun FullBleedChatList(
                         modifier = Modifier.align(Alignment.TopCenter).padding(12.dp).size(24.dp),
                     )
                 }
+                activeTimelineGroupId.value
+                    ?.let { id -> timelineGroupsById[id] }
+                    ?.let { group ->
+                        TimelineSummarySheet(
+                            group = group,
+                            onDismiss = { activeTimelineGroupId.value = null },
+                        )
+                    }
             }
         }
     }
@@ -803,7 +717,7 @@ private fun TurnToolArtifactImages(
 }
 
 @Composable
-private fun renderUserBubble(
+private fun RenderUserBubble(
     message: ChatMessage,
     searchQuery: String,
     isCurrentMatch: Boolean,

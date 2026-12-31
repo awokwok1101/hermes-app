@@ -138,6 +138,13 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
+    constraints {
+        // GHSA-xxph-c9ww-hj94 (CVE-2026-102554): guava < 33.7.2-android allocates
+        // uncontrolled memory when deserializing CompactHashMap/CompactHashSet.
+        // Pin the transitive copy (via Media3) at the latest release.
+        implementation(libs.guava.android)
+    }
+
     // Core Android dependencies
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)
@@ -196,7 +203,7 @@ dependencies {
     // Encrypted storage
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.datastore)
-    implementation("androidx.startup:startup-runtime:1.2.0")
+    implementation(libs.androidx.startup.runtime)
 
     // Local database (Room 3) — message persistence
     implementation(libs.androidx.room.runtime)
