@@ -1154,21 +1154,6 @@ fun ChatScreen(
                 onReloginClick = viewModel.relogin::open,
             )
 
-            // Issue #942: compact glanceable progress strip while work is active.
-            // Bound to the same hydrated todos / subagentIndicators state.
-            // Auto-hides when all todos complete/cancel and no subagent is running.
-            val workActive = shouldShowProgressChip(state.todos, state.subagentIndicators, state.backgroundProcesses)
-            TaskProgressChip(
-                visible = workActive,
-                todos = state.todos,
-                indicators = state.subagentIndicators,
-                processes = state.backgroundProcesses,
-                onClick = {
-                    showSubagentInspectionSheet = true
-                    scrollController.resumeFollowing()
-                },
-            )
-
             // Issue #1247: compact live strip for active session goal, loop, or heartbeat.
             SessionControlStrip(
                 state = sessionControlState,
@@ -1459,6 +1444,25 @@ fun ChatScreen(
                     viewModel.refreshAccountUsage()
                 }
             }
+            // Issue #942: compact glanceable progress strip while work is active,
+            // pinned directly above the input box cluster (footer row + composer)
+            // so running subagents stay visible — and tappable for inspection,
+            // transcripts, errors, and stop/steer controls — while the reader is
+            // at the bottom of the transcript. Bound to the same hydrated
+            // todos / subagentIndicators state; auto-hides when no work is
+            // queued, running, or failed.
+            val workActive = shouldShowProgressChip(state.todos, state.subagentIndicators, state.backgroundProcesses)
+            TaskProgressChip(
+                visible = workActive,
+                todos = state.todos,
+                indicators = state.subagentIndicators,
+                processes = state.backgroundProcesses,
+                onClick = {
+                    showSubagentInspectionSheet = true
+                    scrollController.resumeFollowing()
+                },
+            )
+
             // #2030: equal weighted shares so the long provider chip cannot starve
             // the workspace label into a per-character vertical wrap.
             ChatFooterRow(

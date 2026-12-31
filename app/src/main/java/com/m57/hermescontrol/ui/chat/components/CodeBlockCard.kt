@@ -308,17 +308,26 @@ fun CodeBlockCard(
                             Text(
                                 text = displayCode,
                                 style =
-                                    rememberCustomTextStyle(
-                                        target = CustomFontTarget.CODE_BLOCK,
-                                        base =
-                                            MaterialTheme.typography.bodySmall.copy(
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = codeFontSize,
-                                                lineHeight = 17.5.sp,
-                                                color = CodeTerminalText,
-                                                lineBreak = LineBreak.Simple,
-                                            ),
-                                    ),
+                                    run {
+                                        // Built once per composition; an inline
+                                        // copy in the remember key would defeat
+                                        // the style memo on every recomposition.
+                                        val typography = MaterialTheme.typography
+                                        val base =
+                                            remember(typography, codeFontSize) {
+                                                typography.bodySmall.copy(
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontSize = codeFontSize,
+                                                    lineHeight = 17.5.sp,
+                                                    color = CodeTerminalText,
+                                                    lineBreak = LineBreak.Simple,
+                                                )
+                                            }
+                                        rememberCustomTextStyle(
+                                            target = CustomFontTarget.CODE_BLOCK,
+                                            base = base,
+                                        )
+                                    },
                                 softWrap = true,
                                 modifier =
                                     Modifier

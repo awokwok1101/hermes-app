@@ -289,6 +289,13 @@ object SessionArtifactExtractor {
      * displayed in [proseMessages] (via attachments, `MEDIA:` tags, or markdown
      * `![alt](uri)` blocks). Prevents duplicates while guaranteeing generated
      * images appear inline even when tool rows are collapsed.
+     *
+     * The per-prose rendered-key scan (attachment walk, [HostMediaExtractor]
+     * and — for markdown image syntax — a full [parseBlocks] pass) is memoized
+     * per message: the caller rebuilds this map on every streaming flush, so
+     * without the memo every flush re-parsed every prose message on the main
+     * thread. Settled messages hit the cache; only the live streaming row
+     * (whose content actually changes) re-scans.
      */
     fun extractUnrenderedTurnToolImages(
         toolMessages: List<ChatMessage>,
@@ -298,36 +305,13 @@ object SessionArtifactExtractor {
 
         val renderedKeys = HashSet<String>()
         for (prose in proseMessages) {
-            prose.attachments.orEmpty().filter { it.isImage }.forEach { att ->
-                val loc = gatewayPathFromUrl(att.gatewayUrl ?: att.uri) ?: att.uri
-                renderedKeys.add(canonicalKey(loc))
-            }
-            val raw = prose.persistedContent ?: prose.content
-            HostMediaExtractor.extract(raw).forEach { item ->
-                if (mediaKindForPath(item.path) == MediaKind.IMAGE) {
-                    renderedKeys.add(canonicalKey(item.path))
-                }
-            }
-            if (raw.contains("![")) {
-                parseBlocks(raw).filterIsInstance<MdBlock.Image>().forEach { img ->
-                    val loc = MarkdownMediaResolver.extractHostMediaPath(img.uri) ?: img.uri.trim()
-                    renderedKeys.add(canonicalKey(loc))
-                }
-            }
+            renderedKeys.addAll(renderedKeysFor(prose))
         }
 
         val out = LinkedHashMap<String, TurnToolImage>()
         for (tool in toolMessages) {
             if (tool.toolStatus == ToolStatus.FAILED) continue
-            val parsed = parseToolEnvelope(tool.content)
-            val locations =
-                extractToolImageLocations(
-                    toolName = tool.toolName,
-                    args = parsed?.args,
-                    result = parsed?.result,
-                    rawContent = tool.content,
-                )
-            for (loc in locations) {
+            for (loc in toolImageLocationsFor(tool)) {
                 val key = canonicalKey(loc)
                 if (key in renderedKeys || key in out) continue
                 out[key] =
@@ -341,6 +325,86 @@ object SessionArtifactExtractor {
             }
         }
         return out.values.toList()
+    }
+
+    /** Per-tool memo entry: image locations extracted from one tool message payload. */
+    private data class ToolLocationsKey(
+        val id: String,
+        val toolName: String?,
+        val content: String,
+        val status: ToolStatus?,
+    )
+
+    private const val MAX_TOOL_LOCATIONS_ENTRIES = 128
+
+    private val toolLocationsCache =
+        object : LinkedHashMap<ToolLocationsKey, List<String>>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ToolLocationsKey, List<String>>): Boolean =
+                size > MAX_TOOL_LOCATIONS_ENTRIES
+        }
+
+    /** Memoized [extractToolImageLocations] for one tool message (re-scans only on payload change). */
+    private fun toolImageLocationsFor(tool: ChatMessage): List<String> {
+        val key = ToolLocationsKey(tool.id, tool.toolName, tool.content, tool.toolStatus)
+        synchronized(toolLocationsCache) { toolLocationsCache[key] }?.let { return it }
+        val parsed = parseToolEnvelope(tool.content)
+        val locations =
+            extractToolImageLocations(
+                toolName = tool.toolName,
+                args = parsed?.args,
+                result = parsed?.result,
+                rawContent = tool.content,
+            )
+        synchronized(toolLocationsCache) { toolLocationsCache[key] = locations }
+        return locations
+    }
+
+    /** Per-prose memo entry: rendered media keys for one message's content + attachments. */
+    private data class RenderedKeysKey(
+        val id: String,
+        val content: String,
+        val attachments: List<*>?,
+    )
+
+    private const val MAX_RENDERED_KEYS_ENTRIES = 128
+
+    private val renderedKeysCache =
+        object : LinkedHashMap<RenderedKeysKey, Set<String>>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<RenderedKeysKey, Set<String>>): Boolean =
+                size > MAX_RENDERED_KEYS_ENTRIES
+        }
+
+    /**
+     * Media keys already rendered by [prose] (attachments, `MEDIA:` tags,
+     * markdown images), memoized per (id, content, attachments).
+     */
+    private fun renderedKeysFor(prose: ChatMessage): Set<String> {
+        val key =
+            RenderedKeysKey(
+                id = prose.id,
+                content = prose.persistedContent ?: prose.content,
+                attachments = prose.attachments,
+            )
+        synchronized(renderedKeysCache) { renderedKeysCache[key] }?.let { return it }
+        val keys = HashSet<String>()
+        prose.attachments.orEmpty().filter { it.isImage }.forEach { att ->
+            val loc = gatewayPathFromUrl(att.gatewayUrl ?: att.uri) ?: att.uri
+            keys.add(canonicalKey(loc))
+        }
+        val raw = key.content
+        HostMediaExtractor.extract(raw).forEach { item ->
+            if (mediaKindForPath(item.path) == MediaKind.IMAGE) {
+                keys.add(canonicalKey(item.path))
+            }
+        }
+        if (raw.contains("![")) {
+            parseBlocks(raw).filterIsInstance<MdBlock.Image>().forEach { img ->
+                val loc = MarkdownMediaResolver.extractHostMediaPath(img.uri) ?: img.uri.trim()
+                keys.add(canonicalKey(loc))
+            }
+        }
+        synchronized(renderedKeysCache) { renderedKeysCache[key] = keys }
+        return keys
     }
 
     /** Canonical deduplication key for a host path, gateway URL, HTTP URL, or data URI. */

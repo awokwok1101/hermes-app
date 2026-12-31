@@ -15,6 +15,14 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 internal object ToolJson {
     private val URL_PATTERN = Regex("https?://[^\\s'\"<>)\\]]+", RegexOption.IGNORE_CASE)
+    private val WHITESPACE_RUN = Regex("\\s+")
+    private val ANSI_ESCAPE = Regex("\u001B\\[[0-9;]*m")
+    private val DIVIDER_LINE = Regex("^[-=]{3,}\\s*$")
+    private val FOOTNOTE_REFERENCE = Regex("(?<=[\\p{L}\\p{N})\\].,!?:;\"'”’])\\[(?:\\d+(?:\\s*,\\s*\\d+)*)\\](?!\\()")
+    private val MARKDOWN_LINK = Regex("\\[([^\\]]+)\\]\\(([^)\\s]+)\\)")
+    private val CODE_FENCE = Regex("`{3,}")
+    private val BROWSER_PREFIX = Regex("^browser_")
+    private val WEB_PREFIX = Regex("^web_")
 
     const val MAX_TOOL_RENDER_CHARS = 20_000
 
@@ -78,7 +86,7 @@ internal object ToolJson {
         value: String,
         max: Int = 72,
     ): String {
-        val line = value.replace(Regex("\\s+"), " ").trim()
+        val line = value.replace(WHITESPACE_RUN, " ").trim()
 
         return if (line.length > max) "${line.take(max - 1)}…" else line
     }
@@ -183,20 +191,20 @@ internal object ToolJson {
             value
         }
 
-    fun stripAnsi(value: String): String = value.replace(Regex("\u001B\\[[0-9;]*m"), "")
+    fun stripAnsi(value: String): String = value.replace(ANSI_ESCAPE, "")
 
     fun stripDividerLines(value: String): String =
         value
             .split("\n")
-            .filter { !Regex("^[-=]{3,}\\s*$").matches(it.trim()) }
+            .filter { !DIVIDER_LINE.matches(it.trim()) }
             .joinToString("\n")
             .trim()
 
     fun cleanVisibleText(text: String): String =
         text
-            .replace(Regex("`{3,}"), "")
-            .replace(Regex("(?<=[\\p{L}\\p{N})\\].,!?:;\"'”’])\\[(?:\\d+(?:\\s*,\\s*\\d+)*)\\](?!\\()"), "")
-            .replace(Regex("\\[([^\\]]+)\\]\\(([^)\\s]+)\\)")) { m -> "${m.groupValues[1]} ${m.groupValues[2]}" }
+            .replace(CODE_FENCE, "")
+            .replace(FOOTNOTE_REFERENCE, "")
+            .replace(MARKDOWN_LINK) { m -> "${m.groupValues[1]} ${m.groupValues[2]}" }
 
     /** Find the result-item array behind common list keys or wrappers. */
     fun collectResultItems(value: JsonElement?): List<JsonElement> {
@@ -243,7 +251,10 @@ internal object ToolJson {
 
     /** Humanized generic title: "fact_store" → "Fact Store", sans browser_/web_ prefix. */
     fun titleForTool(name: String): String {
-        val normalized = name.replace(Regex("^browser_"), "").replace(Regex("^web_"), "")
+        val normalized =
+            name
+                .replace(BROWSER_PREFIX, "")
+                .replace(WEB_PREFIX, "")
 
         return normalized
             .split("_")

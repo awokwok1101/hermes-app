@@ -173,7 +173,9 @@ internal fun FullBleedAgentMessage(
 
             // Copy/Branch/Reply/Speaker and token/tps stats belong to the newest
             // assistant output only (showActionRow); earlier outputs keep just
-            // their content. The newest row stays visible while still streaming.
+            // their content. The row only appears once streaming has finished,
+            // so it never pops in mid-stream and gets pushed around by the
+            // next reveal tick.
             val showTokenStat =
                 messageStatsEnabled && showAssistantMessageTokens &&
                     message.tokenCount != null && message.tokenCount > 0
@@ -181,7 +183,7 @@ internal fun FullBleedAgentMessage(
                 messageStatsEnabled && showTokensPerSecond &&
                     TokenEstimator.isDisplayableTps(message.tps)
             AnimatedVisibility(
-                visible = showActionRow && message.content.isNotBlank(),
+                visible = showActionRow && !message.isStreaming && message.content.isNotBlank(),
                 enter =
                     fadeIn(animationSpec = tween(durationMillis = 180)) +
                         expandVertically(

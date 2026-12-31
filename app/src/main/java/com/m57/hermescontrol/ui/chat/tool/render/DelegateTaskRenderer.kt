@@ -156,12 +156,7 @@ internal object DelegateTaskRenderer : ToolRenderer {
         if (outcomes.isEmpty()) return baseView
         if (!content.contains("dispatched") || !content.contains("delegation_id")) return baseView
 
-        val root =
-            try {
-                OkHttpProvider.json.parseToJsonElement(content.trim()) as? JsonObject
-            } catch (_: Exception) {
-                null
-            } ?: return baseView
+        val root = parseRoot(content) ?: return baseView
         val embeddedName = ToolJson.firstString(root, listOf("name"))
         if (embeddedName.isNotEmpty() && embeddedName != "delegate_task") return baseView
         val rawArgs = root["args"]
@@ -182,6 +177,15 @@ internal object DelegateTaskRenderer : ToolRenderer {
         if (titles.isEmpty()) return baseView
 
         val handleEntries = parseHandleEntries(result)
+        // Index the outcomes once (O(outcomes)) instead of scanning the whole
+        // list per task row (O(tasks × outcomes)); later entries win, matching
+        // the previous lastOrNull semantics.
+        val outcomesByIndex = HashMap<Int, DelegationOutcome>(outcomes.size)
+        for (outcome in outcomes) {
+            if (sameDelegation(outcome.delegationId, callDelegationId)) {
+                outcomesByIndex[outcome.taskIndex] = outcome
+            }
+        }
         var matchedOutcomes = 0
         var done = 0
         var failed = 0
@@ -209,10 +213,7 @@ internal object DelegateTaskRenderer : ToolRenderer {
                             160,
                         )
                 } else {
-                    val outcome =
-                        outcomes.lastOrNull {
-                            it.taskIndex == index && sameDelegation(it.delegationId, callDelegationId)
-                        }
+                    val outcome = outcomesByIndex[index]
                     val normalized = outcome?.let { normalizeDelegationOutcomeStatus(it.status) }
                     if (normalized != null) {
                         matchedOutcomes++
@@ -295,4 +296,36 @@ internal object DelegateTaskRenderer : ToolRenderer {
             "cancelled", "canceled", "interrupted", "stopped" -> "interrupted"
             else -> "failed"
         }
+
+    private const val MAX_PARSED_ROOTS = 32
+
+    /** Boxes the parse result so non-JSON content is memoized as a miss too. */
+    private class ParsedRoot(
+        val root: JsonObject?,
+    )
+
+    /**
+     * Memo of the payload's parsed root object. [applyOutcomes] re-runs from
+     * composition whenever delegation outcomes change; reparsing the same
+     * payload every time is pure waste on the main thread. Keyed by the exact
+     * content string (same policy as ToolViewCache), LRU-bounded.
+     */
+    private val parsedRoots =
+        object : LinkedHashMap<String, ParsedRoot>(8, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ParsedRoot>): Boolean =
+                size > MAX_PARSED_ROOTS
+        }
+
+    private fun parseRoot(content: String): JsonObject? {
+        val trimmed = content.trim()
+        synchronized(parsedRoots) { parsedRoots[trimmed] }?.let { return it.root }
+        val root =
+            try {
+                OkHttpProvider.json.parseToJsonElement(trimmed) as? JsonObject
+            } catch (_: Exception) {
+                null
+            }
+        synchronized(parsedRoots) { parsedRoots[trimmed] = ParsedRoot(root) }
+        return root
+    }
 }

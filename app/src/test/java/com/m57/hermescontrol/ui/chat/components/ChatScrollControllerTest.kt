@@ -7,13 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
-import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -84,10 +82,9 @@ class ChatScrollControllerTest {
         }
 
     @Test
-    fun `user upward gesture cancels in-flight follow and counts new messages`() =
+    fun `user upward gesture pauses smooth follow and counts new messages`() =
         runTest(testDispatcher) {
             val listState = mockLazyListStateAtBottom()
-            coEvery { listState.scrollToItem(4, any()) } coAnswers { delay(1_000) }
             val controller = ChatScrollController(listState, this)
 
             controller.onTailChanged(tailKey = "first", messageCount = 1)
@@ -98,14 +95,15 @@ class ChatScrollControllerTest {
 
             assertFalse(controller.isFollowingBottom)
             assertEquals(1, controller.pendingCount)
-            coVerify(exactly = 1) { listState.scrollToItem(4, any()) }
+            // Already at the bottom (delta 0): smooth follow issues no coarse
+            // scroll commands at all, and while paused it must not scroll.
+            coVerify(exactly = 0) { listState.scrollToItem(any(), any()) }
         }
 
     @Test
-    fun `historical jump replaces an in-flight follow and leaves follow paused`() =
+    fun `historical jump leaves follow paused and scrolls to start`() =
         runTest(testDispatcher) {
             val listState = mockLazyListStateAtBottom()
-            coEvery { listState.scrollToItem(4, any()) } coAnswers { delay(1_000) }
             val controller = ChatScrollController(listState, this)
 
             controller.onTailChanged(tailKey = "tail", messageCount = 1)
@@ -118,7 +116,7 @@ class ChatScrollControllerTest {
         }
 
     @Test
-    fun `rapid tails replace older jobs rather than queueing scrolls`() =
+    fun `rapid tails while at bottom issue no coarse jumps`() =
         runTest(testDispatcher) {
             val listState = mockLazyListStateAtBottom()
             val controller = ChatScrollController(listState, this)
@@ -128,6 +126,19 @@ class ChatScrollControllerTest {
             advanceUntilIdle()
 
             assertTrue(controller.isFollowingBottom)
-            coVerify(exactly = 1) { listState.scrollToItem(4, any()) }
+            coVerify(exactly = 0) { listState.scrollToItem(any(), any()) }
         }
+
+    @Test
+    fun `bottom follow delta is zero when the bottom is within the viewport`() {
+        assertEquals(0, bottomFollowDeltaPx(900, 0, 1_000))
+        assertEquals(0, bottomFollowDeltaPx(1_000, 0, 1_000))
+        assertEquals(0, bottomFollowDeltaPx(900, 100, 1_000))
+    }
+
+    @Test
+    fun `bottom follow delta is the overflow below the viewport`() {
+        assertEquals(20, bottomFollowDeltaPx(1_020, 0, 1_000))
+        assertEquals(50, bottomFollowDeltaPx(950, 100, 1_000))
+    }
 }

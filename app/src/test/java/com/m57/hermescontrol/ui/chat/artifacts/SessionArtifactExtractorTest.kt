@@ -254,7 +254,7 @@ class SessionArtifactExtractorTest {
     }
 
     @Test
-    fun `anyMessageIdToLazyIndex resolves each tool row`() {
+    fun `anyMessageIdToLazyIndex resolves grouped tool rows to their timeline row`() {
         val messages =
             listOf(
                 ChatMessage(id = "u1", role = MessageRole.USER, content = "make images"),
@@ -264,9 +264,10 @@ class SessionArtifactExtractorTest {
             )
         val turns = groupIntoTurns(messages)
 
+        // Contiguous tools share one timeline row keyed by the first tool.
         assertEquals(0, anyMessageIdToLazyIndex(turns, "u1"))
         assertEquals(1, anyMessageIdToLazyIndex(turns, "t1"))
-        assertEquals(2, anyMessageIdToLazyIndex(turns, "t2"))
-        assertEquals(3, anyMessageIdToLazyIndex(turns, "a1"))
+        assertEquals(1, anyMessageIdToLazyIndex(turns, "t2"))
+        assertEquals(2, anyMessageIdToLazyIndex(turns, "a1"))
     }
 }

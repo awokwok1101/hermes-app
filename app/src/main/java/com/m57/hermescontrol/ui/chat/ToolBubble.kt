@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +63,6 @@ import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.tool.ToolView
 import com.m57.hermescontrol.ui.chat.tool.ToolViewBuilder
 import com.m57.hermescontrol.ui.chat.tool.ToolViewCache
-import com.m57.hermescontrol.ui.chat.tool.render.DelegateTaskRenderer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.m57.hermescontrol.ui.common.ExpressiveIconButton as IconButton
@@ -143,22 +143,23 @@ internal fun ToolBubble(
     delegationOutcomes: List<DelegationOutcome> = emptyList(),
     onImageClick: ((ImageViewerModel) -> Unit)? = null,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    var showRawJson by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable(message.id) { mutableStateOf(false) }
+    var showRawJson by rememberSaveable(message.id) { mutableStateOf(false) }
     val baseView =
         remember(message.content, message.toolName, message.isToolRunning) {
             ToolViewCache.getOrParse(message.content, message.toolName, message.isToolRunning)
         }
+    // Outcome overlay goes through the cache so repeated recompositions (and
+    // prewarmed background parses) never re-run applyOutcomes on the main
+    // thread; a cache miss computes exactly like the direct call did.
     val view =
-        remember(baseView, message.content, message.toolName, delegationOutcomes) {
-            val isDelegateTask =
-                message.toolName == "delegate_task" ||
-                    (message.toolName == null && message.content.contains("delegation_id"))
-            if (baseView != null && isDelegateTask && delegationOutcomes.isNotEmpty()) {
-                DelegateTaskRenderer.applyOutcomes(message.content, baseView, delegationOutcomes)
-            } else {
-                baseView
-            }
+        remember(baseView, message.content, message.toolName, message.isToolRunning, delegationOutcomes) {
+            ToolViewCache.getOrApplyOutcomes(
+                message.content,
+                message.toolName,
+                message.isToolRunning,
+                delegationOutcomes,
+            ) ?: baseView
         }
     val disclosure =
         stringResource(
@@ -213,11 +214,31 @@ private fun ToolCollapsedRow(
     val statusColors = LocalHermesStatusColors.current
     val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val progress = message.progressPreview?.takeIf { message.isToolRunning && it.isNotBlank() }
-    val summary = progress ?: view?.let { composeToolSummaryLine(it, message.toolName) }
+    // The summary line and highlighted strings are rebuilt on every
+    // recomposition while scrolling past a card; memoize them per input so
+    // re-entering the viewport is allocation-free.
+    val summary =
+        remember(progress, view, message.toolName) {
+            progress ?: view?.let { composeToolSummaryLine(it, message.toolName) }
+        }
     val riskData = message.toolOutputRiskData
     val showRisk =
         riskData != null &&
             (riskData.risk == "medium" || riskData.risk == "high" || riskData.redacted)
+    val fallbackToolName = stringResource(R.string.chat_tool_fallback)
+    val nameText =
+        remember(view, message.toolName, fallbackToolName, searchQuery, isCurrentMatch, statusColors) {
+            buildHighlightedString(
+                view?.serverDisplayName ?: message.toolName ?: fallbackToolName,
+                searchQuery,
+                isCurrentMatch,
+                statusColors,
+            )
+        }
+    val summaryText =
+        remember(summary, searchQuery, isCurrentMatch, statusColors) {
+            summary?.let { buildHighlightedString(it, searchQuery, isCurrentMatch, statusColors) }
+        }
 
     Row(
         modifier =
@@ -237,13 +258,7 @@ private fun ToolCollapsedRow(
             statusColors = statusColors,
         )
         Text(
-            text =
-                buildHighlightedString(
-                    view?.serverDisplayName ?: message.toolName ?: stringResource(R.string.chat_tool_fallback),
-                    searchQuery,
-                    isCurrentMatch,
-                    statusColors,
-                ),
+            text = nameText,
             style =
                 MaterialTheme.typography.labelMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface,
@@ -254,7 +269,7 @@ private fun ToolCollapsedRow(
         )
         if (summary != null) {
             Text(
-                text = buildHighlightedString(summary, searchQuery, isCurrentMatch, statusColors),
+                text = summaryText ?: AnnotatedString(summary),
                 style =
                     MaterialTheme.typography.bodySmall.copy(
                         color = contentColor,

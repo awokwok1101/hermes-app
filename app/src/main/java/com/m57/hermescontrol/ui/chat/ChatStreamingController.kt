@@ -28,6 +28,23 @@ class ChatStreamingController(
 
     private fun nowMs(): Long = System.nanoTime() / 1_000_000L
 
+    /**
+     * Wall-clock ms of the last streamed delta (token/thinking/reasoning).
+     * The ViewModel idle watchdog reads this: when typing state is still on
+     * but no delta has arrived for [ChatViewModel.STREAM_IDLE_WATCHDOG_MS],
+     * the tail is retired instead of leaving "Menunggu respons…" hanging.
+     */
+    @Volatile
+    var lastStreamActivityMs: Long = 0L
+        private set
+
+    /** Milliseconds since the last streamed delta (0 right after a reset). */
+    fun idleMs(): Long {
+        val last = lastStreamActivityMs
+        if (last <= 0L) return 0L
+        return (nowMs() - last).coerceAtLeast(0L)
+    }
+
     private val tokens = StreamingBuffer(scope, FLUSH_INTERVAL_MS, ::nowMs, ::flushTokens)
     private val thinking = StreamingBuffer(scope, FLUSH_INTERVAL_MS, ::nowMs, ::flushThinking)
     private val reasoning = StreamingBuffer(scope, FLUSH_INTERVAL_MS, ::nowMs, ::flushReasoning)
@@ -38,6 +55,7 @@ class ChatStreamingController(
      * ToolStart, ClarifyRequest, session switches, and interrupt handling.
      */
     fun resetStreaming() {
+        lastStreamActivityMs = nowMs()
         reasoning.flushPending()
         tokens.clear()
         thinking.clear()
@@ -98,6 +116,7 @@ class ChatStreamingController(
     fun handleMessageToken(event: WsEvent.MessageToken) {
         if (!isCurrentSession(event.sessionId)) return
 
+        if (event.token.isNotEmpty()) lastStreamActivityMs = nowMs()
         tokens.append(event.token, isTestEnvironment())
     }
 
@@ -141,6 +160,7 @@ class ChatStreamingController(
             streamingState.update { it.copy(isThinking = false, thinkingText = "") }
             return
         }
+        lastStreamActivityMs = nowMs()
         thinking.append(event.token, isTestEnvironment())
     }
 
@@ -156,6 +176,7 @@ class ChatStreamingController(
     fun handleReasoningDelta(event: WsEvent.ReasoningDelta) {
         if (!isCurrentSession(event.sessionId)) return
 
+        if (event.token.isNotEmpty()) lastStreamActivityMs = nowMs()
         reasoning.append(event.token, isTestEnvironment())
     }
 

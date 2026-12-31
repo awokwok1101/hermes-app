@@ -197,6 +197,18 @@ fun UserBubble(
                             var isExpanded by remember(message.id) { mutableStateOf(false) }
                             Column(modifier = Modifier.animateContentSize()) {
                                 SelectionContainer {
+                                    val typography = MaterialTheme.typography
+                                    val baseUserStyle =
+                                        remember(typography, isRtl) {
+                                            typography.bodyMedium.copy(
+                                                textDirection =
+                                                    if (isRtl) {
+                                                        TextDirection.Rtl
+                                                    } else {
+                                                        TextDirection.Ltr
+                                                    },
+                                            )
+                                        }
                                     Text(
                                         text = highlightedText,
                                         color = userBubbleTextColor,
@@ -205,15 +217,7 @@ fun UserBubble(
                                         style =
                                             rememberCustomTextStyle(
                                                 target = CustomFontTarget.CHAT_USER,
-                                                base =
-                                                    MaterialTheme.typography.bodyMedium.copy(
-                                                        textDirection =
-                                                            if (isRtl) {
-                                                                TextDirection.Rtl
-                                                            } else {
-                                                                TextDirection.Ltr
-                                                            },
-                                                    ),
+                                                base = baseUserStyle,
                                             ),
                                     )
                                 }

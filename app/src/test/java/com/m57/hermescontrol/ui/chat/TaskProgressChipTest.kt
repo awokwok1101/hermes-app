@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.chat
 import com.m57.hermescontrol.ui.chat.components.buildTodoTree
 import com.m57.hermescontrol.ui.chat.components.computeChipDisplay
 import com.m57.hermescontrol.ui.chat.components.flattenTodoTree
+import com.m57.hermescontrol.ui.chat.components.shouldShowProgressChip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,6 +59,35 @@ class TaskProgressChipTest {
         assertEquals(2, hydrated.size)
         assertEquals("second", hydrated[1].content)
         assertEquals(true, hydrated[1].isInProgress)
+    }
+
+    private fun subagent(
+        status: String?,
+        type: String = "subagent.progress",
+    ) = SubagentIndicator(type = type, status = status, subagentId = "sub-1")
+
+    @Test
+    fun `queued subagent is visible and counts as active from spawn`() {
+        val queued = subagent(status = "queued", type = "subagent.spawn_requested")
+        assertTrue(shouldShowProgressChip(emptyList(), listOf(queued)))
+        val display = computeChipDisplay(emptyList(), listOf(queued))
+        assertEquals(1, display.activeAgents)
+        assertEquals(0, display.failedAgents)
+    }
+
+    @Test
+    fun `failed subagent stays visible with a failed count so its error is reachable`() {
+        val failed = subagent(status = "failed", type = "subagent.complete")
+        assertTrue(shouldShowProgressChip(emptyList(), listOf(failed)))
+        val display = computeChipDisplay(emptyList(), listOf(failed))
+        assertEquals(0, display.activeAgents)
+        assertEquals(1, display.failedAgents)
+    }
+
+    @Test
+    fun `completed or cancelled only subagents hide the chip`() {
+        assertFalse(shouldShowProgressChip(emptyList(), listOf(subagent(status = "completed"))))
+        assertFalse(shouldShowProgressChip(emptyList(), listOf(subagent(status = "cancelled"))))
     }
 
     @Test

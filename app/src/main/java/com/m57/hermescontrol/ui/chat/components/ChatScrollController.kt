@@ -46,6 +46,11 @@ class ChatScrollController(
     private val listState: LazyListState,
     internal val scope: CoroutineScope,
 ) {
+    private companion object {
+        // Tail follow consumes the exact overflow delta per flush (no timed
+        // chase animation), so no animation constants are needed here.
+    }
+
     /** True while the reader is pinned at (or within tolerance of) the bottom. */
     var isFollowingBottom by mutableStateOf(true)
         private set
@@ -119,10 +124,11 @@ class ChatScrollController(
         lastMessageCount = messageCount
         lastTailKey = tailKey
         if (isFollowingBottom) {
-            // Pin instantly so rapid streamed tokens don't queue competing
-            // animations; the reader stays glued to the growing tail.
-            // Use layout-aware scrolling to survive the Compose layout race.
-            launchScroll { scrollToBottomAwaitingLayout() }
+            // Follow the growing tail by consuming exactly the new height
+            // delta (see followTailSmooth). Newer tails replace the in-flight
+            // scroll via launchScroll, so the reader chases the tail without
+            // queued competing animations or a coarse jump-to-end per token.
+            launchScroll { followTailSmooth() }
         } else {
             pendingCount += newMessages
         }
@@ -152,6 +158,53 @@ class ChatScrollController(
             yield()
             listState.scrollToBottom(animated = animated)
         }
+    }
+
+    /**
+     * Tail follow for growing content (streaming tokens): after layout
+     * settles, scroll the exact distance the bottom overflowed the viewport —
+     * instantly, with no animation.
+     *
+     * The previously used 140 ms chase animation restarted on every tail
+     * flush, so rapid streaming rubber-banded behind the content and the tail
+     * appeared to jump in coarse blocks. Here, when the last item is already
+     * (even partially) visible we never re-align its top — we scroll the
+     * exact [bottomFollowDeltaPx] delta, so motion tracks content growth 1:1
+     * and each flush consumes at most the height the content actually grew.
+     * When the last item is not laid out/visible yet (new message below the
+     * fold) we place it first with an instant `scrollToItem`, then consume
+     * any remaining overflow. A newer tail replaces this job instead of
+     * racing it; an upward user gesture cancels it via [pauseFollowing].
+     * Follow only ever runs while [isFollowingBottom] holds (the reader was
+     * pinned at the bottom), so paused readers are never dragged down.
+     */
+    private suspend fun followTailSmooth() {
+        // Yield twice: first for recomposition, second for layout (same race
+        // as scrollToBottomAwaitingLayout).
+        yield()
+        yield()
+        val initialInfo = listState.layoutInfo
+        if (initialInfo.totalItemsCount == 0) return
+        val lastIndex = initialInfo.totalItemsCount - 1
+        val lastAlreadyVisible =
+            initialInfo.visibleItemsInfo.any { it.index == lastIndex }
+        if (!lastAlreadyVisible) {
+            listState.scrollToItem(lastIndex)
+        }
+        val info = listState.layoutInfo
+        if (info.totalItemsCount == 0) return
+        val item =
+            info.visibleItemsInfo.firstOrNull { it.index == info.totalItemsCount - 1 } ?: return
+        val delta =
+            bottomFollowDeltaPx(
+                lastItemBottomPx = item.offset + item.size,
+                afterContentPaddingPx = info.afterContentPadding,
+                viewportEndOffsetPx = info.viewportEndOffset,
+            )
+        if (delta <= 0) return
+        // Instant, delta-sized: each flush consumes exactly the height the
+        // content grew, so the bottom stays pinned without animation lag.
+        listState.scroll { scrollBy(delta.toFloat()) }
     }
 
     /** Force-follow to the bottom (session switch / explicit send). Clears unread. */
@@ -237,6 +290,18 @@ fun tailContentKey(
         subagentIndicators.size,
         clarifyRequest?.hashCode() ?: 0,
     )
+
+/**
+ * Pixels the last item's bottom overflows the viewport (0 when already at the
+ * bottom). Pure projection of the follow delta so unit tests can cover the
+ * smooth-follow math without a Compose host. Mirrors the remaining-gap
+ * formula in [scrollToBottom].
+ */
+internal fun bottomFollowDeltaPx(
+    lastItemBottomPx: Int,
+    afterContentPaddingPx: Int,
+    viewportEndOffsetPx: Int,
+): Int = (lastItemBottomPx + afterContentPaddingPx - viewportEndOffsetPx).coerceAtLeast(0)
 
 /**
  * Continuous bottom-follow tracker derived from [LazyListState]: true when the

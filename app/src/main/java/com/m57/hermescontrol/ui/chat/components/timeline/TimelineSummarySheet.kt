@@ -420,18 +420,22 @@ private fun PlainDetailCard(
                     if (isError) statusColors.warning.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
                 ),
         ) {
-            val codeStyle =
-                rememberCustomTextStyle(
-                    target = CustomFontTarget.TOOL_IO,
-                    base =
-                        MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 12.5.sp,
-                            lineHeight = 17.5.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            lineBreak = LineBreak.Simple,
-                        ),
-                )
+            // The base style is built once per composition instead of inline
+            // in the remember key, where a fresh copy per recomposition would
+            // defeat both remember and the global style memo.
+            val typography = MaterialTheme.typography
+            val surfaceColor = MaterialTheme.colorScheme.onSurface
+            val baseIoStyle =
+                remember(typography, surfaceColor) {
+                    typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.5.sp,
+                        color = surfaceColor,
+                        lineBreak = LineBreak.Simple,
+                    )
+                }
+            val codeStyle = rememberCustomTextStyle(target = CustomFontTarget.TOOL_IO, base = baseIoStyle)
             if (content != null) {
                 Text(
                     text = content,

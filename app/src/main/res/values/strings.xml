@@ -2221,6 +2221,10 @@
         <item quantity="one">%1$d agent running</item>
         <item quantity="other">%1$d agents running</item>
     </plurals>
+    <plurals name="task_progress_agent_failed">
+        <item quantity="one">%1$d agent failed</item>
+        <item quantity="other">%1$d agents failed</item>
+    </plurals>
     <plurals name="task_progress_processes">
         <item quantity="one">%1$d process</item>
         <item quantity="other">%1$d processes</item>

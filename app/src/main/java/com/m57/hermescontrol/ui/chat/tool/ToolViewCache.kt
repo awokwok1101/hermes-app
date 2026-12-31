@@ -1,6 +1,8 @@
 package com.m57.hermescontrol.ui.chat.tool
 
+import com.m57.hermescontrol.data.model.DelegationOutcome
 import com.m57.hermescontrol.ui.chat.parseToolOutput
+import com.m57.hermescontrol.ui.chat.tool.render.DelegateTaskRenderer
 
 /**
  * Bounded memo of parsed tool payloads (issue #1327).
@@ -53,9 +55,55 @@ internal object ToolViewCache {
         getOrParse(content, toolName, isRunning)
     }
 
+    private data class OutcomeKey(
+        val content: String,
+        val toolName: String?,
+        val isRunning: Boolean,
+        val outcomes: List<DelegationOutcome>,
+    )
+
+    /** Bounded memo of outcome-overlaid delegate views (few live delegations at a time). */
+    private val outcomeEntries =
+        object : LinkedHashMap<OutcomeKey, Entry>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<OutcomeKey, Entry>): Boolean = size > 128
+        }
+
+    /**
+     * [ToolView] for a delegate_task payload with [DelegationOutcome]s
+     * overlaid, memoized like [getOrParse]. Composition normally hits the
+     * cache because the ViewModel [prewarmWithOutcomes]s on a background
+     * dispatcher whenever outcomes change; a miss computes synchronously
+     * exactly like before, so the rendered result never changes.
+     */
+    fun getOrApplyOutcomes(
+        content: String,
+        toolName: String?,
+        isRunning: Boolean,
+        outcomes: List<DelegationOutcome>,
+    ): ToolView? {
+        if (outcomes.isEmpty()) return getOrParse(content, toolName, isRunning)
+        val key = OutcomeKey(content, toolName, isRunning, outcomes)
+        synchronized(outcomeEntries) { outcomeEntries[key] }?.let { return it.view }
+        val baseView = getOrParse(content, toolName, isRunning) ?: return null
+        val view = DelegateTaskRenderer.applyOutcomes(content, baseView, outcomes)
+        synchronized(outcomeEntries) { outcomeEntries[key] = Entry(view) }
+        return view
+    }
+
+    /** Background-parse the outcome-overlaid view so composition reads a hit. */
+    fun prewarmWithOutcomes(
+        content: String,
+        toolName: String?,
+        isRunning: Boolean,
+        outcomes: List<DelegationOutcome>,
+    ) {
+        getOrApplyOutcomes(content, toolName, isRunning, outcomes)
+    }
+
     internal fun size(): Int = synchronized(entries) { entries.size }
 
     internal fun clear() {
         synchronized(entries) { entries.clear() }
+        synchronized(outcomeEntries) { outcomeEntries.clear() }
     }
 }

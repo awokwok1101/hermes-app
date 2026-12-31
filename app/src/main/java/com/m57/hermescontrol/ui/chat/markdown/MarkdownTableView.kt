@@ -1,6 +1,7 @@
 package com.m57.hermescontrol.ui.chat.markdown
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,10 +13,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -93,46 +101,39 @@ fun MarkdownTable(
                 } else {
                     Modifier
                 }
-
-            Column(
-                modifier =
+            // Stable intrinsic column widths above; the inline-end edge fade
+            // is viewport-level (outside the scrolling content) and only
+            // shows while more content sits beyond that edge.
+            val canScrollForward by remember(scrollState) { derivedStateOf { scrollState.canScrollForward } }
+            val fadeDensity = LocalDensity.current
+            val fadeWidthPx =
+                remember(fadeDensity) { with(fadeDensity) { MarkdownTableLayout.RIGHT_EDGE_FADE_WIDTH.toPx() } }
+            val fadeModifier =
+                if (layoutResult.requiresScroll && canScrollForward) {
+                    Modifier.tableInlineEndFade(
+                        fadeColor = textColor,
+                        fadeWidthPx = fadeWidthPx,
+                        fadeAtLeft = tableDirection == LayoutDirection.Rtl,
+                    )
+                } else {
                     Modifier
-                        .fillMaxWidth()
-                        .then(scrollModifier),
-            ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    block.header.forEachIndexed { idx, cell ->
-                        MarkdownInlineText(
-                            text = cell,
-                            textColor = textColor,
-                            latexMeasurer = latexMeasurer,
-                            style =
-                                headerStyle.copy(
-                                    textAlign = tableTextAlign(alignments.getOrNull(idx)),
-                                ),
-                            searchQuery = searchQuery,
-                            isCurrentMatch = isCurrentMatch,
-                            linkColor = linkColor,
-                            highlights = highlights,
-                            modifier =
-                                Modifier
-                                    .width(columnWidths[idx])
-                                    .testTag("markdown_table_header_$idx")
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                        )
-                    }
                 }
-                HorizontalDivider(thickness = 0.8.dp, color = textColor.copy(alpha = 0.28f))
-                // Body rows
-                block.rows.forEachIndexed { rowIndex, row ->
+
+            Box(modifier = Modifier.fillMaxWidth().then(fadeModifier)) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .then(scrollModifier),
+                ) {
                     Row(verticalAlignment = Alignment.Top) {
-                        row.forEachIndexed { idx, cell ->
+                        block.header.forEachIndexed { idx, cell ->
                             MarkdownInlineText(
                                 text = cell,
                                 textColor = textColor,
                                 latexMeasurer = latexMeasurer,
                                 style =
-                                    cellStyle.copy(
+                                    headerStyle.copy(
                                         textAlign = tableTextAlign(alignments.getOrNull(idx)),
                                     ),
                                 searchQuery = searchQuery,
@@ -142,19 +143,86 @@ fun MarkdownTable(
                                 modifier =
                                     Modifier
                                         .width(columnWidths[idx])
-                                        .testTag("markdown_table_cell_${rowIndex}_$idx")
+                                        .testTag("markdown_table_header_$idx")
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                             )
                         }
                     }
-                    if (rowIndex < block.rows.lastIndex) {
-                        HorizontalDivider(thickness = 0.6.dp, color = textColor.copy(alpha = 0.18f))
+                    HorizontalDivider(thickness = 0.8.dp, color = textColor.copy(alpha = 0.28f))
+                    // Body rows
+                    block.rows.forEachIndexed { rowIndex, row ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            row.forEachIndexed { idx, cell ->
+                                MarkdownInlineText(
+                                    text = cell,
+                                    textColor = textColor,
+                                    latexMeasurer = latexMeasurer,
+                                    style =
+                                        cellStyle.copy(
+                                            textAlign = tableTextAlign(alignments.getOrNull(idx)),
+                                        ),
+                                    searchQuery = searchQuery,
+                                    isCurrentMatch = isCurrentMatch,
+                                    linkColor = linkColor,
+                                    highlights = highlights,
+                                    modifier =
+                                        Modifier
+                                            .width(columnWidths[idx])
+                                            .testTag("markdown_table_cell_${rowIndex}_$idx")
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                )
+                            }
+                        }
+                        if (rowIndex < block.rows.lastIndex) {
+                            HorizontalDivider(thickness = 0.6.dp, color = textColor.copy(alpha = 0.18f))
+                        }
                     }
                 }
             }
         }
     }
 }
+
+/**
+ * Inline-end viewport fade ([BlendMode.DstIn] mask on an offscreen layer).
+ * Applied to the non-scrolling viewport box so the gradient is sized to the
+ * visible width, not the (wider) scrolling content. [fadeAtLeft] mirrors it
+ * for RTL tables, whose inline end is the left edge.
+ */
+private fun Modifier.tableInlineEndFade(
+    fadeColor: Color,
+    fadeWidthPx: Float,
+    fadeAtLeft: Boolean,
+): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (size.width > 0f && fadeWidthPx > 0f) {
+                val opaque = fadeColor.copy(alpha = 1f)
+                val clear = fadeColor.copy(alpha = 0f)
+                if (fadeAtLeft) {
+                    drawRect(
+                        brush =
+                            Brush.horizontalGradient(
+                                colors = listOf(clear, opaque),
+                                startX = 0f,
+                                endX = fadeWidthPx.coerceAtMost(size.width),
+                            ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                } else {
+                    drawRect(
+                        brush =
+                            Brush.horizontalGradient(
+                                colors = listOf(opaque, clear),
+                                startX = (size.width - fadeWidthPx).coerceAtLeast(0f),
+                                endX = size.width,
+                            ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                }
+            }
+        }
 
 private fun tableTextAlign(align: TableAlign?): TextAlign =
     when (align) {

@@ -22,13 +22,15 @@ class FullBleedItemKeysTest {
                     ChatMessage("s", MessageRole.SYSTEM, "event"),
                 ),
             )
-        assertEquals(listOf("user-u", "reasoning-a", "tool-t", "prose-a", "sys-s"), fullBleedItemKeys(turns))
-        assertEquals(mapOf("u" to 0, "a" to 3), messageIdToLazyIndex(turns))
-        assertEquals(mapOf("u" to 2, "a" to 5), messageIdToLazyIndex(turns, leadingItems = 2))
+        // Tool rows and the reasoning that follows them group into ONE
+        // timeline row (id = first step's message id); empty prose emits none.
+        assertEquals(listOf("user-u", "timeline-t", "prose-a", "sys-s"), fullBleedItemKeys(turns))
+        assertEquals(mapOf("u" to 0, "a" to 2), messageIdToLazyIndex(turns))
+        assertEquals(mapOf("u" to 2, "a" to 4), messageIdToLazyIndex(turns, leadingItems = 2))
     }
 
     @Test
-    fun searchTargetsResolveHoistedReasoningAndToolRows() {
+    fun searchTargetsResolveTimelineGroupsAndProseRows() {
         val messages =
             listOf(
                 ChatMessage("u", MessageRole.USER, "question"),
@@ -37,13 +39,14 @@ class FullBleedItemKeysTest {
             )
         val turns = groupIntoTurns(messages)
 
+        // Reasoning and tool hits resolve to the owning timeline row.
         assertEquals(1, searchMatchToLazyIndex(turns, messages, SearchMatch(2, 0, SearchTarget.REASONING)))
-        assertEquals(2, searchMatchToLazyIndex(turns, messages, SearchMatch(1, 0, SearchTarget.TOOL)))
-        assertEquals(3, searchMatchToLazyIndex(turns, messages, SearchMatch(2, 0)))
+        assertEquals(1, searchMatchToLazyIndex(turns, messages, SearchMatch(1, 0, SearchTarget.TOOL)))
+        assertEquals(2, searchMatchToLazyIndex(turns, messages, SearchMatch(2, 0)))
     }
 
     @Test
-    fun secondaryReasoningResolvesToItsProseRow() {
+    fun secondaryReasoningResolvesToItsTimelineRow() {
         val messages =
             listOf(
                 ChatMessage("a1", MessageRole.ASSISTANT, "one", reasoningText = "first"),
@@ -53,13 +56,13 @@ class FullBleedItemKeysTest {
         val keys = fullBleedItemKeys(turns)
 
         assertEquals(
-            keys.indexOf("prose-a2"),
+            keys.indexOf("timeline-reasoning-a2"),
             searchMatchToLazyIndex(turns, messages, SearchMatch(1, 0, SearchTarget.REASONING)),
         )
     }
 
     @Test
-    fun consecutiveToolsKeepExactSearchAndProseIndices() {
+    fun consecutiveToolsGroupIntoOneTimelineRowWithExactIndices() {
         val messages =
             listOf(
                 ChatMessage("u", MessageRole.USER, "question"),
@@ -68,19 +71,19 @@ class FullBleedItemKeysTest {
                 ChatMessage("a", MessageRole.ASSISTANT, "answer", reasoningText = "thinking"),
             )
         val turns = groupIntoTurns(messages)
-        assertEquals(
-            listOf("user-u", "reasoning-a", "tool-t1", "tool-t2", "prose-a"),
-            fullBleedItemKeys(turns),
-        )
-        assertEquals(3, searchMatchToLazyIndex(turns, messages, SearchMatch(2, 0, SearchTarget.TOOL)))
-        assertEquals(4, messageIdToLazyIndex(turns)["a"])
+        // t1 and t2 are contiguous, so they share one timeline row keyed by
+        // the first tool's id; the prose row follows it directly.
+        assertEquals(listOf("user-u", "timeline-t1", "prose-a"), fullBleedItemKeys(turns))
+        assertEquals(1, searchMatchToLazyIndex(turns, messages, SearchMatch(2, 0, SearchTarget.TOOL)))
+        assertEquals(2, messageIdToLazyIndex(turns)["a"])
     }
 
     @Test
     fun toolMilestonesAreUnchangedByTurns() {
         val tools = (1..12).map { ChatMessage("t$it", MessageRole.TOOL, "output") }
         val turns = groupIntoTurns(tools)
-        assertEquals(12, fullBleedItemKeys(turns).size)
+        // All twelve contiguous tools share ONE timeline row.
+        assertEquals(1, fullBleedItemKeys(turns).size)
         assertEquals(mapOf("t5" to 5, "t10" to 10), toolCallMilestones(tools))
     }
 
@@ -91,9 +94,10 @@ class FullBleedItemKeysTest {
             (0..149).map {
                 ChatMessage("old-$it", MessageRole.ASSISTANT, "answer", reasoningText = "thinking")
             }
-        assertEquals(listOf("tool-live-tool"), fullBleedItemKeys(groupIntoTurns(listOf(tool))))
+        assertEquals(listOf("timeline-live-tool"), fullBleedItemKeys(groupIntoTurns(listOf(tool))))
         val keys = fullBleedItemKeys(groupIntoTurns(older + tool))
-        assertEquals("reasoning-old-0", keys.first())
-        assertEquals(151, keys.indexOf("tool-live-tool"))
+        assertEquals("timeline-reasoning-old-0", keys.first())
+        // 150 reasoning rows + 150 prose rows, then the tool's timeline row.
+        assertEquals(300, keys.indexOf("timeline-live-tool"))
     }
 }

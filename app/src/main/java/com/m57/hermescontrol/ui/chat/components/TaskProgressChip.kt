@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m57.hermescontrol.R
 import com.m57.hermescontrol.data.model.ProcessInfo
+import com.m57.hermescontrol.theme.LocalHermesStatusColors
 import com.m57.hermescontrol.ui.chat.SubagentIndicator
 import com.m57.hermescontrol.ui.chat.TodoItem
 import com.m57.hermescontrol.ui.common.ExpressiveCircularProgressIndicator as CircularProgressIndicator
@@ -108,6 +110,16 @@ internal fun TaskProgressChip(
                         ),
                     )
                 }
+                if (display.failedAgents > 0) {
+                    if (isNotEmpty()) append(" · ")
+                    append(
+                        pluralStringResource(
+                            R.plurals.task_progress_agent_failed,
+                            display.failedAgents,
+                            display.failedAgents,
+                        ),
+                    )
+                }
             }
 
         Surface(
@@ -126,11 +138,25 @@ internal fun TaskProgressChip(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                if (display.failedAgents > 0 && display.activeAgents == 0 && !display.hasTodos &&
+                    display.runningProcesses == 0
+                ) {
+                    // Nothing is actively running; surface the failure instead
+                    // of a misleading spinner. Tapping opens the sheet with
+                    // the subagent's error logs and transcript.
+                    Icon(
+                        imageVector = Icons.Filled.ErrorOutline,
+                        contentDescription = null,
+                        tint = LocalHermesStatusColors.current.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
@@ -171,6 +197,7 @@ internal data class ChipDisplay(
     val activeAgents: Int,
     val runningProcesses: Int = 0,
     val activeToolName: String? = null,
+    val failedAgents: Int = 0,
 )
 
 internal fun computeChipDisplay(
@@ -189,7 +216,10 @@ internal fun computeChipDisplay(
         }
     val currentTaskNumber = if (selectedIndex >= 0) selectedIndex + 1 else todos.count { it.isCompleted }
     val selected = if (selectedIndex >= 0) todos[selectedIndex] else null
-    val runningIndicators = indicators.filter { it.isRunning }
+    // Queued (spawn_requested, not yet started) subagents count as active so
+    // the chip appears from the moment a subagent is spawned, not only once
+    // its first progress event lands.
+    val runningIndicators = indicators.filter { it.isRunning || it.isQueued }
     val activeAgents = runningIndicators.size
     val activeToolName = if (activeAgents == 1) runningIndicators.first().latestToolName else null
     return ChipDisplay(
@@ -200,13 +230,16 @@ internal fun computeChipDisplay(
         activeAgents = activeAgents,
         runningProcesses = processes.count { it.isRunning },
         activeToolName = activeToolName,
+        failedAgents = indicators.count { it.isFailed },
     )
 }
 
 /**
  * Whether the chip should be visible: there is at least one unfinished,
- * non-cancelled todo, or a subagent is still running. Cancelled/completed-only
- * state hides it.
+ * non-cancelled todo, a subagent is queued/running, a subagent has failed
+ * (kept visible so its error stays reachable from the chip until the next
+ * turn clears terminal indicators), or a background process is running.
+ * Completed/cancelled-only state hides it.
  */
 internal fun shouldShowProgressChip(
     todos: List<TodoItem>,
@@ -214,5 +247,5 @@ internal fun shouldShowProgressChip(
     processes: List<ProcessInfo> = emptyList(),
 ): Boolean =
     todos.any { !it.isCompleted && !it.isCancelled } ||
-        indicators.any { it.isRunning } ||
+        indicators.any { it.isRunning || it.isQueued || it.isFailed } ||
         processes.any { it.isRunning }

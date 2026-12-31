@@ -589,9 +589,11 @@ class ChatPagingMergeTest {
             )
         val mapped = applyServerPage(emptyList(), rows)
         assertEquals(listOf("first trace", "second trace"), mapped.map { it.reasoningText }.filter { it.isNotBlank() })
+        // Both reasoning-only rows and the tool between them group into ONE
+        // timeline row (no prose separates them).
         assertEquals(
-            listOf("reasoning-rest-session-100", "reasoning-rest-session-200"),
-            fullBleedItemKeys(groupIntoTurns(mapped)).filter { it.startsWith("reasoning-") },
+            listOf("timeline-reasoning-rest-session-100"),
+            fullBleedItemKeys(groupIntoTurns(mapped)).filter { it.startsWith("timeline-reasoning-") },
         )
         assertEquals(1, fullBleedItemKeys(groupIntoTurns(mapped)).count { it.startsWith("prose-") })
     }
@@ -620,7 +622,7 @@ class ChatPagingMergeTest {
             assertEquals("completion-200", current.last().completionId)
             assertEquals("rest-session-200", current.last().canonicalRestId)
             assertEquals(
-                listOf("reasoning-rest-session-100", "prose-uuid-answer"),
+                listOf("timeline-reasoning-rest-session-100", "prose-uuid-answer"),
                 fullBleedItemKeys(groupIntoTurns(current)),
             )
         }
@@ -1181,7 +1183,7 @@ class ChatPagingMergeTest {
         assertEquals(listOf("boundary trace", ""), messages.map { it.reasoningText })
         assertEquals(listOf("", "Done"), messages.map { it.content })
         assertEquals(
-            listOf("reasoning-rest-session-100", "prose-rest-session-200"),
+            listOf("timeline-reasoning-rest-session-100", "prose-rest-session-200"),
             fullBleedItemKeys(groupIntoTurns(messages)),
         )
     }

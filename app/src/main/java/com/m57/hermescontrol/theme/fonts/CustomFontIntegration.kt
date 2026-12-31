@@ -77,8 +77,32 @@ fun rememberCustomTextStyle(
 ): TextStyle {
     val context = LocalContext.current
     val state = LocalCustomFontsState.current
-    return remember(state, target, base) {
-        val cfg = state.effectiveConfigFor(target)
-        applyFontConfig(context, state, cfg, base)
+    // Items entering the viewport after recycling start with fresh remember
+    // slots; a process-wide memo keyed by the full inputs (including the
+    // application context, never the activity, to avoid leaks) makes
+    // re-entry a hit instead of re-running applyFontConfig (and its Typeface
+    // resolution) on the main thread.
+    val memoKey = ResolvedStyleKey(context.applicationContext, state, target, base)
+    return remember(context, state, target, base) {
+        synchronized(resolvedStyles) { resolvedStyles[memoKey] }
+            ?: applyFontConfig(context, state, state.effectiveConfigFor(target), base).also { resolved ->
+                synchronized(resolvedStyles) { resolvedStyles[memoKey] = resolved }
+            }
     }
 }
+
+/** Bounded memo of resolved styles per (context, state, target, base) combination. */
+private val resolvedStyles =
+    object : LinkedHashMap<ResolvedStyleKey, TextStyle>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ResolvedStyleKey, TextStyle>): Boolean =
+            size > MAX_RESOLVED_STYLES
+    }
+
+private const val MAX_RESOLVED_STYLES = 256
+
+private data class ResolvedStyleKey(
+    val context: Context,
+    val state: CustomFontsState,
+    val target: CustomFontTarget,
+    val base: TextStyle,
+)

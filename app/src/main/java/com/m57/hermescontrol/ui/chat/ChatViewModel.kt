@@ -1457,6 +1457,83 @@ class ChatViewModel(
                     }
                 }
         }
+
+        // Same for delegation-outcome overlays: whenever subagent outcomes
+        // change, re-apply them to every live delegate_task card on the
+        // background dispatcher so composition never parses JSON on the main
+        // thread when the outcome chip updates mid-scroll.
+        viewModelScope.launch(searchDispatcher) {
+            _uiState
+                .map { it.delegationOutcomes }
+                .distinctUntilChanged()
+                .conflate()
+                .collect { outcomes ->
+                    if (outcomes.isEmpty()) return@collect
+                    val messages = _uiState.value.messages
+                    for (message in messages) {
+                        val isDelegateTask =
+                            message.role == MessageRole.TOOL &&
+                                (
+                                    message.toolName == "delegate_task" ||
+                                        (message.toolName == null && message.content.contains("delegation_id"))
+                                )
+                        if (isDelegateTask) {
+                            ToolViewCache.prewarmWithOutcomes(
+                                message.content,
+                                message.toolName,
+                                message.isToolRunning,
+                                outcomes,
+                            )
+                        }
+                    }
+                }
+        }
+
+        startStreamIdleWatchdog()
+    }
+
+    /**
+     * Idle watchdog for the streaming tail. If the agent is still marked
+     * typing but no token/thinking/reasoning delta has arrived for
+     * [STREAM_IDLE_WATCHDOG_MS] while at least one token already streamed
+     * (the end-of-output case), retire the tail exactly like the server's
+     * authoritative `running=false` reconciliation: buffered text is sealed
+     * into the transcript, "Menunggu respons…" clears and the reveal caret
+     * stops — instead of hanging for minutes when the end-of-turn event was
+     * missed.
+     *
+     * Deliberately narrow: it never fires while a tool is still running
+     * (long subagent delegations keep the turn busy), while a clarify or
+     * approval prompt waits on the user, or before the first token (slow
+     * model warmup is legitimate silence).
+     */
+    private fun startStreamIdleWatchdog() {
+        // The ticker itself must run on a real-time dispatcher: unit tests
+        // drive virtual time, where a scheduler-based delay loop would keep
+        // feeding advanceUntilIdle() forever and hang the test JVM in a hot
+        // spin. All checks and the reconciliation still run on Main, so the
+        // controller's non-volatile activity timestamp is read consistently.
+        viewModelScope.launch(Dispatchers.Default) {
+            while (currentCoroutineContext().isActive) {
+                delay(STREAM_IDLE_WATCHDOG_TICK_MS)
+                // Real-time guard only: unit tests drive virtual time and
+                // manage turn completion explicitly, so the watchdog must
+                // never act there even if a real window elapses on a slow
+                // test run.
+                if (isTestEnvironment()) continue
+                withContext(Dispatchers.Main.immediate) {
+                    val state = _uiState.value
+                    if (!state.isAgentTyping || state.clarifyRequest != null) return@withContext
+                    if (streamingController.idleMs() < STREAM_IDLE_WATCHDOG_MS) return@withContext
+                    val streaming = _streamingState.value.streamingMessage
+                    if (streaming?.content?.isNotBlank() != true) return@withContext
+                    if (state.messages.any { it.toolStatus == ToolStatus.RUNNING }) return@withContext
+                    val turnStart = state.messages.indexOfLast { it.isUserTurnBoundary() } + 1
+                    if (state.messages.drop(turnStart).any { it.approvalInfo != null }) return@withContext
+                    reconcileServerRunState(false)
+                }
+            }
+        }
     }
 
     /**
@@ -10515,6 +10592,16 @@ class ChatViewModel(
     companion object {
         /** A paused reply that never starts or completes its continuation reads as stopped after this long. */
         const val REPLY_PAUSE_CAP_MS = 120_000L
+
+        /**
+         * Streaming-tail idle watchdog: with typing still on and no delta for
+         * this long (after at least one token), the tail is retired as if the
+         * server reported `running=false`.
+         */
+        const val STREAM_IDLE_WATCHDOG_MS = 15_000L
+
+        /** Watchdog poll cadence (checks are cheap; 1 s is plenty). */
+        const val STREAM_IDLE_WATCHDOG_TICK_MS = 1_000L
 
         /** Max auto-retry attempts for a failed session.resume (desktop parity). */
         const val MAX_RESUME_RETRIES = 4

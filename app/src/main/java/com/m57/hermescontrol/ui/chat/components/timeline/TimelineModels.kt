@@ -143,8 +143,7 @@ private fun splitReasoningIntoSteps(
 }
 
 private fun ChatMessage.toTimelineToolStep(): TimelineStep.Tool {
-    val (req, res) = extractToolRequestAndResponse(content, progressPreview)
-    val label = formatToolDisplayTitle(toolName, req)
+    val (req, res, label) = TimelineStepMemo.project(this)
     val failed = toolStatus == ToolStatus.FAILED
     val running = isToolRunning
     return TimelineStep.Tool(
@@ -156,6 +155,50 @@ private fun ChatMessage.toTimelineToolStep(): TimelineStep.Tool {
         isRunning = running,
         isFailed = failed,
     )
+}
+
+/**
+ * Per-message memo for the expensive timeline step projection.
+ *
+ * [extractToolRequestAndResponse] parses the payload with `org.json` and
+ * reformats it recursively, and [formatToolDisplayTitle] scans the request —
+ * [buildTimelineDisplayItems] re-runs on every streaming flush while a turn
+ * is live, so without this memo every flush re-parses every tool message on
+ * the main thread. Keyed by the full inputs (id, tool name, content,
+ * progress preview), so a hit is always the projection the same inputs would
+ * produce; LRU-bounded like ToolViewCache.
+ */
+internal object TimelineStepMemo {
+    private const val MAX_ENTRIES = 256
+
+    private data class Key(
+        val id: String,
+        val toolName: String?,
+        val content: String,
+        val progressPreview: String?,
+    )
+
+    private class Entry(
+        val req: String,
+        val res: String,
+        val label: String,
+    )
+
+    private val entries =
+        object : LinkedHashMap<Key, Entry>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Entry>): Boolean = size > MAX_ENTRIES
+        }
+
+    /** Returns (request text, response text, display label) for [message]. */
+    fun project(message: ChatMessage): Triple<String, String, String> {
+        val key = Key(message.id, message.toolName, message.content, message.progressPreview)
+        synchronized(entries) { entries[key] }?.let { return Triple(it.req, it.res, it.label) }
+        val (req, res) = extractToolRequestAndResponse(message.content, message.progressPreview)
+        val label = formatToolDisplayTitle(message.toolName, req)
+        val entry = Entry(req, res, label)
+        synchronized(entries) { entries[key] = entry }
+        return Triple(entry.req, entry.res, entry.label)
+    }
 }
 
 private fun deriveGroupSummaryTitle(

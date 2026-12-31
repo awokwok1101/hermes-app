@@ -27,6 +27,12 @@ import kotlinx.serialization.json.contentOrNull
  * read as a human summary instead of a raw JSON dump.
  */
 object ToolViewBuilder {
+    // Precompiled once; the old inline Regex(...) allocations ran on every
+    // card render while scrolling.
+    private val WHITESPACE_RUN = Regex("\\s+")
+    private val HTTP_URL = Regex("^https?://", RegexOption.IGNORE_CASE)
+    private val IMAGE_EXTENSION = Regex("\\.(png|jpe?g|gif|webp|bmp|svg)(\\?|#|$)", RegexOption.IGNORE_CASE)
+
     /**
      * The generic humanized title for a tool name ("fact_store" -> "Fact
      * Store"). Exposed so the view can drop the title from the collapsed
@@ -166,7 +172,7 @@ object ToolViewBuilder {
             return true
         }
 
-        val norm: (String) -> String = { input -> input.lowercase().replace(Regex("\\s+"), " ").trim() }
+        val norm: (String) -> String = { input -> input.lowercase().replace(WHITESPACE_RUN, " ").trim() }
 
         return norm(title) == norm(detail)
     }
@@ -191,8 +197,8 @@ object ToolViewBuilder {
     private fun isRemoteOrDataImage(value: String): Boolean {
         val isDataImage = value.lowercase().startsWith("data:image/")
         val isRemoteImage =
-            Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(value) &&
-                Regex("\\.(png|jpe?g|gif|webp|bmp|svg)(\\?|#|$)", RegexOption.IGNORE_CASE).containsMatchIn(value)
+            HTTP_URL.containsMatchIn(value) &&
+                IMAGE_EXTENSION.containsMatchIn(value)
         return isDataImage || isRemoteImage
     }
 }

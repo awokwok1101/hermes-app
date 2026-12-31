@@ -48,7 +48,17 @@ class HostedRoomScrollTest {
             actor = JsonObject(emptyMap()),
         )
 
-    private fun mockListState(totalItems: () -> Int): LazyListState {
+    /**
+     * [visibleIndex] simulates which item is actually in the viewport. When
+     * new items are appended past the fold the visible index stays behind
+     * until the controller scrolls, matching real LazyList layout (the
+     * delta-based smooth follow only issues commands when the last item is
+     * not yet visible or overflows the viewport).
+     */
+    private fun mockListState(
+        totalItems: () -> Int,
+        visibleIndex: () -> Int,
+    ): LazyListState {
         val listState = mockk<LazyListState>(relaxed = true)
         val layoutInfo = mockk<LazyListLayoutInfo>(relaxed = true)
         val lastItem = mockk<LazyListItemInfo>(relaxed = true)
@@ -56,11 +66,11 @@ class HostedRoomScrollTest {
         every { layoutInfo.totalItemsCount } answers { totalItems() }
         every { layoutInfo.viewportEndOffset } returns 1000
         every { layoutInfo.afterContentPadding } returns 0
-        every { lastItem.index } answers { (totalItems() - 1).coerceAtLeast(0) }
+        every { lastItem.index } answers { visibleIndex() }
         every { lastItem.offset } returns 850
         every { lastItem.size } returns 100
         every { layoutInfo.visibleItemsInfo } answers {
-            if (totalItems() == 0) emptyList() else listOf(lastItem)
+            if (totalItems() == 0 || visibleIndex() < 0) emptyList() else listOf(lastItem)
         }
         every { listState.layoutInfo } returns layoutInfo
 
@@ -71,17 +81,19 @@ class HostedRoomScrollTest {
     fun `initial multi-page log load follows tail to the final item (#2045)`() =
         runTest(testDispatcher) {
             var totalItems = 2 // HostedMemberProgress + empty placeholder
-            val listState = mockListState { totalItems }
+            var visibleIndex = 1
+            val listState = mockListState({ totalItems }, { visibleIndex })
             val controller = ChatScrollController(listState, this)
 
             controller.onTailChanged(hostedRoomTailKey(emptyList(), emptyList()), messageCount = 0)
             advanceUntilIdle()
 
             val page1 = (1L..100L).map(::event)
-            totalItems = 1 + page1.size // HostedMemberProgress + 100 events
+            totalItems = 1 + page1.size // HostedMemberProgress + 100 events; viewport still on old items
             controller.onTailChanged(hostedRoomTailKey(page1, emptyList()), messageCount = page1.size)
             advanceUntilIdle()
 
+            visibleIndex = 100 // laid out at the new tail after the follow scroll
             val page2 = page1 + (101L..135L).map(::event)
             totalItems = 1 + page2.size // HostedMemberProgress + 135 events
             controller.onTailChanged(hostedRoomTailKey(page2, emptyList()), messageCount = page2.size)
@@ -98,7 +110,7 @@ class HostedRoomScrollTest {
         runTest(testDispatcher) {
             val initial = (1L..20L).map(::event)
             var totalItems = 1 + initial.size
-            val listState = mockListState { totalItems }
+            val listState = mockListState({ totalItems }, { totalItems - 1 })
             val controller = ChatScrollController(listState, this)
 
             controller.onTailChanged(hostedRoomTailKey(initial, emptyList()), messageCount = initial.size)
@@ -130,14 +142,15 @@ class HostedRoomScrollTest {
         runTest(testDispatcher) {
             val events = (1L..5L).map(::event)
             var totalItems = 1 + events.size
-            val listState = mockListState { totalItems }
+            var visibleIndex = totalItems - 1
+            val listState = mockListState({ totalItems }, { visibleIndex })
             val controller = ChatScrollController(listState, this)
 
             controller.onTailChanged(hostedRoomTailKey(events, emptyList()), messageCount = events.size)
             advanceUntilIdle()
 
             val action = HostedTask(kind = "approval", memberId = "bot-a", taskId = "t-1", requestId = "req-1")
-            totalItems = 1 + events.size + 1
+            totalItems = 1 + events.size + 1 // appended past the fold; viewport still on the old tail
             controller.onTailChanged(hostedRoomTailKey(events, listOf(action)), messageCount = events.size)
             advanceUntilIdle()
 

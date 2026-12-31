@@ -5,6 +5,9 @@ import com.m57.hermescontrol.ui.chat.DisplayKind
 import com.m57.hermescontrol.ui.chat.MessageRole
 import com.m57.hermescontrol.ui.chat.SearchMatch
 import com.m57.hermescontrol.ui.chat.SearchTarget
+import com.m57.hermescontrol.ui.chat.components.timeline.AgentDisplayItem
+import com.m57.hermescontrol.ui.chat.components.timeline.TimelineStep
+import com.m57.hermescontrol.ui.chat.components.timeline.buildTimelineDisplayItems
 
 /**
  * Turn model for the full-bleed chat renderer (issue #866).
@@ -217,32 +220,23 @@ data class JumpToMessageRequest(
 fun anyMessageIdToLazyIndex(
     turns: List<ChatTurn>,
     messageId: String,
-): Int? {
-    val keys = fullBleedItemKeys(turns)
-    val prefixes = listOf("prose-", "user-", "tool-", "reasoning-", "sys-")
-    for (prefix in prefixes) {
-        val index = keys.indexOf("$prefix$messageId")
-        if (index >= 0) return index
-    }
-    return null
-}
+): Int? = FullBleedKeyIndex.of(turns).indexOfMessage(messageId).takeIf { it >= 0 }
 
 /**
  * Map every visible chat message id to its LazyColumn item index in the
  * full-bleed renderer.
  *
- * The lazy list does NOT have one item per message: each agent turn with a
- * reasoning block emits an extra `reasoning-<id>` item BEFORE its prose, empty
- * assistant placeholders emit no prose item, and tool rows / system events are
- * items too. Scrolling a search match by raw message index therefore lands on
- * the WRONG item whenever reasoning or tool rows precede the target — the
- * classic "match is above/below the view" bug.
+ * The lazy list does NOT have one item per message: tool rows group into a
+ * single `timeline-<groupId>` row per contiguous segment, empty assistant
+ * placeholders emit no prose item, and system events are items too. Scrolling
+ * a search match by raw message index therefore lands on the WRONG item
+ * whenever tool rows or reasoning precede the target.
  *
  * Mirrors the item emission order in [FullBleedChatList] exactly:
- * user turn → 1 item; agent turn → optional reasoning item, then one item per
- * visible entry, including later reasoning-only rows at their own positions.
- * [leadingItems] accounts for fixed items emitted before the
- * turns. The history spinner is an overlay and consumes no index.
+ * user turn → 1 item; agent turn → one item per display item (timeline group,
+ * visible prose, system event). [leadingItems] accounts for fixed items
+ * emitted before the turns. The history spinner is an overlay and consumes
+ * no index.
  *
  * @return messageId → LazyColumn item index of the message's content item
  *   (prose items for agent messages; user items for user messages).
@@ -251,7 +245,9 @@ fun messageIdToLazyIndex(
     turns: List<ChatTurn>,
     leadingItems: Int = 0,
 ): Map<String, Int> =
-    fullBleedItemKeys(turns)
+    FullBleedKeyIndex
+        .of(turns)
+        .keys
         .mapIndexedNotNull { index, key ->
             if (key.startsWith("user-") || key.startsWith("prose-")) {
                 key.substringAfter('-') to index + leadingItems
@@ -266,60 +262,126 @@ fun searchMatchToLazyIndex(
     match: SearchMatch,
 ): Int? {
     val message = messages.getOrNull(match.messageIndex) ?: return null
-    val prefix =
-        when (match.target) {
-            SearchTarget.CONTENT -> if (message.role == MessageRole.USER) "user" else "prose"
-            SearchTarget.REASONING -> "reasoning"
-            SearchTarget.TOOL -> "tool"
+    val index = FullBleedKeyIndex.of(turns)
+    return when (match.target) {
+        SearchTarget.CONTENT -> {
+            index.indexOfMessage(message.id)
         }
-    val keys = fullBleedItemKeys(turns)
-    keys.indexOf("$prefix-${message.id}").takeIf { it >= 0 }?.let { return it }
-    // Non-hoisted reasoning renders inside its message's prose row, not as its own row.
-    return if (match.target == SearchTarget.REASONING) {
-        keys.indexOf("prose-${message.id}").takeIf { it >= 0 }
-    } else {
-        null
-    }
+
+        SearchTarget.REASONING -> {
+            // Reasoning renders inside a timeline group's sheet; jump to that
+            // group's row, falling back to the owning message's own row.
+            index.indexOfReasoningOwner(message.id).takeIf { it >= 0 }
+                ?: index.indexOfMessage(message.id).takeIf {
+                    it >= 0 &&
+                        index.keyForMessage(message.id).orEmpty().startsWith("prose-")
+                }
+        }
+
+        SearchTarget.TOOL -> {
+            index.indexOfMessage(message.id)
+        }
+    }.takeIf { it != null && it >= 0 }
 }
 
-/** Lazy row identities, including hoisted reasoning rows. */
-internal fun fullBleedItemKeys(turns: List<ChatTurn>): List<String> =
-    buildList {
-        turns.forEach { turn ->
-            when (turn) {
-                is ChatTurn.User -> {
-                    add("user-${turn.message.id}")
+/**
+ * Lazy row identities and message-id lookups that mirror the exact keys
+ * [com.m57.hermescontrol.ui.chat.fullbleed.FullBleedChatList] emits:
+ * `user-<id>` rows, one `timeline-<groupId>` row per contiguous reasoning/tool
+ * segment, `prose-<id>` rows for visible prose, and `sys-<id>` system rows.
+ *
+ * The previous hand-rolled key list emitted `tool-<id>`/`reasoning-<id>` rows
+ * that no longer exist, so anchor compensation, search jumps and jump-to-item
+ * resolved indices that drifted from the real list once tools were grouped.
+ */
+internal class FullBleedKeyIndex
+    private constructor(
+        val keys: List<String>,
+        private val ownerToKey: Map<String, String>,
+        private val reasoningOwnerToKey: Map<String, String>,
+    ) {
+        /** Index of an exact lazy key (e.g. the live layout's anchor key), or -1. */
+        fun indexOfKey(key: Any?): Int = if (key == null) -1 else keys.indexOf(key)
+
+        /** Item key owning [messageId] (prose wins over its reasoning group), or null. */
+        fun keyForMessage(messageId: String): String? = ownerToKey[messageId]
+
+        /** Lazy index of the row owning [messageId], or -1. */
+        fun indexOfMessage(messageId: String): Int = keyForMessage(messageId)?.let { keys.indexOf(it) } ?: -1
+
+        /** Lazy index of the timeline group holding [messageId]'s reasoning steps, or -1. */
+        fun indexOfReasoningOwner(messageId: String): Int =
+            reasoningOwnerToKey[messageId]?.let { keys.indexOf(it) } ?: -1
+
+        companion object {
+            fun of(
+                turns: List<ChatTurn>,
+                isStreamingReasoning: Boolean = false,
+            ): FullBleedKeyIndex {
+                val keys = mutableListOf<String>()
+                val ownerToKey = mutableMapOf<String, String>()
+                val reasoningOwnerToKey = mutableMapOf<String, String>()
+
+                fun register(
+                    owner: String?,
+                    key: String,
+                ) {
+                    keys += key
+                    if (owner != null) ownerToKey[owner] = key
                 }
+                turns.forEach { turn ->
+                    when (turn) {
+                        is ChatTurn.User -> {
+                            register(turn.message.id, "user-${turn.message.id}")
+                        }
 
-                is ChatTurn.Agent -> {
-                    val hoisted =
-                        turn.entries
-                            .filterIsInstance<AgentEntry.Prose>()
-                            .firstOrNull { it.message.reasoningText.isNotBlank() }
-                    hoisted?.let { add("reasoning-${it.message.id}") }
-                    turn.entries.forEach { entry ->
-                        when (entry) {
-                            is AgentEntry.Prose -> {
-                                if (entry.message.hasVisibleAgentContent()) {
-                                    add("prose-${entry.message.id}")
-                                } else if (entry != hoisted && entry.message.reasoningText.isNotBlank()) {
-                                    add("reasoning-${entry.message.id}")
+                        is ChatTurn.Agent -> {
+                            buildTimelineDisplayItems(turn.entries, isStreamingReasoning).forEach { item ->
+                                when (item) {
+                                    is AgentDisplayItem.Timeline -> {
+                                        val group = item.group
+                                        register(null, "timeline-${group.id}")
+                                        group.steps.forEach { step ->
+                                            when (step) {
+                                                is TimelineStep.Tool -> {
+                                                    ownerToKey.put(step.message.id, "timeline-${group.id}")
+                                                }
+
+                                                is TimelineStep.Reasoning -> {
+                                                    // Reasoning step ids are "reason-<messageId>-<idx>".
+                                                    reasoningOwnerToKey.put(
+                                                        step.id.removePrefix("reason-").substringBeforeLast('-'),
+                                                        "timeline-${group.id}",
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    is AgentDisplayItem.Prose -> {
+                                        if (item.message.hasVisibleAgentContent()) {
+                                            register(item.message.id, "prose-${item.message.id}")
+                                        }
+                                    }
+
+                                    is AgentDisplayItem.SystemEvent -> {
+                                        register(item.message.id, "sys-${item.message.id}")
+                                    }
                                 }
-                            }
-
-                            is AgentEntry.ToolRow -> {
-                                add("tool-${entry.message.id}")
-                            }
-
-                            is AgentEntry.SystemEvent -> {
-                                add("sys-${entry.message.id}")
                             }
                         }
                     }
                 }
+                return FullBleedKeyIndex(keys.toList(), ownerToKey, reasoningOwnerToKey)
             }
         }
     }
+
+/**
+ * Back-compat key list for callers/tests that only need the identities; the
+ * lookup functions use [FullBleedKeyIndex] for message-id resolution.
+ */
+internal fun fullBleedItemKeys(turns: List<ChatTurn>): List<String> = FullBleedKeyIndex.of(turns).keys
 
 /**
  * Resolve the message id of the CURRENT search match once, so per-item

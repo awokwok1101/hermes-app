@@ -659,17 +659,23 @@ fun ChatInputBar(
                                         if (isRecordingVoice) revertAllChanges()
                                     },
                                 textStyle =
-                                    rememberCustomTextStyle(
-                                        target = CustomFontTarget.MESSAGE_INPUT,
-                                        base =
-                                            MaterialTheme.typography.bodyLarge.copy(
-                                                color = palette.text,
-                                                textAlign = if (isInputRtl) TextAlign.Right else TextAlign.Left,
-                                                textDirection =
-                                                    if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
-                                                lineBreak = LineBreak.Simple,
-                                            ),
-                                    ),
+                                    run {
+                                        val typography = MaterialTheme.typography
+                                        val baseInputStyle =
+                                            remember(typography, palette.text, isInputRtl) {
+                                                typography.bodyLarge.copy(
+                                                    color = palette.text,
+                                                    textAlign = if (isInputRtl) TextAlign.Right else TextAlign.Left,
+                                                    textDirection =
+                                                        if (isInputRtl) TextDirection.Rtl else TextDirection.Ltr,
+                                                    lineBreak = LineBreak.Simple,
+                                                )
+                                            }
+                                        rememberCustomTextStyle(
+                                            target = CustomFontTarget.MESSAGE_INPUT,
+                                            base = baseInputStyle,
+                                        )
+                                    },
                                 lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 8),
                                 cursorBrush = SolidColor(palette.text),
                                 decorator = { innerTextField ->
